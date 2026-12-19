@@ -1,14 +1,45 @@
-<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Duo Adventure Academy V0.1 — Prototype solo</title></head><body style="background:#101827;color:white;max-width:1000px;margin:12px auto;font-family:system-ui"><h2>Duo Adventure Academy V0.1 — Prototype solo</h2><div id="duo11" style="background:#172033;color:white;border-radius:12px;overflow:hidden;font:13px system-ui;touch-action:none">
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Duo Adventure Academy V0.1.1 — Prototype solo</title></head><body style="background:#101827;color:white;max-width:1000px;margin:12px auto;font-family:system-ui"><h2>Duo Adventure Academy V0.1.1 — Prototype solo</h2><div id="duo11" style="background:#172033;color:white;border-radius:12px;overflow:hidden;font:13px system-ui;touch-action:none">
 <style>
 #duo11 button,#duo11 select{background:#2c3b53;color:white;border:1px solid #53647d;border-radius:7px;padding:8px;cursor:pointer;touch-action:none}#duo11 button:disabled{opacity:.35}#duo11 .row{display:flex;align-items:center;justify-content:space-between;gap:7px;padding:8px;flex-wrap:wrap}#duo11 .hud{flex:1;background:#243149;border-radius:8px;padding:8px;min-width:0}#duo11 canvas{width:100%;display:block;outline:none}#duo11 .track{height:7px;background:#414b60;border-radius:6px;overflow:hidden;margin:5px 0}#duo11 .item{display:flex;align-items:center;gap:7px;padding:8px;border-bottom:1px solid #ffffff20}
-#duo11 [data-k]{min-width:44px;min-height:44px;user-select:none}#duo11 select{max-width:100%}body{padding:0 8px;box-sizing:border-box}</style>
+#duo11 [data-k]{min-width:44px;min-height:44px;user-select:none}#duo11 select{max-width:100%}body{padding:0 8px;box-sizing:border-box}
+#duo11,#duo11 *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+#controls{display:flex;justify-content:space-between;gap:12px;padding:8px}
+#controls .pad{display:flex;gap:8px}
+#controls button{font-size:22px;touch-action:none}
+#controls button:active,#controls button.held{background:#5279a5}
+@media (pointer:coarse){
+html,body{margin:0!important;padding:0!important;width:100%;height:100%;overflow:hidden;overscroll-behavior:none}
+body>h2,#keyboardHint{display:none}
+#duo11{position:fixed;inset:0;box-sizing:border-box;border-radius:0!important;display:flex;flex-direction:column;height:100dvh;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+#duo11>.row{flex:none;padding:3px 6px;gap:4px;flex-wrap:nowrap}
+#duo11 #level{min-width:0;flex:1}
+#duo11 .hud{padding:4px 6px}
+#duo11 canvas{flex:1;min-height:0;width:100%;height:0;object-fit:contain}
+#duo11 #message{flex:none;padding:3px!important;font-size:11px;min-height:14px}
+#controls{flex:none;gap:10px;padding:8px 6px 12px}
+#controls .pad{gap:clamp(5px,1.8vw,14px)}
+#controls button{width:clamp(44px,13vw,68px);height:clamp(52px,15vw,72px);padding:0;min-width:0;font-size:25px;border-radius:14px}
+#duo11 #store{position:absolute;inset:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);z-index:5;background:#172033;overflow:auto;touch-action:pan-y}
+#duo11 #store *{touch-action:pan-y}
+}
+@media (pointer:coarse) and (orientation:landscape){
+#duo11 canvas{width:100%;object-fit:contain}
+#duo11 .hud .track{margin:2px 0;height:4px}
+#duo11 .hud small{display:none}
+#duo11 #message{display:none}
+#controls{padding:3px 12px 5px}
+#controls button{width:58px;height:48px;min-height:44px}
+#controls .pad{gap:14px}
+#duo11>.row button,#duo11>.row select{padding:4px}
+}
+</style>
 <div class="row"><select id="level"><option value="0">1 · Forêt des ruines</option><option value="1">2 · Désert des temples</option><option value="2">3 · Cavernes de glace</option><option value="3">4 · Titan de glace</option><option value="4">5 · Jungle verticale</option><option value="5">6 · Gardien des lianes</option><option value="6">7 · Volcan des forges</option><option value="7">8 · Archipel céleste</option><option value="8">9 · Labyrinthe des ombres</option><option value="9">10 · Seigneur des ombres</option><option value="11">🛒 · Boutique</option></select><span id="score">💎 0/22</span><button id="shop">🛒</button><button id="audio">🔇 Musique</button><button id="reset">↻</button></div>
 <div class="row"><div class="hud" id="h0"><b style="color:#58cfff">J1</b> · 100 / 100 PV · 💎 5<div class="track"><div style="height:100%;width:100%;background:#65d995"></div></div><div class="track" style="height:4px"><div style="height:100%;width:100%;background:#58cfff"></div></div><small>Épée classique</small></div></div>
 <canvas width="800" height="460" tabindex="0"></canvas>
 <div id="store" style="display:none"><div class="row"><b id="merchantTitle">Boutique de Merlin</b><button id="leave">Reprendre</button></div><div id="items"></div></div>
 <div id="message" style="padding:9px;text-align:center;color:#ffda91">Explorez le monde et collectez les gemmes.</div>
-<div class="row"><div><b style="color:#58cfff">J1</b><div><button data-k="a">◀</button><button data-k="d">▶</button><button data-k="w">↑</button><button data-k="s">↓</button><button data-k="f">⚔</button><button data-k="g">⚡</button></div></div></div>
-<div style="padding:8px;text-align:center;color:#bac7da">Q/D ou flèches · Z/↑ saut · F attaque · G dash</div>
+<div id="controls" aria-label="Commandes de jeu"><div class="pad move"><button data-k="a" aria-label="Gauche">◀</button><button data-k="d" aria-label="Droite">▶</button><button data-k="s" aria-label="Bas">↓</button></div><div class="pad action"><button data-k="w" aria-label="Saut">↑</button><button data-k="f" aria-label="Attaque">⚔</button><button data-k="g" aria-label="Dash">⚡</button></div></div>
+<div id="keyboardHint" style="padding:8px;text-align:center;color:#bac7da">Q/D ou flèches · Z/↑ saut · F attaque · G dash</div>
 <script>
 (()=>{
 const root=document.getElementById('duo11'),$=s=>root.querySelector(s),c=$('canvas'),g=c.getContext('2d'),K={},press={},cl=(v,a,b)=>Math.max(a,Math.min(b,v)),rect=(a,b)=>a[0]<b[0]+b[2]&&a[0]+a[2]>b[0]&&a[1]<b[1]+b[3]&&a[1]+a[3]>b[1];
@@ -55,7 +86,7 @@ $('#shop').onclick=()=>{L.shop?leave():enterShop();c.focus()};$('#leave').onclic
 $('#items').onclick=e=>{let x=e.target.closest('button');if(!x||!L.shop)return;if(x.dataset.tab)return;let ac=accounts[+x.dataset.i];if(x.dataset.ability&&merchant==='sage'){let a=abilities.find(v=>v[0]===x.dataset.ability);if(a&&ac.money>=a[2]&&!ac.owned.has(a[0])){ac.money-=a[2];ac.owned.add(a[0]);shopUI()}return}if(x.dataset.craft&&merchant==='merlin'){let [id,name,ore,count,art]=recipes.find(v=>v[0]===x.dataset.craft);if(!team.forged.has(id)){if((ac.ore[ore]||0)<count||(art&&!ac.art[art]))return;ac.ore[ore]-=count;if(art)ac.art[art]--;team.forged.add(id)}ac.weapon=id;shopUI();return}if(merchant!=='merlin')return;let b=e.target.closest('[data-buy]');if(!b||!L.shop)return;let a=accounts[+b.dataset.i],it=items.find(a=>a[0]===b.dataset.buy);if(it&&a.money>=it[2]&&!a.owned.has(it[0])){a.money-=it[2];a.owned.add(it[0]);shopUI()}};
 const norm=k=>{if(k.length===1)k=k.toLowerCase();return ({q:'a',z:'w',ArrowLeft:'a',ArrowRight:'d',ArrowUp:'w',ArrowDown:'s'})[k]||k};function down(k){if(!K[k])press[k]=true;K[k]=true}
 root.addEventListener('keydown',e=>{let k=norm(e.key);if(['a','d','w','s','f','g','k','l','ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(k)){e.preventDefault();down(k)}});root.addEventListener('keyup',e=>K[norm(e.key)]=false);c.addEventListener('pointerdown',()=>c.focus());c.addEventListener('blur',clear);
-root.querySelectorAll('[data-k]').forEach(b=>{b.onpointerdown=e=>{e.preventDefault();b.setPointerCapture(e.pointerId);down(b.dataset.k)};for(let ev of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(ev,()=>K[b.dataset.k]=false)});
+const heldPointers=new Map();root.querySelectorAll('[data-k]').forEach(b=>{b.onpointerdown=e=>{e.preventDefault();heldPointers.set(e.pointerId,b);b.setPointerCapture(e.pointerId);b.classList.add('held');down(b.dataset.k)};const release=e=>{if(heldPointers.get(e.pointerId)!==b)return;heldPointers.delete(e.pointerId);if(![...heldPointers.values()].includes(b)){K[b.dataset.k]=false;b.classList.remove('held')}};for(const ev of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(ev,release)});root.addEventListener('contextmenu',e=>e.preventDefault());root.addEventListener('selectstart',e=>e.preventDefault());window.addEventListener('blur',()=>{heldPointers.clear();root.querySelectorAll('.held').forEach(b=>b.classList.remove('held'))});document.addEventListener('visibilitychange',()=>{if(document.hidden){heldPointers.clear();root.querySelectorAll('.held').forEach(b=>b.classList.remove('held'))}});
 function burst(x,y,col,count=12){for(let j=0;j<count;j++)particles.push({x,y,vx:Math.cos(j*2.4)*3,vy:Math.sin(j*2.4)*3,life:25,col})}
 function hurt(p,d,force=false){if(p.dead||p.safe&&!force)return false;let i=P.indexOf(p);if(!force&&has(i,'shield')&&!p.shield){p.shield=600;p.safe=90;burst(p.x+13,p.y+16,'#a6eaff');return false}p.hp=Math.max(0,p.hp-d);p.regen=0;p.safe=65;burst(p.x+13,p.y+16,p.col);if(!p.hp){p.dead=180;p.diving=false;p.magicStrike=false;p.dash=p.slash=0;p.on=null;msg('J'+(i+1)+' éliminé : retour dans 3 secondes.');return true}return false}
 function respawn(p){p.x=p.checkpoint[0];p.y=p.checkpoint[1];p.hp=100;p.vx=p.vy=0;p.safe=120;p.cd=0;p.ground=false;p.on=null;p.jumps=0;burst(p.x+13,p.y+16,p.col,30)}
