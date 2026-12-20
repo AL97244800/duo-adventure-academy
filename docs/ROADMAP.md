@@ -7,3 +7,4 @@
 0.8 : production des autres royaumes via données et outils réutilisables.
 0.9 : alpha, histoire et quêtes ; 0.95 : bêta ; 1.0 : stable ; 1.x : extensions.
 Chaque tranche : critères, code, tests, correction, validation, historique. Pas de production massive avant vertical slice validée.
+V0.4.9 : CI run 50643898004 réussie, prototypes mode dev/atelier validés par tests Chromium. Modularisation profonde et essais appareils restent ouverts. V0.5a–b implémentées sur development : atelier français, révisions et liens équipements. Validation CI et extension pédagogique avant V0.6. Aucun déploiement public.
