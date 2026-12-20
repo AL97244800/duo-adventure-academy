@@ -53,3 +53,6 @@ V0.5a–b CI réussie 50647872509. Stèle des trois runes (df6a029), interaction
 
 ## Jalon 0.6 — candidat humain
 CI 50648525909 réussie. Copie autonome publiée dans main/test-jalon-06/index.html (ab3397f), scripts intégrés, stockage préfixé academy-jalon06: (dev séparé). Jeu racine inchangé. Syntaxe vérifiée, déploiement Pages et essais réels non vérifiés. URL https://al97244800.github.io/duo-adventure-academy/test-jalon-06/ . Ne pas importer de sauvegarde réelle pour le test.
+
+## 0.6.1 candidat correctif
+Guidage Noki, indication R, journal et entraînement ciblé, raccourcis E/R/B/J/I/Echap, stèle stylisée et illumination, sortie sans obligation de cristaux, protections zoom (viewport et gestes). Stockage du jalon conservé. Pas de carte ni inventaire dédié, I ouvre le journal. Pas de bouton de réinitialisation du zoom ni validation iOS. Syntaxe vérifiée, CI et publication Pages à confirmer. Source e340f5f.
