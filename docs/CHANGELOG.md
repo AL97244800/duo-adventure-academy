@@ -38,3 +38,6 @@ Run initial 50642566065 : 2 tests statiques réussis, installation Chromium éch
 
 ### 0.4.9b — suite
 CI-001 résolu (installation Chromium confirmée). GAME-001 : deux échecs navigateur, correction rattachement menu profils et saisie, tests renforcés. Commits 1e6106e et a67e45b. Validation en attente ; main inchangée.
+
+## 0.4.9c — première extraction
+GAME-001 validé par CI (runs 50643412408 et 50643432785). Filtre docs/** pour push/PR (1bf5ab4). Module modules/saves/storage.js (cc31eef), intégration (176d42c), tests unitaires (f47975a). Clés historiques conservées ; lecture secours refuse tableaux invalides et monnaie négative. CI nouvelle extraction à confirmer. Aucun changement main.
