@@ -17,3 +17,6 @@ Respecter calendrier et listes professeur, personne numérotée et pronom exigé
 - 1.0 : équilibrage, accessibilité, performances et validation.
 - 1.x : extensions scolaires et monde.
 Cibles proposées à confirmer par prototypes : 12 royaumes, 60 zones, 12 boss, 24 mini-boss, 50–100 heures. Ne pas confondre objectifs et contenu livré. Développer par tranches jouables et tester chaque phase.
+
+## Contraintes de production complémentaires
+Zéro dépense supplémentaire, outils gratuits, autonomie propriétaire non développeur, guides français et réversibilité. Voir DECISIONS.md et ROADMAP.md pour le calendrier actualisé (vertical slice avant production massive).
