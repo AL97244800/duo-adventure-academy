@@ -35,3 +35,6 @@ CI 50648525909 réussie. Copie autonome publiée dans main/test-jalon-06/index.h
 
 ## 0.6.1 candidat correctif
 Guidage Noki, indication R, journal et entraînement ciblé, raccourcis E/R/B/J/I/Echap, stèle stylisée et illumination, sortie sans obligation de cristaux, protections zoom (viewport et gestes). Stockage du jalon conservé. Pas de carte ni inventaire dédié, I ouvre le journal. Pas de bouton de réinitialisation du zoom ni validation iOS. Syntaxe vérifiée, CI et publication Pages à confirmer. Source e340f5f.
+
+## Publication du jalon 0.6.3
+CI 50655255356 réussie. Aperçu autonome publié dans test-jalon-06/ avec préfixe de sauvegarde inchangé. Inclut inventaire, carte, relique, bouton secours affichage. Syntaxe du bundle vérifiée ; déploiement Pages et essais réels non confirmés. Jeu principal inchangé.
