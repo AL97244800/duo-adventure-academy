@@ -1,0 +1,9 @@
+# Feuille de route
+0.4.9 Free Studio Foundation : branches, tests, documentation, extraction progressive sans changement de gameplay.
+0.4.x : corriger et valider sauvegardes avant publication.
+0.5 : français adaptatif, carnet erreurs, dictées inédites.
+0.6 : pouvoirs, runes, puzzles, économie.
+0.7 : vertical slice Forêt des ruines (30–60 min cible), carte, retour avec pouvoirs, donjon, boss, Noki.
+0.8 : production des autres royaumes via données et outils réutilisables.
+0.9 : alpha, histoire et quêtes ; 0.95 : bêta ; 1.0 : stable ; 1.x : extensions.
+Chaque tranche : critères, code, tests, correction, validation, historique. Pas de production massive avant vertical slice validée.
