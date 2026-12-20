@@ -77,3 +77,6 @@ Accueil avant jeu, pause simulation, profil actif, gestion profils, difficulté 
 
 ## 0.6.7 prototype géométrie
 Forêt : falaise de 250 px à x460, suppression des marches de contournement, suppression barrière magique. Désert : ravin élargi de x350 à x720, plateforme de réception y350. Guidage Noki. Faisabilité et absence de contournement non vérifiées en navigateur ; autres niveaux inchangés. Nouvelle sauvegarde de test recommandée.
+
+## 0.6.8 prototype complet des épreuves
+Épreuves de bouclier, lanterne, plongeon, orbe et soin avec états persistants ; Titan : épée et attaque haute ; Gardien : aimant et fenêtre de déplacement ; boss final : plongeon, orbe, épée. Certains obstacles restent des sceaux déclenchés par capacité, pas des simulations physiques. Syntaxe vérifiée ; équilibrage et parcours complet non validés. Publication isolée test-progression-068.
