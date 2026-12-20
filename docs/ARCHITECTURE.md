@@ -1,0 +1,4 @@
+# Architecture
+Actuel : index.html monolithique, modules/lumea/school.js, stockage local. Ne pas changer de moteur sans limitation démontrée.
+Cible progressive : engine (physique/collisions/caméra), worlds (données), characters, puzzles, progression, academy, saves, assets, ui, tests, docs. Extraire une responsabilité à la fois avec tests de non-régression. Garder chemins relatifs pour Pages. Ne jamais modifier les deux dépôts originaux.
+Branches : development = travail ; testing = candidat ; main = site public. main actuellement 0.4.8 non validée. Pas de fusion automatique. Tests sur branches et PR. Un seul site Pages gratuit ; aperçu local ou environnement isolé à mettre en place avant tests manuels de branche. Ne jamais utiliser les vraies sauvegardes pour les tests.
