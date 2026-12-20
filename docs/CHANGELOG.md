@@ -29,3 +29,6 @@ Statut : code publié, validation navigateur non effectuée pour 0.4.4–0.4.8.
 6. Supprimer profil secondaire inactif après confirmation ; vérifier autres profils.
 7. Tester migration depuis 0.4.3, stockage saturé, sauvegarde corrompue, secours.
 8. Ne pas considérer V0.4 validée avant tests réels. Pour chaque anomalie noter version, appareil, navigateur, étapes, résultat attendu/observé, commit correctif.
+
+## 0.4.9 — Free Studio Foundation (development)
+Branches development/testing créées depuis main. Guides, décisions, roadmap, backlog, registre bugs, plan tests et architecture ajoutés. Workflow tests : fb218d1065b1194f67b5b12204459c2dd09fcc81. Exécution CI non vérifiée. Aucun changement gameplay ni migration. Extraction moteur et aperçu isolé restent à faire. Publication après validation.
