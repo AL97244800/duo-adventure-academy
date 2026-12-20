@@ -68,3 +68,6 @@ CI 50655255356 réussie. Aperçu autonome publié dans test-jalon-06/ avec préf
 
 ## 0.6.4 développement
 Corrections pédagogiques : règle générale, application, correction et nouvelle tentative (a65c485, 0b14214). Grimoire : fiche du coffre découvert, emplacement, état et lien journal ; emplacement aussi dans journal et carte. Syntaxe vérifiée, tests navigateur à confirmer. Pas encore publié.
+
+## 0.6.5 prototype progression obligatoire
+Source 93a4cd8. Expert par défaut, quatre réglages PV/dégâts, sauvegarde du choix. Barrière forêt avant acquisition Plume, sorties et sélecteur verrouillés, neuf capacités existantes liées aux sections, journal contextualisé, compteur connaissances. Anciennes sauvegardes avancées sans prérequis repartent au niveau 0 (inventaire conservé). Prototype distinct : pas de nouveaux royaumes, boss spécifiques, ni nouveaux pouvoirs physiques. Tests ajoutés, CI à confirmer.
