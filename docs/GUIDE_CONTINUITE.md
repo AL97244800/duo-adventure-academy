@@ -1,0 +1,2 @@
+# Continuité
+Dans une nouvelle conversation fournir URL du dépôt, GAME_DESIGN, ROADMAP, CHANGELOG, ARCHITECTURE, DECISIONS, BACKLOG, BUGS, TEST_PLAN. Demander de lire les fichiers réels et de travailler sur development. Ne jamais toucher lumea ou duo-adventure originaux. Conserver les clés de sauvegarde et migrations. Chaque changement : commit explicite, test, documentation, PR. Aucun abonnement supplémentaire nécessaire. Le propriétaire peut télécharger le code via Code > Download ZIP ; sauvegardes joueurs séparées.
