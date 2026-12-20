@@ -50,3 +50,6 @@ Fondations CI validées run 50643898004 (aperçu ZIP créé). Corpus générique
 
 ## 0.6 — prototype orientations clés
 V0.5a–b CI réussie 50647872509. Stèle des trois runes (df6a029), interaction forêt et coffre conditionné à la Plume (bd23673), tests e6e9e04/df1b8da. Récompenses uniques via rewards existant, pas de perte en cas d'erreur. Prototype de verrou d'objet, pas encore zone physique inaccessible. CI en attente. Main intacte.
+
+## Jalon 0.6 — candidat humain
+CI 50648525909 réussie. Copie autonome publiée dans main/test-jalon-06/index.html (ab3397f), scripts intégrés, stockage préfixé academy-jalon06: (dev séparé). Jeu racine inchangé. Syntaxe vérifiée, déploiement Pages et essais réels non vérifiés. URL https://al97244800.github.io/duo-adventure-academy/test-jalon-06/ . Ne pas importer de sauvegarde réelle pour le test.
