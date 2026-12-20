@@ -44,3 +44,6 @@ GAME-001 validé par CI (runs 50643412408 et 50643432785). Filtre docs/** pour p
 
 ## 0.4.9c–e — fondations supplémentaires
 CI sauvegardes validée run 50643622628. Catalogues niveaux, ennemis, progression extraits (75e4de9, 20d6346, 3af2c0c, intégration 13abe70). Mode dev isolé par préfixe academy-dev: (a971603). Atelier plateformes JSON (8a5d23e). Tests catalogues et navigateur (75ada42, a3f2cbf). Artefact aperçu CI (89e0424). Tests nouveaux en attente. Physique, rendu, combat actif, Noki et UI restent dans index ; atelier ne modifie pas le jeu. Main intacte.
+
+## 0.5a–b — atelier français
+Fondations CI validées run 50643898004 (aperçu ZIP créé). Corpus générique 42 cartes, 7 thèmes, règles, dictées phrases, répétition 1/3/7/14/30 jours (0535bc5, 7b24801). Tests 76a3d60/e098aa3. Trois liens grimoire : accords nominaux → aimant, sujet-verbe → épée de feu, homophones → lanterne (f9a87d4). Acquis conservés. Tests en attente. Aucun document personnel publié. Main inchangée.
