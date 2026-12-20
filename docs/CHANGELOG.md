@@ -71,3 +71,6 @@ Corrections pédagogiques : règle générale, application, correction et nouvel
 
 ## 0.6.5 prototype progression obligatoire
 Source 93a4cd8. Expert par défaut, quatre réglages PV/dégâts, sauvegarde du choix. Barrière forêt avant acquisition Plume, sorties et sélecteur verrouillés, neuf capacités existantes liées aux sections, journal contextualisé, compteur connaissances. Anciennes sauvegardes avancées sans prérequis repartent au niveau 0 (inventaire conservé). Prototype distinct : pas de nouveaux royaumes, boss spécifiques, ni nouveaux pouvoirs physiques. Tests ajoutés, CI à confirmer.
+
+## 0.6.6
+Accueil avant jeu, pause simulation, profil actif, gestion profils, difficulté persistante, musique session, aide et retour menu. Mode dev et autoplay de tests sans accueil. Source 18daba4. Tests adaptés, CI à confirmer.
