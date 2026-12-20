@@ -59,3 +59,6 @@ Guidage Noki, indication R, journal et entraînement ciblé, raccourcis E/R/B/J/
 
 ## 0.6.2 développement
 CI 0.6.1 réussie (50654790551). Inventaire I, carte M (sélection directe des niveaux existants, pas carte géographique), journal stèle/coffre, guidage unique par découverte, sons si audio actif, ajustements tactiles. Source 48fe164. Nouveau test navigateur menus et accès entraînement. CI à confirmer avant publication. Pas de validation iOS ni réinitialisation zoom.
+
+## 0.6.3 développement
+CI 0.6.2 réussie (50655098644). Plateforme haute x445 y95, relique céleste +25 pièces une fois, interaction exige Plume et proximité verticale. Migration de l'ancien tableau de plateformes forêt. Carte limite les destinations aux niveaux visités (sélecteur historique reste accessible). Bouton affichage sauvegarde puis recharge, efficacité zoom iOS à tester. Source 1a38089. Tests navigateur supplémentaires, pas encore validés. Géométrie du double saut à confirmer en jeu.
