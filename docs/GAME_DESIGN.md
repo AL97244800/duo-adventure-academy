@@ -20,3 +20,5 @@ Cibles proposées à confirmer par prototypes : 12 royaumes, 60 zones, 12 boss, 
 
 ## Contraintes de production complémentaires
 Zéro dépense supplémentaire, outils gratuits, autonomie propriétaire non développeur, guides français et réversibilité. Voir DECISIONS.md et ROADMAP.md pour le calendrier actualisé (vertical slice avant production massive).
+
+V0.5a–b : atelier français générique 42 cartes, 7 thèmes, règles après réponse, échéances locales. Trois nouveaux équipements conditionnés à réussite indépendante de six cartes par thème (aimant, épée de feu, lanterne), achat aux prix existants, acquis non révoqués. Première étape, pas encore preuve de maîtrise durable ; extension corpus, bilan parent et dictées manuscrites restent à faire.
