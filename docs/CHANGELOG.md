@@ -1,0 +1,31 @@
+# Historique Academy
+Statut : code publié, validation navigateur non effectuée pour 0.4.4–0.4.8.
+| Version | Commit | Modification |
+|---|---|---|
+| 0.4 | 08cce21ffe69f5518ae0e8d3d467152e33c9ad52 | Sauvegarde initiale et sections |
+| 0.4.1 | 7fed10f2ecd9b776faa55f817f48eb58a80ab529 | Boutique actualisée, accents |
+| 0.4.2 | 70baa82b0f2505a0b8e527f8a5af62c0be671649 | Raccourcis accents |
+| 0.4.3 | 631d9bd4c6924cbeade120a0a14a8418b0b2497d | Cristaux bleus, pièces, coffres |
+| 0.4.4 | fd72ff51c9e802681df9818eb2cad92018f40dd6 | État monde et secours |
+| 0.4.5 | 7ecf9a923bf428c2bbba942056989ccbd0192204 | Profils locaux |
+| 0.4.6 | bf7bda3c6ac19e5fcb2fc8f30dce0ae631e60281 | Fichiers versionnés, import en copie |
+| 0.4.7 | 71adf0e35f29450512e2b788fe4ab15048822a00 | QR compressé en plusieurs codes, caméra |
+| 0.4.8 | ef864500587bfc19ce807c8f64edef10c6a8c019 | Suppression confirmée profil secondaire inactif, syntaxe JS vérifiée |
+
+## Architecture et limites
+- index.html : moteur et interface ; modules/lumea/school.js : contenu scolaire.
+- localStorage : academy-game04 pour profil historique, suffixe UUID pour autres, -backup pour secours ; academy-profiles-v1 et academy-active-v1 pour index et sélection.
+- Import crée toujours une copie indépendante ; export JSON format duo-adventure-academy version 1, état schema 2. Validation structurelle partielle, pas de garantie contre toutes les données malformées.
+- QR ACA1 : UUID, compression gzip si disponible, index, total, base64 ; 650 caractères par morceau, 300 maximum. Bibliothèques CDN jsdelivr qrcodejs 1.0.0 et jsQR 1.4.0 ; aucun envoi volontaire de sauvegarde. Caméra et connexion requises pour charger les bibliothèques. Repli fichier. Pas de transfert automatique par application caméra native.
+- Profil historique protégé contre suppression ; profil actif non supprimable.
+- Reprise hors boutique. Anciennes sauvegardes sans état détaillé reprennent au début du niveau.
+- Pas de test navigateur automatisé réalisé ; compilation syntaxique du script inline réussie.
+## Tests de régression à effectuer
+1. PC/Mac/iOS/iPadOS/Android : lancement, clavier, tactile, paysage, Noki, accents, boutique.
+2. Créer deux profils ; comparer pièces, pouvoirs, résultats scolaires ; changer puis recharger.
+3. Fermer au milieu d'un niveau et d'un boss ; vérifier position, PV, checkpoint, ennemis, loot.
+4. Exporter et importer ; comparer état, vérifier original intact ; refuser fichier invalide.
+5. Scanner tous les QR PC vers iPhone puis inversement avec webcam ; tester doublons, refus caméra, annulation et repli fichier.
+6. Supprimer profil secondaire inactif après confirmation ; vérifier autres profils.
+7. Tester migration depuis 0.4.3, stockage saturé, sauvegarde corrompue, secours.
+8. Ne pas considérer V0.4 validée avant tests réels. Pour chaque anomalie noter version, appareil, navigateur, étapes, résultat attendu/observé, commit correctif.
