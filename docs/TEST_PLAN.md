@@ -1,0 +1,4 @@
+# Plan de validation
+Automatique : syntaxe JS, présence module scolaire, lancement navigateur, absence d'erreurs JS, création profil et isolation, export/import, refus fichier invalide. Les tests utilisent un contexte navigateur neuf.
+Manuel : PC/Mac/iPhone/iPad/Android, clavier/tactile, paysage, Noki, accents, boutique ; sauvegarde au milieu du niveau/boss ; QR aller-retour, caméra refusée, annulation ; migration et secours ; suppression confirmée.
+Critères de sortie : aucun bug bloquant, aucune perte de sauvegarde, tests automatiques verts, essais réels documentés. Les tests automatiques ne remplacent pas Safari iOS réel. Ne pas solliciter l'enfant pour les tests techniques.
