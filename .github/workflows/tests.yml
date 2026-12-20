@@ -24,3 +24,16 @@ jobs:
       - run: npm install --ignore-scripts --no-audit --no-fund
       - run: npx playwright install --with-deps chromium
       - run: npm run test:browser
+      - name: Préparer aperçu isolé
+        if: success()
+        run: |
+          mkdir -p preview
+          cp index.html preview/
+          cp -r modules tools preview/
+          printf '%s\n' 'Extraire le ZIP puis ouvrir index.html?dev=1 via un serveur local. Ne pas utiliser les sauvegardes réelles.' > preview/LIRE-MOI.txt
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: academy-preview
+          path: preview
+          retention-days: 7
