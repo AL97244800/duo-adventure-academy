@@ -56,3 +56,6 @@ CI 50648525909 réussie. Copie autonome publiée dans main/test-jalon-06/index.h
 
 ## 0.6.1 candidat correctif
 Guidage Noki, indication R, journal et entraînement ciblé, raccourcis E/R/B/J/I/Echap, stèle stylisée et illumination, sortie sans obligation de cristaux, protections zoom (viewport et gestes). Stockage du jalon conservé. Pas de carte ni inventaire dédié, I ouvre le journal. Pas de bouton de réinitialisation du zoom ni validation iOS. Syntaxe vérifiée, CI et publication Pages à confirmer. Source e340f5f.
+
+## 0.6.2 développement
+CI 0.6.1 réussie (50654790551). Inventaire I, carte M (sélection directe des niveaux existants, pas carte géographique), journal stèle/coffre, guidage unique par découverte, sons si audio actif, ajustements tactiles. Source 48fe164. Nouveau test navigateur menus et accès entraînement. CI à confirmer avant publication. Pas de validation iOS ni réinitialisation zoom.
