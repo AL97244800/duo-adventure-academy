@@ -1,0 +1,1 @@
+(function(){'use strict';const order=['lune','feuille','soleil'];const symbols={lune:'☾',feuille:'♧',soleil:'☀'};function step(sequence,id){const next=[...sequence,id];if(next.some((v,i)=>v!==order[i]))return {sequence:[],solved:false,wrong:true};return {sequence:next,solved:next.length===order.length,wrong:false}}window.AcademyPuzzles={order,symbols,step};})();
