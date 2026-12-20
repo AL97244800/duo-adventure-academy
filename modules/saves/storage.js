@@ -1,0 +1,7 @@
+(function(root){'use strict';
+function validateTransfer(v){const obj=x=>x&&typeof x==='object'&&!Array.isArray(x),strs=x=>Array.isArray(x)&&x.every(y=>typeof y==='string');if(!obj(v)||v.format!=='duo-adventure-academy'||v.version!==1||!obj(v.profile)||typeof v.profile.name!=='string'||!obj(v.save))throw Error('Format de sauvegarde inconnu.');const d=v.save;if(!Number.isFinite(d.money)||d.money<0||!Number.isInteger(d.level)||d.level<0||d.level>=10||!obj(d.history)||!obj(d.ore)||!obj(d.art)||![d.forged,d.owned,d.credited,d.rewards].every(strs))throw Error('Sauvegarde incomplète ou invalide.');for(const h of Object.values(d.history))if(!obj(h)||typeof h.ok!=='boolean'||!Number.isFinite(h.tries))throw Error('Historique invalide.');if(d.world&&(!obj(d.world.hero)||!Number.isFinite(d.world.hero.x)||!Number.isFinite(d.world.hero.y)||!Number.isFinite(d.world.hero.hp)||!['platforms','enemies','gems','loot'].every(k=>Array.isArray(d.world[k]))))throw Error('État du monde invalide.');return v}
+
+function profileKey(id){return id==='legacy'?'academy-game04':'academy-game04-'+id}
+function readSave(storage,key){for(const k of [key,key+'-backup']){try{const v=JSON.parse(storage.getItem(k)||'null');if(v&&typeof v==='object'&&Number.isFinite(v.money)&&v.money>=0&&Number.isInteger(v.level)&&v.level>=0&&v.level<10&&['forged','owned','credited','rewards'].every(p=>v[p]==null||Array.isArray(v[p])))return v}catch(e){}}return null}
+root.AcademySaves=Object.freeze({validateTransfer,profileKey,readSave});
+})(typeof window==='undefined'?globalThis:window);
