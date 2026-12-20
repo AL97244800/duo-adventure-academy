@@ -1,0 +1,3 @@
+# Registre des anomalies
+Aucune nouvelle anomalie reproduite lors de la création de ce registre. Risques ouverts : reprise détaillée, isolation profils, QR mobile, validation import partielle, compatibilité tactile. Voir TEST_PLAN.
+Modèle : ID ; version ; appareil/navigateur ; étapes ; attendu ; observé ; gravité (bloquant/majeur/mineur) ; statut ; commit correctif ; résultat du retest. Ne jamais joindre de sauvegarde enfant ou de données personnelles au dépôt public.
