@@ -80,3 +80,6 @@ Forêt : falaise de 250 px à x460, suppression des marches de contournement, su
 
 ## 0.6.8 prototype complet des épreuves
 Épreuves de bouclier, lanterne, plongeon, orbe et soin avec états persistants ; Titan : épée et attaque haute ; Gardien : aimant et fenêtre de déplacement ; boss final : plongeon, orbe, épée. Certains obstacles restent des sceaux déclenchés par capacité, pas des simulations physiques. Syntaxe vérifiée ; équilibrage et parcours complet non validés. Publication isolée test-progression-068.
+
+## 0.6.9
+Prototype Gamepad API : paire Joy-Con détectée par identifiant, contrôleur standard combiné, état accueil, commandes jeu. Mapping brut dépend du pilote ; non testé sur matériel. Publication isolée test-joycon.
