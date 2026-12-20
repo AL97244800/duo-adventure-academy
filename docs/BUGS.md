@@ -3,3 +3,7 @@ Aucune nouvelle anomalie reproduite lors de la création de ce registre. Risques
 Modèle : ID ; version ; appareil/navigateur ; étapes ; attendu ; observé ; gravité (bloquant/majeur/mineur) ; statut ; commit correctif ; résultat du retest. Ne jamais joindre de sauvegarde enfant ou de données personnelles au dépôt public.
 ## CI-001 — installation Chromium impossible
 20/12/2026, run 50642566065, job 156265817071. Ubuntu latest = 26.04, Playwright 1.56.1 non compatible. Tests statiques 2/2 réussis ; navigateur non exécuté. Correction 9805317528345412f0249bfa7c2f71a7c05b4c8e : ubuntu-24.04 explicite. Retest en attente.
+
+CI-001 : retest 50643142551, installation Chromium réussie ; incident environnement résolu.
+## GAME-001 — profils et export bloqués
+Run 50643142551 : deux tests navigateur échoués. Menu ajouté à document.body mais sélecteur $ limité à root ; initialisation interrompue. Correction 1e6106ee1e81e0f4447b3a228b987711d83803a2 : menu dans root, saisie clavier isolée. Tests renforcés a67e45b01bf2aad45a8598da20f4a2843cbdcf77. Retest requis.
