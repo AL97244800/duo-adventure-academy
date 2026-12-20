@@ -65,3 +65,6 @@ CI 0.6.2 réussie (50655098644). Plateforme haute x445 y95, relique céleste +25
 
 ## Publication du jalon 0.6.3
 CI 50655255356 réussie. Aperçu autonome publié dans test-jalon-06/ avec préfixe de sauvegarde inchangé. Inclut inventaire, carte, relique, bouton secours affichage. Syntaxe du bundle vérifiée ; déploiement Pages et essais réels non confirmés. Jeu principal inchangé.
+
+## 0.6.4 développement
+Corrections pédagogiques : règle générale, application, correction et nouvelle tentative (a65c485, 0b14214). Grimoire : fiche du coffre découvert, emplacement, état et lien journal ; emplacement aussi dans journal et carte. Syntaxe vérifiée, tests navigateur à confirmer. Pas encore publié.
