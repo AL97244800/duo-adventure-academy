@@ -35,3 +35,6 @@ Branches development/testing créées depuis main. Guides, décisions, roadmap, 
 
 ## 0.4.9b — Assurance qualité
 Run initial 50642566065 : 2 tests statiques réussis, installation Chromium échouée (Ubuntu 26.04 incompatible). Correction CI-001 : 9805317528345412f0249bfa7c2f71a7c05b4c8e, runner Ubuntu 24.04. Run de retest 50643142551 en cours lors de la rédaction. Aucune fusion ni modification du jeu public. Validation navigateur et sauvegardes encore requise.
+
+### 0.4.9b — suite
+CI-001 résolu (installation Chromium confirmée). GAME-001 : deux échecs navigateur, correction rattachement menu profils et saisie, tests renforcés. Commits 1e6106e et a67e45b. Validation en attente ; main inchangée.
