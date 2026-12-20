@@ -32,3 +32,6 @@ Statut : code publié, validation navigateur non effectuée pour 0.4.4–0.4.8.
 
 ## 0.4.9 — Free Studio Foundation (development)
 Branches development/testing créées depuis main. Guides, décisions, roadmap, backlog, registre bugs, plan tests et architecture ajoutés. Workflow tests : fb218d1065b1194f67b5b12204459c2dd09fcc81. Exécution CI non vérifiée. Aucun changement gameplay ni migration. Extraction moteur et aperçu isolé restent à faire. Publication après validation.
+
+## 0.4.9b — Assurance qualité
+Run initial 50642566065 : 2 tests statiques réussis, installation Chromium échouée (Ubuntu 26.04 incompatible). Correction CI-001 : 9805317528345412f0249bfa7c2f71a7c05b4c8e, runner Ubuntu 24.04. Run de retest 50643142551 en cours lors de la rédaction. Aucune fusion ni modification du jeu public. Validation navigateur et sauvegardes encore requise.
