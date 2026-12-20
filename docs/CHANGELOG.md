@@ -74,3 +74,6 @@ Source 93a4cd8. Expert par défaut, quatre réglages PV/dégâts, sauvegarde du 
 
 ## 0.6.6
 Accueil avant jeu, pause simulation, profil actif, gestion profils, difficulté persistante, musique session, aide et retour menu. Mode dev et autoplay de tests sans accueil. Source 18daba4. Tests adaptés, CI à confirmer.
+
+## 0.6.7 prototype géométrie
+Forêt : falaise de 250 px à x460, suppression des marches de contournement, suppression barrière magique. Désert : ravin élargi de x350 à x720, plateforme de réception y350. Guidage Noki. Faisabilité et absence de contournement non vérifiées en navigateur ; autres niveaux inchangés. Nouvelle sauvegarde de test recommandée.
