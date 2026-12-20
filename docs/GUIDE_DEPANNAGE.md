@@ -1,0 +1,2 @@
+# Dépannage
+Ne pas effacer cache/données du site sans exporter. Noter version, appareil, navigateur, étapes, résultat attendu/observé. Capture sans nom enfant ni sauvegarde. Vérifier Actions et historique. Si QR échoue, utiliser fichier ; si sauvegarde impossible, ne pas changer de profil avant export réussi. Si jeu bloqué, demander correction ou réversion via PR. Les anomalies publiques ne doivent contenir aucune donnée personnelle.
