@@ -41,3 +41,6 @@ CI-001 résolu (installation Chromium confirmée). GAME-001 : deux échecs navig
 
 ## 0.4.9c — première extraction
 GAME-001 validé par CI (runs 50643412408 et 50643432785). Filtre docs/** pour push/PR (1bf5ab4). Module modules/saves/storage.js (cc31eef), intégration (176d42c), tests unitaires (f47975a). Clés historiques conservées ; lecture secours refuse tableaux invalides et monnaie négative. CI nouvelle extraction à confirmer. Aucun changement main.
+
+## 0.4.9c–e — fondations supplémentaires
+CI sauvegardes validée run 50643622628. Catalogues niveaux, ennemis, progression extraits (75e4de9, 20d6346, 3af2c0c, intégration 13abe70). Mode dev isolé par préfixe academy-dev: (a971603). Atelier plateformes JSON (8a5d23e). Tests catalogues et navigateur (75ada42, a3f2cbf). Artefact aperçu CI (89e0424). Tests nouveaux en attente. Physique, rendu, combat actif, Noki et UI restent dans index ; atelier ne modifie pas le jeu. Main intacte.
