@@ -62,3 +62,6 @@ CI 0.6.1 réussie (50654790551). Inventaire I, carte M (sélection directe des n
 
 ## 0.6.3 développement
 CI 0.6.2 réussie (50655098644). Plateforme haute x445 y95, relique céleste +25 pièces une fois, interaction exige Plume et proximité verticale. Migration de l'ancien tableau de plateformes forêt. Carte limite les destinations aux niveaux visités (sélecteur historique reste accessible). Bouton affichage sauvegarde puis recharge, efficacité zoom iOS à tester. Source 1a38089. Tests navigateur supplémentaires, pas encore validés. Géométrie du double saut à confirmer en jeu.
+
+## Publication du jalon 0.6.3
+CI 50655255356 réussie. Aperçu autonome publié dans test-jalon-06/ avec préfixe de sauvegarde inchangé. Inclut inventaire, carte, relique, bouton secours affichage. Syntaxe du bundle vérifiée ; déploiement Pages et essais réels non confirmés. Jeu principal inchangé.
