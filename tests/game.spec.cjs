@@ -24,3 +24,6 @@ test('export fichier et refus import invalide',async({page})=>{
  await page.locator('#profileFile').setInputFiles({name:'invalid.json',mimeType:'application/json',buffer:Buffer.from('{}')});
  await expect(page.locator('#transferStatus')).toContainText('Import impossible');
 });
+
+test('mode développeur isolé',async({page})=>{await page.goto('/?dev=1');await page.getByRole('button',{name:'+1000 pièces',exact:true}).click();const keys=await page.evaluate(()=>({normal:localStorage.getItem('academy-game04'),dev:JSON.parse(localStorage.getItem('academy-dev:academy-game04'))}));expect(keys.normal).toBeNull();expect(keys.dev.money).toBeGreaterThanOrEqual(1000);});
+test('atelier de niveaux',async({page})=>{await page.goto('/tools/level-editor.html');await expect(page.locator('#status')).toContainText('plateformes');const before=JSON.parse(await page.locator('#json').inputValue()).p.length;await page.locator('#map').click({position:{x:50,y:50}});expect(JSON.parse(await page.locator('#json').inputValue()).p.length).toBe(before+1);await page.locator('#undo').click();expect(JSON.parse(await page.locator('#json').inputValue()).p.length).toBe(before);});
