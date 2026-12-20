@@ -7,3 +7,5 @@ Modèle : ID ; version ; appareil/navigateur ; étapes ; attendu ; observé ; gr
 CI-001 : retest 50643142551, installation Chromium réussie ; incident environnement résolu.
 ## GAME-001 — profils et export bloqués
 Run 50643142551 : deux tests navigateur échoués. Menu ajouté à document.body mais sélecteur $ limité à root ; initialisation interrompue. Correction 1e6106ee1e81e0f4447b3a228b987711d83803a2 : menu dans root, saisie clavier isolée. Tests renforcés a67e45b01bf2aad45a8598da20f4a2843cbdcf77. Retest requis.
+
+GAME-001 : retests 50643412408 et 50643432785 réussis. Résolu dans development, non publié sur main.
