@@ -83,3 +83,6 @@ Forêt : falaise de 250 px à x460, suppression des marches de contournement, su
 
 ## 0.6.9
 Prototype Gamepad API : paire Joy-Con détectée par identifiant, contrôleur standard combiné, état accueil, commandes jeu. Mapping brut dépend du pilote ; non testé sur matériel. Publication isolée test-joycon.
+
+## 0.6.10
+Navigation menus par stick, A valider, B retour, sélection des listes, répétition directionnelle, vibrations optionnelles (dégâts, mort, plongeon, boss, réussite), test vibrations. Matériel et mapping non vérifiés.
