@@ -29,3 +29,6 @@ Statut : code publié, validation navigateur non effectuée pour 0.4.4–0.4.8.
 6. Supprimer profil secondaire inactif après confirmation ; vérifier autres profils.
 7. Tester migration depuis 0.4.3, stockage saturé, sauvegarde corrompue, secours.
 8. Ne pas considérer V0.4 validée avant tests réels. Pour chaque anomalie noter version, appareil, navigateur, étapes, résultat attendu/observé, commit correctif.
+
+## Jalon 0.6 — candidat humain
+CI 50648525909 réussie. Copie autonome publiée dans main/test-jalon-06/index.html (ab3397f), scripts intégrés, stockage préfixé academy-jalon06: (dev séparé). Jeu racine inchangé. Syntaxe vérifiée, déploiement Pages et essais réels non vérifiés. URL https://al97244800.github.io/duo-adventure-academy/test-jalon-06/ . Ne pas importer de sauvegarde réelle pour le test.
