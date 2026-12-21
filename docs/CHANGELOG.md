@@ -92,3 +92,6 @@ Forêt étendue à 5140 unités, falaise déplacée de 460 à 2200. Deux petits 
 
 ## 0.6.12
 Désert étendu à 5450 unités, ravin à 2100, suppression du blocage invisible, retour sans dégâts après chute sans cristal dans le ravin, dash amélioré 23 frames. Quêtes explicites et bulles Noki multilignes, puzzle optionnel de deux miroirs (+12), descriptions équipement boutique et inventaire, animation +5 pièces des coffres ordinaires. Géométrie désert révisée, sauvegarde de position ancienne réinitialisée. Syntaxe vérifiée ; franchissement et ergonomie non testés.
+
+## 0.6.13
+Épreuves des zones 3,5,7,8,9 déplacées vers x1390–1530 ; indications de quête et commandes pour ces zones et les trois boss. Huit mini-énigmes à choix près des entrées, récompense unique +12. Descriptions arcanes et animation coffre des ailes. Les épreuves restent des sceaux et les nouvelles énigmes des QCM, pas des puzzles physiques. Syntaxe vérifiée, parcours non validé.
