@@ -101,3 +101,6 @@ Personne et nombre agrandis, consigne pronom obligatoire dans un encadré contra
 
 ## 0.6.15
 Maîtrise pondérée par type et longueur, seuils par pouvoir, couverture minimale être/avoir et personnes, priorité erreurs et révisions, bonus de révision espacée plafonné, progression affichée en points. Historique existant conservé, pouvoirs acquis non retirés. Dictées de phrases intégrées à la quête soin. Barème initial estimé, pas de chronométrage réel ni test navigateur.
+
+## 0.6.16
+22 cartes supplémentaires (dont paragraphe), durée indicative moyenne des réussites autonomes enregistrée localement, bilan par thème et échéances. Prototype plaque au sol activant un pont avec Noki, récompense unique, teinte Noki selon équipements. Tolérance déclenchement soin. Syntaxe vérifiée ; tests navigateur et parcours, ergonomie et calibrage à faire.
