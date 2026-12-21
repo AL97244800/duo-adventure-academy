@@ -98,3 +98,6 @@ Désert étendu à 5450 unités, ravin à 2100, suppression du blocage invisible
 
 ## 0.6.14
 Personne et nombre agrandis, consigne pronom obligatoire dans un encadré contrasté, genre explicite sans donner le pronom attendu. Impératif sans pronom. Corpus et sauvegardes inchangés. Syntaxe vérifiée, affichage mobile non testé.
+
+## 0.6.15
+Maîtrise pondérée par type et longueur, seuils par pouvoir, couverture minimale être/avoir et personnes, priorité erreurs et révisions, bonus de révision espacée plafonné, progression affichée en points. Historique existant conservé, pouvoirs acquis non retirés. Dictées de phrases intégrées à la quête soin. Barème initial estimé, pas de chronométrage réel ni test navigateur.
