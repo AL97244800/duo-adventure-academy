@@ -89,3 +89,6 @@ Navigation menus par stick, A valider, B retour, sélection des listes, répéti
 
 ## 0.6.11
 Forêt étendue à 5140 unités, falaise déplacée de 460 à 2200. Deux petits ravins, plateformes facultatives, ennemis et trésors générés, repères de mouvements. Révision géométrique : reprise de la forêt au départ si ancienne sauvegarde de position, acquis conservés. Syntaxe vérifiée, parcours réel non testé.
+
+## 0.6.12
+Désert étendu à 5450 unités, ravin à 2100, suppression du blocage invisible, retour sans dégâts après chute sans cristal dans le ravin, dash amélioré 23 frames. Quêtes explicites et bulles Noki multilignes, puzzle optionnel de deux miroirs (+12), descriptions équipement boutique et inventaire, animation +5 pièces des coffres ordinaires. Géométrie désert révisée, sauvegarde de position ancienne réinitialisée. Syntaxe vérifiée ; franchissement et ergonomie non testés.
