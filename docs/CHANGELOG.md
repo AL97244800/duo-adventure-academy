@@ -86,3 +86,6 @@ Prototype Gamepad API : paire Joy-Con détectée par identifiant, contrôleur st
 
 ## 0.6.10
 Navigation menus par stick, A valider, B retour, sélection des listes, répétition directionnelle, vibrations optionnelles (dégâts, mort, plongeon, boss, réussite), test vibrations. Matériel et mapping non vérifiés.
+
+## 0.6.11
+Forêt étendue à 5140 unités, falaise déplacée de 460 à 2200. Deux petits ravins, plateformes facultatives, ennemis et trésors générés, repères de mouvements. Révision géométrique : reprise de la forêt au départ si ancienne sauvegarde de position, acquis conservés. Syntaxe vérifiée, parcours réel non testé.
