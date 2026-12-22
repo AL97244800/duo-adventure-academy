@@ -110,3 +110,6 @@ Bouton principal Valider / Réessayer / Suivant, maintien du thème et de la sec
 
 ## 0.6.18
 Barre de maîtrise au-dessus des exercices ciblés, points, pourcentage, récompense et distinction entre seuil atteint et couverture validée. Mise à jour à chaque réponse. Syntaxe vérifiée, rendu mobile à confirmer.
+
+## 0.6.19
+Temple des miroirs SVG interactif, rayon continu, cristal lumineux, orientations visibles et état résolu restauré. Courant du ravin bloque la traversée sans cristal (hors dev), conserve les tentatives de saut. Syntaxe vérifiée ; tests physiques et mobile nécessaires.
