@@ -104,3 +104,6 @@ Maîtrise pondérée par type et longueur, seuils par pouvoir, couverture minima
 
 ## 0.6.16
 22 cartes supplémentaires (dont paragraphe), durée indicative moyenne des réussites autonomes enregistrée localement, bilan par thème et échéances. Prototype plaque au sol activant un pont avec Noki, récompense unique, teinte Noki selon équipements. Tolérance déclenchement soin. Syntaxe vérifiée ; tests navigateur et parcours, ergonomie et calibrage à faire.
+
+## 0.6.17
+Bouton principal Valider / Réessayer / Suivant, maintien du thème et de la section, focus sur réponse suivante, Entrée au clavier, suppression du bouton Autre défi éloigné. Syntaxe vérifiée, essais mobiles à faire.
