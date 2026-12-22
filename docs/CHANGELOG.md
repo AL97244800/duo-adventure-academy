@@ -116,3 +116,6 @@ Temple des miroirs SVG interactif, rayon continu, cristal lumineux, orientations
 
 ## 0.6.20
 Ravin : exige dash amélioré actif vers la droite en vol au franchissement du courant. Échec renvoie au bord sans perte de vie, réinitialise tentative. Sortie exige validation du passage. Anciennes positions au-delà du courant sans validation replacées avant le ravin. Syntaxe vérifiée, physique à tester.
+
+## 0.6.21
+Courant permanent dans les deux sens, exige dash actif à chaque traversée indépendamment du drapeau de progression. Animation permanente. Retour après chute selon côté du courant. Syntaxe vérifiée ; essais physiques à effectuer.
