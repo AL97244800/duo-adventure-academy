@@ -107,3 +107,6 @@ Maîtrise pondérée par type et longueur, seuils par pouvoir, couverture minima
 
 ## 0.6.17
 Bouton principal Valider / Réessayer / Suivant, maintien du thème et de la section, focus sur réponse suivante, Entrée au clavier, suppression du bouton Autre défi éloigné. Syntaxe vérifiée, essais mobiles à faire.
+
+## 0.6.18
+Barre de maîtrise au-dessus des exercices ciblés, points, pourcentage, récompense et distinction entre seuil atteint et couverture validée. Mise à jour à chaque réponse. Syntaxe vérifiée, rendu mobile à confirmer.
