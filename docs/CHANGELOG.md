@@ -113,3 +113,6 @@ Barre de maîtrise au-dessus des exercices ciblés, points, pourcentage, récomp
 
 ## 0.6.19
 Temple des miroirs SVG interactif, rayon continu, cristal lumineux, orientations visibles et état résolu restauré. Courant du ravin bloque la traversée sans cristal (hors dev), conserve les tentatives de saut. Syntaxe vérifiée ; tests physiques et mobile nécessaires.
+
+## 0.6.20
+Ravin : exige dash amélioré actif vers la droite en vol au franchissement du courant. Échec renvoie au bord sans perte de vie, réinitialise tentative. Sortie exige validation du passage. Anciennes positions au-delà du courant sans validation replacées avant le ravin. Syntaxe vérifiée, physique à tester.
