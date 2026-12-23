@@ -167,3 +167,6 @@ Sept patterns de gardiens, zones de danger télégraphiées, invulnérabilité p
 
 ## 0.7n
 Audit CI : 5/6 tests statiques passaient, assertion corpus obsolète (42 au lieu de 64). Mise à jour des deux assertions et ajout contrôle géométrique des 21 branches. Nouvelle exécution à vérifier avant publication.
+
+## 0.7o
+CI 0.7n : étape statique réussie (7 tests). Ajout scénario navigateur avec sauvegarde préparée : sept plateformes dynamiques, rune racines, capacité, rechargement et erreurs JS. Résultat navigateur en attente.
