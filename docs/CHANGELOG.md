@@ -176,3 +176,6 @@ Audit code : ennemis et projectiles ne disparaissent plus à la limite verticale
 
 ## 0.7q
 CI 0.7o : 7/7 statiques, 9/11 navigateur, restauration/runes réussie. Deux sélecteurs obsolètes corrigés : difficulté exacte et #profileClose (libellé Reprendre le jeu). Assertions fonctionnelles conservées. Nouvelle CI en attente.
+
+## 0.7r
+Deux scénarios Chromium tactile portrait 390×844 et paysage 844×390 : canvas dans viewport, ouverture/fermeture atelier, champ éditable et absence d'erreurs JS. Ne remplace pas Safari iOS ni clavier virtuel réel. CI en attente.
