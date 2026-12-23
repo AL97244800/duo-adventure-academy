@@ -10,3 +10,6 @@ Chaque tranche : critères, code, tests, correction, validation, historique. Pas
 V0.4.9 : CI run 50643898004 réussie, prototypes mode dev/atelier validés par tests Chromium. Modularisation profonde et essais appareils restent ouverts. V0.5a–b implémentées sur development : atelier français, révisions et liens équipements. Validation CI et extension pédagogique avant V0.6. Aucun déploiement public.
 
 Jalon candidat 0.6 : test humain ciblé des quatre piliers après CI. Stèle logique et coffre verrouillé par équipement, non pas encore passage physique. Ne pas présenter comme vertical slice complète. Suite : portes physiques, carte, donjon, boss mécanique, diversité pédagogique et ergonomie selon retours.
+
+## Refonte V0.7 — priorité actualisée
+Voir [METROIDVANIA.md](METROIDVANIA.md) : architecture de salles interconnectées, verticalité, exploration évolutive, carte progressive et forêt prototype avant extension aux autres royaumes. Les objectifs de densité ne sont pas encore implémentés. La version V0.6.23 reste le jalon de test actuel.
