@@ -161,3 +161,6 @@ Deux plateformes supplémentaires par branche après restauration régionale (42
 
 ## 0.7l
 Sept PNJ à proximité du départ, interaction Bas, quêtes optionnelles liées aux découvertes existantes, état accepté/à rendre/terminé, récompense unique 30 pièces, suivi inventaire. Syntaxe vérifiée ; positions, dialogues et interactions tactiles à tester.
+
+## 0.7m
+Sept patterns de gardiens, zones de danger télégraphiées, invulnérabilité pendant attaque, phase accélérée sous 50 % PV. Syntaxe vérifiée ; équilibrage, accessibilité et collisions à tester.
