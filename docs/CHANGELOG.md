@@ -149,3 +149,6 @@ Sept sanctuaires : caisse poussable horizontalement au sol, plaque de contrepoid
 
 ## 0.7h
 Contrepoids ajoute une plateforme collisionnable persistante dans chaque sanctuaire. Trois runes équipables (racines, soleil, braise), une seule à la fois, effets PV/dash/dégâts gardiens. Syntaxe vérifiée ; plateforme non indispensable au parcours actuel, reprise exacte des snapshots avec plateforme dynamique à vérifier, tests navigateur requis.
+
+## 0.7i
+Sept runes, coûts 1–2, capacité 3 puis 4/5 après 3/6 gardiens. Effets bouclier, soin, magie, résistance ajoutés. Attaque magique marque désormais son activation même sans cible pour sanctuaire. Syntaxe vérifiée ; équilibrage et tests navigateur nécessaires.
