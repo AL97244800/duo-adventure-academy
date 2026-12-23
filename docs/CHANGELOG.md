@@ -137,3 +137,6 @@ Sept branches basses étendues de 460 unités, caméra verticale, décor souterr
 
 ## 0.7d
 Sept sanctuaires : plaque maintenue par Noki puis cristal à frapper, relique conditionnée à la résolution. Fragment unique +5 PV maximum par sanctuaire, persisté via rewards, soins et réapparition adaptés. Syntaxe vérifiée ; tests navigateur nécessaires. Mécanisme à états, pas encore simulation physique de caisses.
+
+## 0.7e
+Sanctuaires : activation finale thématique selon pouvoir (plongeon, miroir interactif, bouclier prêt, lanterne, magie, soin). Sept fragments énergie uniques dans les branches profondes, recharge dash amélioré de 45 à 24 frames, inventaire actualisé. Syntaxe vérifiée ; mécanismes à tester en jeu. Pas de simulation optique ou physique complète.
