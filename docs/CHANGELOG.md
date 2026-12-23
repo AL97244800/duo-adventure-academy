@@ -155,3 +155,6 @@ Sept runes, coûts 1–2, capacité 3 puis 4/5 après 3/6 gardiens. Effets boucl
 
 ## 0.7j
 Sept mémoires narratives débloquées après gardien secret et mécanisme de sanctuaire, particules visibles à l’entrée de branche haute, interaction Bas, récompense unique 15 pièces, archives dans inventaire. Syntaxe vérifiée. Transformation locale visuelle seulement, pas encore nouvelles routes ou populations évolutives. Tests navigateur requis.
+
+## 0.7k
+Deux plateformes supplémentaires par branche après restauration régionale (42 au total), synchronisation au chargement et en jeu, sauvegarde référence plateforme du héros par index. Correction garde désert pour ne pas déplacer un héros en sous-zone. Syntaxe vérifiée ; anciennes sauvegardes dynamiques peuvent reprendre à l’entrée, parcours et collisions à tester.
