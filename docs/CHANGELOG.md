@@ -164,3 +164,6 @@ Sept PNJ à proximité du départ, interaction Bas, quêtes optionnelles liées 
 
 ## 0.7m
 Sept patterns de gardiens, zones de danger télégraphiées, invulnérabilité pendant attaque, phase accélérée sous 50 % PV. Syntaxe vérifiée ; équilibrage, accessibilité et collisions à tester.
+
+## 0.7n
+Audit CI : 5/6 tests statiques passaient, assertion corpus obsolète (42 au lieu de 64). Mise à jour des deux assertions et ajout contrôle géométrique des 21 branches. Nouvelle exécution à vérifier avant publication.
