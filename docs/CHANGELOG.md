@@ -173,3 +173,6 @@ CI 0.7n : étape statique réussie (7 tests). Ajout scénario navigateur avec sa
 
 ## 0.7p
 Audit code : ennemis et projectiles ne disparaissent plus à la limite verticale de surface dans les galeries profondes ; caisse suit la poussée et limite le chevauchement ; affichage recharge dash inclut rune. Syntaxe vérifiée, tests navigateur en cours.
+
+## 0.7q
+CI 0.7o : 7/7 statiques, 9/11 navigateur, restauration/runes réussie. Deux sélecteurs obsolètes corrigés : difficulté exacte et #profileClose (libellé Reprendre le jeu). Assertions fonctionnelles conservées. Nouvelle CI en attente.
