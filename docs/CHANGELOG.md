@@ -182,3 +182,6 @@ Deux scénarios Chromium tactile portrait 390×844 et paysage 844×390 : canvas 
 
 ## Publication expérimentale 0.7r
 CI 51432895914 réussie : 7 tests statiques et 13 navigateur. Aperçu autonome publié dans main/test-metroidvania-07/index.html, préfixe stockage academy-metroidvania07:, commit ec0e4e65f692620f092befdff5cfae125aa35576. Déploiement Pages non confirmé. Parcours intégral, équilibrage, Safari et manettes physiques non validés.
+
+## 0.7s
+Audit parcours : sortie de secours au fond des galeries, génération aérienne limitée au parcours principal, seuil de chute adapté hors lave, chute fatale avec réapparition 3 secondes même avec bonus de vitalité. Syntaxe vérifiée ; CI à confirmer. Aperçu 0.7r inchangé.
