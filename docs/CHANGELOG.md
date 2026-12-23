@@ -125,3 +125,6 @@ Dictée : écoute à côté de la consigne, liste identifiée, typographie dédi
 
 ## 0.6.23
 Deuxième falaise forestière, texture procédurale roche/mousse/racines sur blocs hauts. Courants de dash récurrents dans désert, glace, jungle, volcan, archipel et ombres, couleurs et noms thématiques. Géométrie forêt révision 3 : position ancienne réinitialisée, acquis conservés. Première étape de progression cumulative ; autres pouvoirs et parcours à tester.
+
+## 0.7a
+Prototype transversal : 21 branches (3 par région exploratoire), accès par Bas conditionnés aux pouvoirs, plateformes étagées, reliques uniques, retour rapide après découverte, suivi des branches dans la carte. Arènes conservées. Moteur horizontal existant, pas encore caméra verticale ni donjons complets. Révision géométrique : reprise au début de la région, acquis conservés. Syntaxe vérifiée, parcours non validés.
