@@ -134,3 +134,6 @@ Connexions cycliques entre les trois branches de chaque région après relique, 
 
 ## 0.7c
 Sept branches basses étendues de 460 unités, caméra verticale, décor souterrain thématique, plateformes de retour, Noki suit la caméra. Vérification des coordonnées de chaque entrée, relique, défi et connexion sur plateforme et syntaxe. Pas encore de test navigateur ni de publication.
+
+## 0.7d
+Sept sanctuaires : plaque maintenue par Noki puis cristal à frapper, relique conditionnée à la résolution. Fragment unique +5 PV maximum par sanctuaire, persisté via rewards, soins et réapparition adaptés. Syntaxe vérifiée ; tests navigateur nécessaires. Mécanisme à états, pas encore simulation physique de caisses.
