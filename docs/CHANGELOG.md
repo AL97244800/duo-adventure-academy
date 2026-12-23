@@ -119,3 +119,6 @@ Ravin : exige dash amélioré actif vers la droite en vol au franchissement du c
 
 ## 0.6.21
 Courant permanent dans les deux sens, exige dash actif à chaque traversée indépendamment du drapeau de progression. Animation permanente. Retour après chute selon côté du courant. Syntaxe vérifiée ; essais physiques à effectuer.
+
+## 0.6.22
+Dictée : écoute à côté de la consigne, liste identifiée, typographie dédiée, réécoute libre. Cavernes : blizzard animé en premier plan, brume progressive et neige oblique, effet atténué après validation. Mécanique du bouclier inchangée. Syntaxe vérifiée, rendu à tester.
