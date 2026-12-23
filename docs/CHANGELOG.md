@@ -131,3 +131,6 @@ Prototype transversal : 21 branches (3 par région exploratoire), accès par Bas
 
 ## 0.7b
 Connexions cycliques entre les trois branches de chaque région après relique, accès conditionnés, carte schématique progressive, compteur reliques et défis expérimentaux. Vérification exécutée des 21 entrées et points de connexion sur plateformes, syntaxe JS. Pas de validation de parcours navigateur ; caméra verticale et donjons restent à réaliser.
+
+## 0.7c
+Sept branches basses étendues de 460 unités, caméra verticale, décor souterrain thématique, plateformes de retour, Noki suit la caméra. Vérification des coordonnées de chaque entrée, relique, défi et connexion sur plateforme et syntaxe. Pas encore de test navigateur ni de publication.
