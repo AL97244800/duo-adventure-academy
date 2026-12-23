@@ -122,3 +122,6 @@ Courant permanent dans les deux sens, exige dash actif à chaque traversée ind�
 
 ## 0.6.22
 Dictée : écoute à côté de la consigne, liste identifiée, typographie dédiée, réécoute libre. Cavernes : blizzard animé en premier plan, brume progressive et neige oblique, effet atténué après validation. Mécanique du bouclier inchangée. Syntaxe vérifiée, rendu à tester.
+
+## 0.6.23
+Deuxième falaise forestière, texture procédurale roche/mousse/racines sur blocs hauts. Courants de dash récurrents dans désert, glace, jungle, volcan, archipel et ombres, couleurs et noms thématiques. Géométrie forêt révision 3 : position ancienne réinitialisée, acquis conservés. Première étape de progression cumulative ; autres pouvoirs et parcours à tester.
