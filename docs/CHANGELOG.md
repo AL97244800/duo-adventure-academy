@@ -128,3 +128,6 @@ Deuxième falaise forestière, texture procédurale roche/mousse/racines sur blo
 
 ## 0.7a
 Prototype transversal : 21 branches (3 par région exploratoire), accès par Bas conditionnés aux pouvoirs, plateformes étagées, reliques uniques, retour rapide après découverte, suivi des branches dans la carte. Arènes conservées. Moteur horizontal existant, pas encore caméra verticale ni donjons complets. Révision géométrique : reprise au début de la région, acquis conservés. Syntaxe vérifiée, parcours non validés.
+
+## 0.7b
+Connexions cycliques entre les trois branches de chaque région après relique, accès conditionnés, carte schématique progressive, compteur reliques et défis expérimentaux. Vérification exécutée des 21 entrées et points de connexion sur plateformes, syntaxe JS. Pas de validation de parcours navigateur ; caméra verticale et donjons restent à réaliser.
