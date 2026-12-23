@@ -65,3 +65,32 @@ test('import : refuser données invalides puis créer une copie indépendante',a
  const saved=await page.evaluate(()=>({id:localStorage.getItem('academy-active-v1'),legacy:JSON.parse(localStorage.getItem('academy-game04')),copy:JSON.parse(localStorage.getItem('academy-game04-'+localStorage.getItem('academy-active-v1')))}));
  expect(saved.id).not.toBe('legacy');expect(saved.legacy.money).not.toBe(41);expect(saved.copy.money).toBe(41);expect(saved.copy.rewards).toContain(3);expect(saved.copy.owned).toContain('jump');
 });
+
+test('chute forêt : pénalité non fatale de 25 PV même avec vitalité bonus',async({page})=>{
+ await page.goto('/?autoplay=1');await expect(page.locator('#saveStatus')).toContainText('Sauvegardé');
+ // Reprendre un vrai snapshot, dans le premier ravin. Pas de mode développeur.
+ await page.addInitScript(()=>{const key='academy-game04',save=JSON.parse(localStorage.getItem(key));save.rewards.push('branch:0:2:vitality');Object.assign(save.world.hero,{x:640,y:479,hp:105,vy:6,vx:0,ground:false,onIndex:-1,checkpoint:[25,388]});localStorage.setItem(key,JSON.stringify(save))});
+ await page.reload();await expect.poll(()=>page.evaluate(()=>{const h=JSON.parse(localStorage.getItem('academy-game04')).world.hero;return {hp:h.hp,dead:h.dead,near:h.x<100}}),{timeout:10000}).toEqual({hp:80,dead:0,near:true});
+});
+
+test('galerie profonde : sortie de secours par Bas, retour et checkpoint au chemin principal',async({page})=>{
+ await page.goto('/?autoplay=1');await expect(page.locator('#saveStatus')).toContainText('Sauvegardé');
+ const branch=await page.evaluate(()=>AcademyWorlds.levels[0].branches[1]);
+ await page.addInitScript(b=>{const key='academy-game04',save=JSON.parse(localStorage.getItem(key));save.owned.push('jump','dash');Object.assign(save.world.hero,{x:b.base+35,y:843,vy:0,vx:0,ground:false,onIndex:-1,portalCD:0,checkpoint:[b.base+35,388],safe:120});localStorage.setItem(key,JSON.stringify(save))},branch);
+ await page.reload();await page.locator('canvas').first().focus();await page.keyboard.down('s');
+ try{await expect.poll(()=>page.evaluate(()=>{const h=JSON.parse(localStorage.getItem('academy-game04')).world.hero;return h.checkpoint}),{timeout:10000}).toEqual([branch.entry[0]-13,branch.entry[1]-32]);}finally{await page.keyboard.up('s')}
+});
+
+test('chute létale : retour au checkpoint et vitalité maximale après réapparition',async({page})=>{
+ await page.goto('/?autoplay=1');await expect(page.locator('#saveStatus')).toContainText('Sauvegardé');
+ await page.addInitScript(()=>{const key='academy-game04',save=JSON.parse(localStorage.getItem(key));Object.assign(save.world.hero,{x:640,y:479,hp:20,vy:6,vx:0,ground:false,onIndex:-1,checkpoint:[25,388]});localStorage.setItem(key,JSON.stringify(save))});
+ await page.reload();await expect(page.locator('#h0')).toContainText('Retour :');await expect(page.locator('#h0')).toContainText('100 / 100 PV',{timeout:6000});
+ await expect.poll(()=>page.evaluate(()=>{const h=JSON.parse(localStorage.getItem('academy-game04')).world.hero;return h.x<100&&h.dead===0}),{timeout:10000}).toBe(true);
+});
+
+test('chute volcan : 35 PV de pénalité et retour au checkpoint',async({page})=>{
+ await page.addInitScript(()=>{if(localStorage.getItem('academy-game04'))return;localStorage.setItem('academy-game04',JSON.stringify({schema:2,level:6,money:10,history:{},ore:{},art:{},forged:[],owned:['jump','dash','shield','sword','lamp','magnet'],credited:[],rewards:['cleared:5']}))});
+ await page.goto('/?autoplay=1');await expect(page.locator('#saveStatus')).toContainText('Sauvegardé');
+ await page.addInitScript(()=>{const key='academy-game04',save=JSON.parse(localStorage.getItem(key));Object.assign(save.world.hero,{x:210,y:424,hp:100,vy:6,vx:0,ground:false,onIndex:-1,checkpoint:[25,388]});localStorage.setItem(key,JSON.stringify(save))});
+ await page.reload();await expect.poll(()=>page.evaluate(()=>{const s=JSON.parse(localStorage.getItem('academy-game04')),h=s.world.hero;return {level:s.level,hp:h.hp,dead:h.dead,near:h.x<100}}),{timeout:10000}).toEqual({level:6,hp:65,dead:0,near:true});
+});

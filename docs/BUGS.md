@@ -15,3 +15,5 @@ Une sauvegarde JSON syntaxiquement valide, mais avec historique invalide, pouvai
 
 ## SAVE-002 — récompenses de boss numériques
 Les boss historiques enregistrent un identifiant numérique; les filtres de récompenses appelaient des méthodes de chaîne et l’import le refusait. Correction 0.7t : conserver les valeurs numériques historiques et sécuriser les filtres. Reprise, inventaire et copie d’import vérifiés localement avec données fictives. Combat réel à vérifier séparément.
+
+CI SAVE-001/SAVE-002 : [run 51442549248](https://github.com/AL97244800/duo-adventure-academy/actions/runs/51442549248) 9/9 statiques et 15/15 Chromium; correctifs vérifiés pour les scénarios ci-dessus, pas migration exhaustive.
