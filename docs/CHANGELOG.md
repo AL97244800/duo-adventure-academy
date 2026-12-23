@@ -185,3 +185,6 @@ CI 51432895914 réussie : 7 tests statiques et 13 navigateur. Aperçu autonome p
 
 ## 0.7s
 Audit parcours : sortie de secours au fond des galeries, génération aérienne limitée au parcours principal, seuil de chute adapté hors lave, chute fatale avec réapparition 3 secondes même avec bonus de vitalité. Syntaxe vérifiée ; CI à confirmer. Aperçu 0.7r inchangé.
+
+## Passation Noki — 23 décembre 2026
+Ajout AGENTS.md et docs/PASSATION_NOKI.md, PLAN_NOKI.md, PEDAGOGIE_NOKI.md. Aucun changement de gameplay ou de publication. Reprise à la validation 0.7s puis vertical slice forêt. Dot/Codex à configurer par propriétaire ; aucune exécution autonome confirmée.
