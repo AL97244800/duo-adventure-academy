@@ -179,3 +179,6 @@ CI 0.7o : 7/7 statiques, 9/11 navigateur, restauration/runes réussie. Deux sél
 
 ## 0.7r
 Deux scénarios Chromium tactile portrait 390×844 et paysage 844×390 : canvas dans viewport, ouverture/fermeture atelier, champ éditable et absence d'erreurs JS. Ne remplace pas Safari iOS ni clavier virtuel réel. CI en attente.
+
+## Publication expérimentale 0.7r
+CI 51432895914 réussie : 7 tests statiques et 13 navigateur. Aperçu autonome publié dans main/test-metroidvania-07/index.html, préfixe stockage academy-metroidvania07:, commit ec0e4e65f692620f092befdff5cfae125aa35576. Déploiement Pages non confirmé. Parcours intégral, équilibrage, Safari et manettes physiques non validés.
