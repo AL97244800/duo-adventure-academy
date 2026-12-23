@@ -143,3 +143,6 @@ Sanctuaires : activation finale thématique selon pouvoir (plongeon, miroir inte
 
 ## 0.7f
 Sept gardiens secrets optionnels dans les branches hautes : déplacement oscillant, attaque télégraphiée, PV selon difficulté, victoire unique persistée, 35 pièces et marque de collection. Prototype commun, pas encore IA distincte ni objet équipable. Syntaxe vérifiée, tests navigateur requis.
+
+## 0.7g
+Sept sanctuaires : caisse poussable horizontalement au sol, plaque de contrepoids, état résolu persistant, préalable au mécanisme Noki et à la relique. Pont visuel uniquement, pas de collision physique de pont ni simulation gravité de caisse. Syntaxe vérifiée, tests navigateur requis.
