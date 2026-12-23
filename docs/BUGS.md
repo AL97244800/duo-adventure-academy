@@ -9,3 +9,9 @@ CI-001 : retest 50643142551, installation Chromium réussie ; incident environne
 Run 50643142551 : deux tests navigateur échoués. Menu ajouté à document.body mais sélecteur $ limité à root ; initialisation interrompue. Correction 1e6106ee1e81e0f4447b3a228b987711d83803a2 : menu dans root, saisie clavier isolée. Tests renforcés a67e45b01bf2aad45a8598da20f4a2843cbdcf77. Retest requis.
 
 GAME-001 : retests 50643412408 et 50643432785 réussis. Résolu dans development, non publié sur main.
+
+## SAVE-001 — sauvegarde principale invalide et secours
+Une sauvegarde JSON syntaxiquement valide, mais avec historique invalide, pouvait masquer puis écraser une copie de secours valide. Correction 0.7t : validation des champs de progression et rotation du secours conditionnelle. 9 tests statiques et 15 Chromium réussis localement; CI à confirmer. Test quota simulé, pas appareil physique.
+
+## SAVE-002 — récompenses de boss numériques
+Les boss historiques enregistrent un identifiant numérique; les filtres de récompenses appelaient des méthodes de chaîne et l’import le refusait. Correction 0.7t : conserver les valeurs numériques historiques et sécuriser les filtres. Reprise, inventaire et copie d’import vérifiés localement avec données fictives. Combat réel à vérifier séparément.

@@ -43,3 +43,25 @@ test('accueil : difficulté, profils et lancement',async({page})=>{await page.go
 test('V0.7 : restauration, plateformes et capacité des runes',async({page})=>{const errors=[];page.on('pageerror',e=>errors.push(e.message));await page.addInitScript(()=>{if(localStorage.getItem('academy-game04'))return;localStorage.setItem('academy-game04',JSON.stringify({schema:2,level:0,money:0,history:{},ore:{},art:{},forged:[],owned:['jump'],credited:[],rewards:['branch:0:0:guardian','branch:0:2:mechanism','branch:0:2:weight','equippedRune:0']}))});await page.goto('/?autoplay=1');await expect.poll(()=>page.evaluate(()=>{const v=JSON.parse(localStorage.getItem('academy-game04'));return v.world?.platforms?.filter(p=>p.restoredId).length||0})).toBe(7);await page.locator('#inventory').click();await expect(page.locator('#collectionContent')).toContainText('Runes : 2 / 3');await expect(page.locator('#collectionContent')).toContainText('110');await page.locator('#collectionClose').click();await page.reload();await expect.poll(()=>page.evaluate(()=>JSON.parse(localStorage.getItem('academy-game04')).world?.platforms?.filter(p=>p.restoredId).length||0)).toBe(7);expect(errors).toEqual([]);});
 
 for(const viewport of [{width:390,height:844},{width:844,height:390}])test('mobile '+viewport.width+'x'+viewport.height,async({browser})=>{const context=await browser.newContext({viewport,isMobile:true,hasTouch:true,deviceScaleFactor:2});try{const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));await page.goto('/?autoplay=1');await expect(page.locator('canvas').first()).toBeVisible();const fits=await page.locator('canvas').first().evaluate(c=>{const r=c.getBoundingClientRect();return r.left>=-1&&r.top>=-1&&r.right<=innerWidth+1&&r.bottom<=innerHeight+1});expect(fits).toBe(true);await page.locator('#noki').tap();await expect(page.locator('#schoolQuestion')).toBeVisible();await expect(page.locator('#schoolAnswer')).toBeEditable();await page.locator('#schoolClose').tap();await expect(page.locator('#schoolQuestion')).toBeHidden();expect(errors).toEqual([]);}finally{await context.close()}});
+
+test('secours : historique corrompu et récompense de boss numérique, sauvegarde et inventaire',async({page})=>{
+ const errors=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.addInitScript(()=>{if(localStorage.getItem('academy-game04'))return;const save={schema:2,level:0,money:41,history:{},ore:{},art:{ice:2},forged:[],owned:['jump'],credited:[],rewards:[3,'visited:0']};localStorage.setItem('academy-game04-backup',JSON.stringify(save));localStorage.setItem('academy-game04',JSON.stringify({...save,history:{bad:null}}))});
+ await page.goto('/?autoplay=1');await expect(page.locator('#saveStatus')).toContainText('Sauvegardé');
+ await page.locator('#inventory').click();await expect(page.locator('#collectionContent')).toContainText('41 pièces');await page.locator('#collectionClose').click();
+ const saves=await page.evaluate(()=>['academy-game04','academy-game04-backup'].map(k=>JSON.parse(localStorage.getItem(k))));
+ for(const save of saves){expect(save.money).toBe(41);expect(save.rewards).toContain(3);expect(save.owned).toContain('jump');expect(save.history).toEqual({})}
+ await page.reload();await expect(page.locator('#saveStatus')).toContainText('Sauvegardé');expect(errors).toEqual([]);
+});
+
+test('import : refuser données invalides puis créer une copie indépendante',async({page})=>{
+ await page.goto('/?autoplay=1');await page.locator('#profiles').click();
+ const transfer={format:'duo-adventure-academy',version:1,profile:{name:'Copie test'},save:{schema:2,level:0,money:41,history:{},ore:{},art:{ice:2},owned:['jump'],forged:[],credited:[],rewards:[3,'visited:0']}};
+ const input=page.locator('#profileFile');const file=v=>({name:'test.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(v))});
+ await input.setInputFiles(file({...transfer,save:{...transfer.save,ore:{wood:'invalide'}}}));await expect(page.locator('#transferStatus')).toContainText('Import impossible');
+ await expect(page.locator('#profileList')).not.toContainText('Copie test');
+ page.once('dialog',dialog=>dialog.accept());await Promise.all([page.waitForEvent('framenavigated',{predicate:f=>f===page.mainFrame()}),input.setInputFiles(file(transfer))]);
+ await expect(page.locator('#saveStatus')).toContainText('Sauvegardé');
+ const saved=await page.evaluate(()=>({id:localStorage.getItem('academy-active-v1'),legacy:JSON.parse(localStorage.getItem('academy-game04')),copy:JSON.parse(localStorage.getItem('academy-game04-'+localStorage.getItem('academy-active-v1')))}));
+ expect(saved.id).not.toBe('legacy');expect(saved.legacy.money).not.toBe(41);expect(saved.copy.money).toBe(41);expect(saved.copy.rewards).toContain(3);expect(saved.copy.owned).toContain('jump');
+});

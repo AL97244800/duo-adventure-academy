@@ -8,3 +8,26 @@ test('remédiation : corpus et échéances',()=>{const context={window:{}};vm.ru
 test('runes : ordre, erreur et remise à zéro',()=>{const context={window:{}};vm.runInNewContext(fs.readFileSync('modules/puzzles/runes.js','utf8'),context);const p=context.window.AcademyPuzzles;assert.equal(p.step([],'soleil').wrong,true);assert.equal(p.step(['lune','feuille'],'soleil').solved,true);assert.equal(p.step(['lune'],'feuille').solved,false);});
 
 test('21 branches : entrées, connexions et reliques sur plateformes',()=>{const context={window:{}};vm.runInNewContext(fs.readFileSync('modules/worlds/levels.js','utf8'),context);let count=0;for(const l of context.window.AcademyWorlds.levels){if(!l.branches?.length)continue;assert.equal(l.branches.length,3);for(const b of l.branches){count++;assert.ok(l.branches[b.next]);for(const [x,y] of [b.entry,b.link,b.relic,b.challenge])assert.ok(l.p.some(([px,py,w])=>x>=px&&x<=px+w&&y===py),l.name+' '+b.name+' '+x+','+y);}}assert.equal(count,21);});
+
+test('sauvegarde : secours conservé si version principale corrompue, même en cas de stockage saturé',()=>{
+ const context={window:{}};vm.runInNewContext(fs.readFileSync('modules/saves/storage.js','utf8'),context);const m=context.window.AcademySaves;
+ const good={money:27,level:0,history:{test:{ok:true,tries:1}},ore:{wood:2},owned:['jump'],forged:[],credited:[],rewards:['visited:0']};
+ const bad={...good,history:{test:null}};const map=new Map([['k',JSON.stringify(bad)],['k-backup',JSON.stringify(good)]]);
+ const storage={getItem:k=>map.get(k),setItem:(k,v)=>map.set(k,v)};
+ assert.equal(m.readSave(storage,'k').money,27);
+ const next=JSON.stringify({...good,money:30});
+ assert.throws(()=>m.writeSave({...storage,setItem:(k,v)=>{if(k==='k')throw Error('quota');map.set(k,v)}},'k',next));
+ assert.equal(map.get('k-backup'),JSON.stringify(good));assert.equal(m.readSave(storage,'k').money,27);
+ m.writeSave(storage,'k',next);assert.equal(m.readSave(storage,'k').money,30);assert.equal(map.get('k-backup'),JSON.stringify(good));
+ m.writeSave(storage,'k',JSON.stringify({...good,money:33}));assert.equal(JSON.parse(map.get('k-backup')).money,30);
+ assert.equal(m.readSave({getItem:()=>JSON.stringify({money:5,level:0})},'legacy').money,5);
+});
+
+test('récompenses de boss historiques : conserver les identifiants numériques à l’import et à la sauvegarde',()=>{
+ const context={window:{}};vm.runInNewContext(fs.readFileSync('modules/saves/storage.js','utf8'),context);const m=context.window.AcademySaves;
+ const save={money:40,level:0,history:{},ore:{},art:{ice:2},owned:[],forged:[],credited:[],rewards:[3,'visited:0']};
+ const transfer={format:'duo-adventure-academy',version:1,profile:{name:'Test'},save};
+ assert.equal(m.validateTransfer(transfer).save.rewards[0],3);
+ assert.equal(m.readSave({getItem:()=>JSON.stringify(save)},'k').rewards[0],3);
+ assert.throws(()=>m.validateTransfer({...transfer,save:{...save,rewards:[null]}}));
+});
