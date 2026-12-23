@@ -170,3 +170,6 @@ Audit CI : 5/6 tests statiques passaient, assertion corpus obsolète (42 au lieu
 
 ## 0.7o
 CI 0.7n : étape statique réussie (7 tests). Ajout scénario navigateur avec sauvegarde préparée : sept plateformes dynamiques, rune racines, capacité, rechargement et erreurs JS. Résultat navigateur en attente.
+
+## 0.7p
+Audit code : ennemis et projectiles ne disparaissent plus à la limite verticale de surface dans les galeries profondes ; caisse suit la poussée et limite le chevauchement ; affichage recharge dash inclut rune. Syntaxe vérifiée, tests navigateur en cours.
