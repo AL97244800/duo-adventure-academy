@@ -158,3 +158,6 @@ Sept mémoires narratives débloquées après gardien secret et mécanisme de sa
 
 ## 0.7k
 Deux plateformes supplémentaires par branche après restauration régionale (42 au total), synchronisation au chargement et en jeu, sauvegarde référence plateforme du héros par index. Correction garde désert pour ne pas déplacer un héros en sous-zone. Syntaxe vérifiée ; anciennes sauvegardes dynamiques peuvent reprendre à l’entrée, parcours et collisions à tester.
+
+## 0.7l
+Sept PNJ à proximité du départ, interaction Bas, quêtes optionnelles liées aux découvertes existantes, état accepté/à rendre/terminé, récompense unique 30 pièces, suivi inventaire. Syntaxe vérifiée ; positions, dialogues et interactions tactiles à tester.
