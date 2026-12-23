@@ -152,3 +152,6 @@ Contrepoids ajoute une plateforme collisionnable persistante dans chaque sanctua
 
 ## 0.7i
 Sept runes, coûts 1–2, capacité 3 puis 4/5 après 3/6 gardiens. Effets bouclier, soin, magie, résistance ajoutés. Attaque magique marque désormais son activation même sans cible pour sanctuaire. Syntaxe vérifiée ; équilibrage et tests navigateur nécessaires.
+
+## 0.7j
+Sept mémoires narratives débloquées après gardien secret et mécanisme de sanctuaire, particules visibles à l’entrée de branche haute, interaction Bas, récompense unique 15 pièces, archives dans inventaire. Syntaxe vérifiée. Transformation locale visuelle seulement, pas encore nouvelles routes ou populations évolutives. Tests navigateur requis.
