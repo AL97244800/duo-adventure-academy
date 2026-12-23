@@ -140,3 +140,6 @@ Sept sanctuaires : plaque maintenue par Noki puis cristal à frapper, relique co
 
 ## 0.7e
 Sanctuaires : activation finale thématique selon pouvoir (plongeon, miroir interactif, bouclier prêt, lanterne, magie, soin). Sept fragments énergie uniques dans les branches profondes, recharge dash amélioré de 45 à 24 frames, inventaire actualisé. Syntaxe vérifiée ; mécanismes à tester en jeu. Pas de simulation optique ou physique complète.
+
+## 0.7f
+Sept gardiens secrets optionnels dans les branches hautes : déplacement oscillant, attaque télégraphiée, PV selon difficulté, victoire unique persistée, 35 pièces et marque de collection. Prototype commun, pas encore IA distincte ni objet équipable. Syntaxe vérifiée, tests navigateur requis.
