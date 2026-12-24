@@ -137,3 +137,59 @@ test('ancien snapshot avec plateforme embarquée : migration locale sans perte d
  await page.addInitScript(()=>{const key='academy-game04',s=JSON.parse(localStorage.getItem(key)),w=s.world;s.money=53;s.owned=['jump'];Object.assign(w.hero,{x:90,y:388,hp:79,ground:true,vx:0,vy:0,checkpoint:[90,388],on:w.platforms[0]});delete w.hero.onIndex;localStorage.setItem(key,JSON.stringify(s))});
  await page.reload();await expect.poll(()=>page.evaluate(()=>{const s=JSON.parse(localStorage.getItem('academy-game04')),h=s.world.hero;return {money:s.money,checkpoint:h.checkpoint,hp:h.hp,platform:h.onIndex}}),{timeout:10000}).toEqual({money:53,checkpoint:[90,388],hp:79,platform:0});
 });
+
+test('export de secours possible même lorsque le stockage local refuse les écritures',async({page})=>{
+ await page.goto('/?autoplay=1');await expect(page.locator('#saveStatus')).toContainText('Sauvegardé');
+ await page.evaluate(()=>{Storage.prototype.setItem=function(){throw new DOMException('Quota fictif','QuotaExceededError')}});
+ await page.locator('#profiles').click();const [download]=await Promise.all([page.waitForEvent('download'),page.locator('#profileExport').click()]);const data=JSON.parse(await fs.readFile(await download.path(),'utf8'));
+ expect(data.format).toBe('duo-adventure-academy');expect(data.save.money).toBeGreaterThanOrEqual(10);expect(data.save.world.hero.hp).toBeGreaterThan(0);expect(await page.evaluate(data=>AcademySaves.validateTransfer(data).save.money,data)).toBe(data.save.money);
+});
+
+test('QR : annuler pendant décodage ne déclenche aucun import tardif',async({page})=>{
+ await page.goto('/?autoplay=1');await expect(page.locator('#saveStatus')).toContainText('Sauvegardé');
+ await page.evaluate(async()=>{
+   const transfer={format:'duo-adventure-academy',version:1,profile:{name:'QR fictif'},save:JSON.parse(localStorage.getItem('academy-game04'))};const frames=await AcademyQR.encodeFragments(JSON.stringify(transfer),'1234-abcd');
+   let i=0;window.jsQR=()=>({data:frames[Math.min(i++,frames.length-1)]});navigator.mediaDevices.getUserMedia=async()=>{const c=document.createElement('canvas');c.width=c.height=64;const ctx=c.getContext('2d');const stream=c.captureStream(10);const timer=setInterval(()=>ctx.fillRect(0,0,64,64),100);stream.getTracks()[0].addEventListener('ended',()=>clearInterval(timer));ctx.fillRect(0,0,64,64);return stream};
+   const original=window.DecompressionStream,gate=new Promise(r=>window.releaseDecode=r);window.DecompressionStream=function(kind){const ds=new original(kind);const hold=new TransformStream({async transform(chunk,controller){window.decodeStarted=true;await gate;controller.enqueue(chunk)},flush(){window.decodeFinished=true}});return {writable:ds.writable,readable:ds.readable.pipeThrough(hold)}};
+ });
+ let dialogs=0;page.on('dialog',d=>{dialogs++;d.dismiss()});await page.locator('#profiles').click();await page.locator('#qrReceive').click();await expect.poll(()=>page.evaluate(()=>!!window.decodeStarted),{timeout:15000}).toBe(true);
+ await page.locator('#profileClose').click();await page.evaluate(()=>window.releaseDecode());await expect.poll(()=>page.evaluate(()=>!!window.decodeFinished)).toBe(true);await page.waitForTimeout(250);expect(dialogs).toBe(0);await page.locator('#profiles').click();await expect(page.locator('#profileList')).not.toContainText('QR fictif');
+});
+
+test('collision UUID : import ne remplace jamais un profil existant',async({page})=>{
+ const id='12345678-1234-4234-8234-123456789abc';await page.addInitScript(id=>{if(localStorage.getItem('academy-profiles-v1'))return;localStorage.setItem('academy-profiles-v1',JSON.stringify([{id:'legacy',name:'Mon aventure',avatar:'⚔️'},{id,name:'Profil fictif protégé',avatar:'⭐'}]));localStorage.setItem('academy-game04-'+id,JSON.stringify({money:99,level:0}));Object.defineProperty(crypto,'randomUUID',{value:()=>id})},id);
+ await page.goto('/?autoplay=1');await expect(page.locator('#saveStatus')).toContainText('Sauvegardé');await page.locator('#profiles').click();
+ const transfer={format:'duo-adventure-academy',version:1,profile:{name:'Copie interdite'},save:{money:41,level:0,history:{},ore:{},art:{},forged:[],owned:[],credited:[],rewards:[]}};
+ page.once('dialog',d=>d.accept());await page.locator('#profileFile').setInputFiles({name:'collision.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(transfer))});await expect(page.locator('#transferStatus')).toContainText('Identifiant déjà utilisé');
+ const r=await page.evaluate(id=>({profiles:JSON.parse(localStorage.getItem('academy-profiles-v1')),protected:JSON.parse(localStorage.getItem('academy-game04-'+id))}),id);expect(r.profiles).toHaveLength(2);expect(r.protected.money).toBe(99);
+});
+
+test('deux onglets : index périmé refusé et nouveau profil conservé',async({page,context})=>{
+ await page.goto('/?autoplay=1');await expect(page.locator('#saveStatus')).toContainText('Sauvegardé');await page.locator('#profiles').click();
+ // Freeze only this tab’s autosave before loading the second tab, so the
+ // deliberate concurrent change is deterministic rather than racing the timer.
+ await page.evaluate(()=>{Storage.prototype.setItem=function(){throw new DOMException('Écriture fictive suspendue','QuotaExceededError')}});
+ const second=await context.newPage();await second.goto('/?autoplay=1');await expect(second.locator('#saveStatus')).toContainText('Sauvegardé');await second.locator('#profiles').click();await second.locator('#profileName').fill('Profil second');
+ await Promise.all([second.waitForEvent('framenavigated',{predicate:f=>f===second.mainFrame()}),second.locator('#profileCreate button[type=submit]').click()]);await expect(second.locator('#saveStatus')).toContainText('Sauvegardé');
+ await expect(page.locator('#saveStatus')).toContainText('données ont changé');await page.locator('#profileName').fill('Profil périmé');page.once('dialog',d=>d.accept());await page.locator('#profileCreate button[type=submit]').click();
+ const profiles=await second.evaluate(()=>JSON.parse(localStorage.getItem('academy-profiles-v1')));expect(profiles.map(p=>p.name)).toEqual(['Mon aventure','Profil second']);await second.close();
+});
+
+test('quota transitoire : un échec d’écriture n’est pas un conflit permanent',async({page})=>{
+ await page.goto('/?autoplay=1');await expect(page.locator('#saveStatus')).toContainText('Sauvegardé');
+ await page.evaluate(()=>{const original=Storage.prototype.setItem;let fail=true;Storage.prototype.setItem=function(key,value){if(key==='academy-game04'&&fail){fail=false;throw new DOMException('Quota fictif ponctuel','QuotaExceededError')}return original.call(this,key,value)}});
+ await expect(page.locator('#saveStatus')).toContainText('Sauvegarde impossible',{timeout:6000});await expect(page.locator('#saveStatus')).toContainText('Sauvegardé',{timeout:6000});
+});
+
+test('gestion profils : renommer puis supprimer un profil inactif sans toucher aux autres',async({page})=>{
+ await page.goto('/?autoplay=1');await expect(page.locator('#saveStatus')).toContainText('Sauvegardé');
+ for(const name of ['Alpha fictif','Beta fictif']){await page.locator('#profiles').click();await page.locator('#profileName').fill(name);await Promise.all([page.waitForEvent('framenavigated',{predicate:f=>f===page.mainFrame()}),page.locator('#profileCreate button[type=submit]').click()]);await expect(page.locator('#saveStatus')).toContainText('Sauvegardé')}
+ await page.locator('#profiles').click();const row=page.locator('#profileList > div').filter({hasText:'Alpha fictif'});page.once('dialog',d=>d.accept('Alpha renommé'));await row.getByRole('button',{name:'Renommer'}).click();await expect(page.locator('#profileList')).toContainText('Alpha renommé');
+ page.once('dialog',d=>d.accept());await page.locator('#profileList > div').filter({hasText:'Alpha renommé'}).getByRole('button',{name:'Supprimer'}).click();await expect(page.locator('#profileList')).not.toContainText('Alpha renommé');await expect(page.locator('#profileList')).toContainText('Beta fictif · En cours');await expect(page.locator('#profileList')).toContainText('Mon aventure');await page.locator('#profileClose').click();await expect(page.locator('#saveStatus')).toContainText('Sauvegardé');
+});
+
+test('réponse scolaire : un échec primaire ne réécrit pas le secours historique',async({page})=>{
+ await page.goto('/?autoplay=1');await expect(page.locator('#saveStatus')).toContainText('Sauvegardé');await page.locator('#noki').click();
+ const before=await page.evaluate(()=>localStorage.getItem('academy-school02'));await page.evaluate(()=>{const original=Storage.prototype.setItem;Storage.prototype.setItem=function(key,value){if(key==='academy-game04')throw new DOMException('Quota fictif','QuotaExceededError');return original.call(this,key,value)}});
+ await page.locator('#schoolAnswer').fill('réponse fictive incorrecte');await page.locator('#schoolValidate').click();await expect(page.locator('#saveStatus')).toContainText('Sauvegarde impossible');expect(await page.evaluate(()=>localStorage.getItem('academy-school02'))).toBe(before);
+});

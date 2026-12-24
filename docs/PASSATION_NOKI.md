@@ -26,3 +26,8 @@ Voir STUDIO_NOKI.md pour organisation spécialisée et accélération sans dépe
 
 ## Reprise après 0.7v
 Le lot P0 snapshots, migration et profil illisible est implémenté et relu; CI à vérifier. Prochain ordre P0 : gestion des collisions et conflits de profils (deux onglets), QR borné/annulation, export sans écriture locale obligatoire, puis parcours normal, retour vendeur, portes, boss et rollback. Voir CHANGELOG et BUGS. Le plan du graphe forêt est prêt pour P1 mais n'est pas implémenté.
+CI 0.7v confirmée le 24 décembre : run 51550534772, 10 statiques et 24 Chromium. Travail parallèle sur les modules profils et QR dans deux checkouts isolés, intégration et tests à confirmer. Aucune modification du site stable.
+
+## Reprise après 0.7w
+Profils/QR et export sans écriture locale obligatoire intégrés après travaux parallèles en deux espaces isolés et relecture. Tests locaux : 29 Node, 28 Chromium de régression et 5 ciblés après derniers ajustements. Vérifier la CI du nouveau HEAD et les logs (29 Node, 31 Chromium attendus), ne pas déclarer prêt avant. P0 restant : tests parcours sans dev depuis profil neuf (accès vendeur, verrous, boss), compatibilité migration/rollback, matériel QR/Safari/manettes; puis P1-A graphe forêt, spécification FORET_P1.md. Charte et licences dans docs, conserver stable. Aucun test enfant.
+Références de studio complémentaires : CHARTE_FORET.md (direction originale proposée, non implémentée) et LICENCES.md (licences des versions exactes des bibliothèques QR et Playwright). Lire avant travail sur art/audio ou intégration de ressources.

@@ -26,3 +26,7 @@ Reproduit dans Chromium avec deux copies fictives; les autosaves remplaçaient l
 
 ## SAVE-005 / QR-001 — suivi P0
 Audit parallèle du 24 décembre : conflits d'index entre onglets et collisions d'identifiants simulées, annulation pendant décodage QR reproduites. Correction suivante à isoler et tester. Décompression bornée et indépendance de l'export vis-à-vis du quota à vérifier. Les détails d'implémentation et essais fictifs seront consignés après correction.
+
+CI SAVE-003/SAVE-004 : [run 51550534772](https://github.com/AL97244800/duo-adventure-academy/actions/runs/51550534772) vert, 34 tests. Aucun test avec sauvegarde réelle.
+
+SAVE-005 / QR-001 : correction 0.7w implémentée, revue indépendante et tests locaux concluants sur collisions, conflit d'onglets observable, quota et annulation pendant décodage. Contrôle optimiste (pas de garantie atomique entre onglets), caméra réelle/Safari toujours ouverts. CI finale à confirmer.
