@@ -1,0 +1,51 @@
+const {test,expect}=require('@playwright/test');
+// Fixtures only for rare world positions; the actual doors, movement, return,
+// persistence and gate are exercised by normal controls (never dev mode).
+const state=page=>page.evaluate(()=>JSON.parse(localStorage.getItem('academy-game04')));
+async function start(page,clock=false){await page.goto('/?autoplay=1');if(clock)await page.clock.runFor(2100);await expect(page.locator('#saveStatus')).toContainText('Sauvegardé')}
+async function at(page,point,{owned=[],reward=[],hp=100,extra={},clock=false}={}){
+ const fixture=await state(page);fixture.owned=[...new Set([...fixture.owned,...owned])];fixture.rewards=[...new Set([...fixture.rewards,...reward])];Object.assign(fixture.world.hero,{x:point[0]-13,y:point[1]-32,checkpoint:[point[0]-13,point[1]-32],ground:false,onIndex:-1,vx:0,vy:0,portalCD:0,safe:120,hp,...extra});
+ // Install only for this navigation; preserve subsequent saves and avoid seeding on every reload.
+ await page.evaluate(fixture=>sessionStorage.setItem('test-forest-fixture',JSON.stringify(fixture)),fixture);
+ await page.addInitScript(()=>{const raw=sessionStorage.getItem('test-forest-fixture');if(raw){sessionStorage.removeItem('test-forest-fixture');localStorage.setItem('academy-game04',raw)}});await page.reload();if(clock){await page.clock.runFor(20);await page.evaluate(()=>window.dispatchEvent(new Event('pagehide')))}await expect(page.locator('#saveStatus')).toContainText('Sauvegardé');
+}
+async function door(page,id){await page.locator('canvas').first().focus();await page.keyboard.press('s');await expect.poll(async()=> (await state(page)).world.roomId,{timeout:6000}).toBe(id)}
+
+test('grottes libres depuis les ruines, sortie de secours et carte persistantes',async({page})=>{
+ await start(page);await at(page,[810,330]);await door(page,'G');const first=await state(page);expect(first.owned).toEqual([]);expect(first.rewards).toContain('forest:room:G:visited');expect(first.rewards).toContain('branch:0:1:visit');await page.reload();await expect.poll(async()=> (await state(page)).world.roomId).toBe('G');await at(page,[7588,875]);await door(page,'R');const returned=await state(page);expect(returned.world.hero.checkpoint).toEqual([797,298]);await page.locator('#worldMap').click();await expect(page.locator('[data-room="G"]')).toHaveAttribute('data-visited','true');await expect(page.locator('[data-room="R"]')).toHaveAttribute('data-current','true');
+});
+test('canopée verrouillée sans Plume, avec Plume aller-retour et raccourci',async({page})=>{
+ await start(page);await at(page,[2485,100]);await page.locator('canvas').first().focus();await page.keyboard.press('s');await page.waitForTimeout(3300);expect((await state(page)).world.roomId).toBe('C');expect((await state(page)).rewards).not.toContain('branch:0:0:visit');await at(page,[2485,100],{owned:['jump']});await door(page,'H');await at(page,[5988,420]);await door(page,'C');await at(page,[6675,245],{owned:['jump'],reward:['branch:0:0:relic']});await door(page,'R');expect((await state(page)).world.hero.checkpoint).toEqual([1487,388]);
+});
+test('sanctuaire accessible avec Plume et rechargement du checkpoint',async({page})=>{
+ await start(page);await at(page,[3000,420],{owned:['jump']});await door(page,'S');const st=await state(page);expect(st.owned).toEqual(['jump']);expect(st.rewards).toContain('branch:0:2:visit');await page.reload();await expect.poll(async()=> (await state(page)).world.roomId).toBe('S');await at(page,[9188,420]);await door(page,'C');expect((await state(page)).world.hero.checkpoint).toEqual([2987,388]);
+});
+test('porte physique du donjon : verrou sans clé, retour libre et ancien accès conservé',async({page})=>{
+ test.setTimeout(60000);await start(page);await at(page,[3690,185],{owned:['jump']});await page.locator('canvas').first().focus();await page.keyboard.down('d');await page.waitForTimeout(600);await page.keyboard.up('d');await page.waitForTimeout(3000);expect((await state(page)).world.hero.x).toBeLessThanOrEqual(3714.1);expect((await state(page)).rewards).not.toContain('forest:gate:opened');
+ await at(page,[3860,310],{owned:['jump']});await page.locator('canvas').first().focus();await page.keyboard.down('a');await page.keyboard.press('w');await page.waitForTimeout(820);await page.keyboard.up('a');await page.waitForTimeout(3100);expect((await state(page)).world.hero.x).toBeLessThan(3740);expect((await state(page)).world.roomId).toBe('C');
+ await at(page,[3690,185],{owned:['jump'],reward:['cleared:0']});await page.locator('canvas').first().focus();await page.keyboard.down('d');await page.waitForTimeout(750);await page.keyboard.up('d');await page.waitForTimeout(3200);expect((await state(page)).world.hero.x).toBeGreaterThan(3740);expect((await state(page)).rewards).toContain('cleared:0');
+});
+
+test('migration récompenses : IDs géométrie 6 conservés sur la forêt 7',async({page})=>{
+ await page.addInitScript(()=>{if(localStorage.getItem('academy-game04'))return;localStorage.setItem('academy-game04',JSON.stringify({schema:2,level:0,money:43,history:{fictif:{ok:true,tries:2}},ore:{},art:{},forged:[],owned:['jump'],credited:['0:5','0:7'],rewards:['visited:0','puzzle:forest']}))});
+ await start(page);const s=await state(page);expect(s.money).toBe(43);expect(s.owned).toContain('jump');expect(s.history.fictif.tries).toBe(2);expect(s.world.gems).toHaveLength(56);expect(s.world.gems.find(g=>g.j===5)).toMatchObject({x:2260,got:true});expect(s.world.gems.find(g=>g.j===7)).toMatchObject({x:2940,got:true});expect(s.world.gems.find(g=>g.j===8)).toMatchObject({x:3060,got:false});expect(s.credited).toEqual(['0:5','0:7']);
+});
+
+test('sanctuaire : Plume seule, caisse, plaque Noki et attaque ouvrent réellement le donjon',async({page})=>{
+ test.setTimeout(90000);const errors=[];page.on('pageerror',e=>errors.push(e.message));await page.clock.install({time:new Date('2026-12-24T12:00:00Z')});await page.clock.pauseAt(new Date('2026-12-24T12:00:01Z'));await start(page,true);await at(page,[3000,420],{owned:['jump'],clock:true});await page.locator('canvas').first().focus();await page.keyboard.down('s');await page.clock.runFor(100);await page.keyboard.up('s');expect((await state(page)).world.roomId).toBe('S');
+ const hold=async(k,ms)=>{await page.keyboard.down(k);await page.clock.runFor(ms);await page.keyboard.up(k)};
+ // Drive the real game loop; pagehide just requests the built-in autosave for observation.
+ const observe=()=>page.evaluate(()=>{window.dispatchEvent(new Event('pagehide'));return JSON.parse(localStorage.getItem('academy-game04'))});
+ await page.locator('canvas').first().focus();await hold('d',1050);let st=await observe();expect(st.rewards).toContain('branch:0:2:weight');
+ await hold('a',210);await page.keyboard.down('w');await hold('a',210);await page.keyboard.up('w');await page.clock.runFor(650);st=await observe();expect(st.world.hero.y+32).toBe(330);expect(Math.abs(st.world.hero.x+13-9315)).toBeLessThan(35);
+ await hold('s',120);st=await observe();expect(st.rewards).toContain('branch:0:2:plate');
+ await page.keyboard.down('d');await page.keyboard.down('w');await page.clock.runFor(20);await page.keyboard.up('w');await page.clock.runFor(630);await page.keyboard.up('d');await page.clock.runFor(300);st=await observe();expect(st.world.hero.y+32).toBe(245);expect(Math.abs(st.world.hero.x+13-9485)).toBeLessThan(65);
+ await hold('f',100);st=await observe();expect(st.rewards).toContain('forest:gate:opened');expect(st.owned).toEqual(['jump']);expect(st.rewards).not.toContain('branch:0:2:mechanism');await page.reload();await page.clock.runFor(2100);await expect.poll(async()=> (await state(page)).rewards.includes('forest:gate:opened')).toBe(true);
+ // Reuse the earned key (not a fabricated reward) to check the physical gate and forest exit.
+ await at(page,[3690,185],{clock:true});await page.locator('canvas').first().focus();await hold('d',1050);await page.clock.runFor(3300);const donjon=await state(page);expect(donjon.world.hero.x).toBeGreaterThan(3740);expect(donjon.world.roomId).toBe('D');expect(donjon.rewards).toContain('forest:gate:opened');
+ await at(page,[5105,420],{clock:true});await page.clock.runFor(3500);await expect.poll(async()=> (await state(page)).rewards.includes('cleared:0'),{timeout:10000}).toBe(true);expect((await state(page)).level).toBe(1);expect(errors).toEqual([]);
+});
+
+test('snapshot dans un vide entre salles : reprendre à l’entrée sans perdre la progression',async({page})=>{
+ await start(page);await at(page,[5500,420],{owned:['jump'],reward:['puzzle:forest']});await expect.poll(async()=> (await state(page)).world.roomId).toBe('A');const s=await state(page);expect(s.owned).toContain('jump');expect(s.rewards).toContain('puzzle:forest');expect(s.world.hero.x).toBeLessThan(100);
+});

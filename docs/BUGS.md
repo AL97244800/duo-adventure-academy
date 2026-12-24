@@ -32,3 +32,6 @@ CI SAVE-003/SAVE-004 : [run 51550534772](https://github.com/AL97244800/duo-adven
 SAVE-005 / QR-001 : correction 0.7w implémentée, revue indépendante et tests locaux concluants sur collisions, conflit d'onglets observable, quota et annulation pendant décodage. Contrôle optimiste (pas de garantie atomique entre onglets), caméra réelle/Safari toujours ouverts. CI finale à confirmer.
 
 CI SAVE-005 / QR-001 : [run 51551846635](https://github.com/AL97244800/duo-adventure-academy/actions/runs/51551846635), 60 tests réussis. Limite de concurrence optimiste et appareils physiques inchangée.
+
+## FOREST-001 / SAVE-006 — verrou physique et IDs gemmes
+Reproduit sans dev : passage avant Plume par saut+dash, y125 seul également franchi avec Bottes/Cristal depuis l'appui haut. Correction 0.7x : plateau y125 + appui y310, sans réordre. Les tests de parcours normal valident le blocage des deux trajectoires et le double saut après apprentissage et achat, aller/retour. Changement de génération décale 54 gemmes : table des 56 IDs historiques gelée et trois positions adaptées, tests d'objets déjà crédités et nouvel ID. CI à confirmer.

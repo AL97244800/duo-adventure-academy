@@ -78,7 +78,7 @@ test('galerie profonde : sortie de secours par Bas, retour et checkpoint au chem
  const branch=await page.evaluate(()=>AcademyWorlds.levels[0].branches[1]);
  await page.addInitScript(b=>{const key='academy-game04',save=JSON.parse(localStorage.getItem(key));save.owned.push('jump','dash');Object.assign(save.world.hero,{x:b.base+35,y:843,vy:0,vx:0,ground:false,onIndex:-1,portalCD:0,checkpoint:[b.base+35,388],safe:120});localStorage.setItem(key,JSON.stringify(save))},branch);
  await page.reload();await page.locator('canvas').first().focus();await page.keyboard.down('s');
- try{await expect.poll(()=>page.evaluate(()=>{const h=JSON.parse(localStorage.getItem('academy-game04')).world.hero;return h.checkpoint}),{timeout:10000}).toEqual([branch.entry[0]-13,branch.entry[1]-32]);}finally{await page.keyboard.up('s')}
+ try{await expect.poll(()=>page.evaluate(()=>{const h=JSON.parse(localStorage.getItem('academy-game04')).world.hero;return h.checkpoint}),{timeout:10000}).toEqual([810-13,330-32]);}finally{await page.keyboard.up('s')} // Le graphe adulte ramène la grotte aux ruines, non à la canopée.
 });
 
 test('chute létale : retour au checkpoint et vitalité maximale après réapparition',async({page})=>{
@@ -89,10 +89,11 @@ test('chute létale : retour au checkpoint et vitalité maximale après réappar
 });
 
 test('chute volcan : 35 PV de pénalité et retour au checkpoint',async({page})=>{
+ await page.clock.install({time:new Date('2026-12-24T12:00:00Z')});await page.clock.pauseAt(new Date('2026-12-24T12:00:01Z'));
  await page.addInitScript(()=>{if(localStorage.getItem('academy-game04'))return;localStorage.setItem('academy-game04',JSON.stringify({schema:2,level:6,money:10,history:{},ore:{},art:{},forged:[],owned:['jump','dash','shield','sword','lamp','magnet'],credited:[],rewards:['cleared:5']}))});
- await page.goto('/?autoplay=1');await expect(page.locator('#saveStatus')).toContainText('Sauvegardé');
+ await page.goto('/?autoplay=1');await page.clock.runFor(2100);await expect(page.locator('#saveStatus')).toContainText('Sauvegardé');
  await page.addInitScript(()=>{const key='academy-game04',save=JSON.parse(localStorage.getItem(key));Object.assign(save.world.hero,{x:210,y:424,hp:100,vy:6,vx:0,ground:false,onIndex:-1,checkpoint:[25,388]});localStorage.setItem(key,JSON.stringify(save))});
- await page.reload();await expect.poll(()=>page.evaluate(()=>{const s=JSON.parse(localStorage.getItem('academy-game04')),h=s.world.hero;return {level:s.level,hp:h.hp,dead:h.dead,near:h.x<100}}),{timeout:10000}).toEqual({level:6,hp:65,dead:0,near:true});
+ await page.reload();await page.clock.runFor(160);const result=await page.evaluate(()=>{window.dispatchEvent(new Event('pagehide'));const s=JSON.parse(localStorage.getItem('academy-game04')),h=s.world.hero;return {level:s.level,hp:h.hp,dead:h.dead,near:h.x<100}});expect(result).toEqual({level:6,hp:65,dead:0,near:true});
 });
 
 test('snapshot corrompu : garder pièces, pouvoirs, historique et secours valide sans erreur JS',async({page})=>{
@@ -192,4 +193,9 @@ test('réponse scolaire : un échec primaire ne réécrit pas le secours histori
  await page.goto('/?autoplay=1');await expect(page.locator('#saveStatus')).toContainText('Sauvegardé');await page.locator('#noki').click();
  const before=await page.evaluate(()=>localStorage.getItem('academy-school02'));await page.evaluate(()=>{const original=Storage.prototype.setItem;Storage.prototype.setItem=function(key,value){if(key==='academy-game04')throw new DOMException('Quota fictif','QuotaExceededError');return original.call(this,key,value)}});
  await page.locator('#schoolAnswer').fill('réponse fictive incorrecte');await page.locator('#schoolValidate').click();await expect(page.locator('#saveStatus')).toContainText('Sauvegarde impossible');expect(await page.evaluate(()=>localStorage.getItem('academy-school02'))).toBe(before);
+});
+
+test('forêt sept salles : carte progressive dès la clairière, sauvegarde additive',async({page})=>{
+ const errors=[];page.on('pageerror',e=>errors.push(e.message));await page.goto('/?autoplay=1');await expect(page.locator('#saveStatus')).toContainText('Sauvegardé');await page.locator('#worldMap').click();await expect(page.locator('#collectionContent')).toContainText('Salles découvertes : 1 / 7');await expect(page.locator('[data-room]')).toHaveCount(7);await expect(page.locator('[data-room="A"]')).toHaveAttribute('data-current','true');await expect(page.locator('[data-room="G"]')).toHaveAttribute('data-visited','false');await page.locator('#collectionClose').click();
+ const w=await page.evaluate(()=>JSON.parse(localStorage.getItem('academy-game04')).world);expect(w.roomId).toBe('A');expect(w.graphRev).toBe(2);expect(errors).toEqual([]);
 });
