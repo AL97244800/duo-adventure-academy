@@ -1,6 +1,6 @@
 // Exploratory end-to-end replay, outside the regular CI until timing is stable.
 // From the repo root, serve with python3 -m http.server 8091 --bind 127.0.0.1.
-// PLAYWRIGHT_BROWSERS_PATH=... node tests/forest-full.manual.cjs
+// PLAYWRIGHT_BROWSERS_PATH=... node docs/forest-full.manual.cjs
 // Normal profile; no save injected. Clock simulates frames, not human playtime.
 const {chromium}=require('playwright');const assert=require('node:assert/strict');
 (async()=>{const browser=await chromium.launch();try{
@@ -28,5 +28,16 @@ const {chromium}=require('playwright');const assert=require('node:assert/strict'
  await hold('d',600);await state('C approche seconde falaise');
  await page.keyboard.down('d');await tap('w');await run(390);await tap('w');await run(1150);await page.keyboard.up('d');await state('seconde falaise');
  await hold('d',2200);await run(600);await state('D entrée');
- await hold('d',420);await state('avant dernier ravin');await jump(1000);await run(250);await state('avant pointes D');await jump(1050);await run(200);await state('pointes franchies');await hold('d',1600);await run(2200);let exit=await state('sortie forêt');console.log('RESULTAT',JSON.stringify({level:exit.level,cleared:exit.rewards.includes('cleared:0'),gate:exit.rewards.includes('forest:gate:opened'),rooms:exit.rewards.filter(k=>typeof k==='string'&&k.startsWith('forest:room:')),owned:exit.owned,money:exit.money}));assert.equal(exit.level,1);assert.ok(exit.rewards.includes('cleared:0'));assert.ok(exit.rewards.includes('forest:gate:opened'));assert.equal(exit.rewards.filter(k=>typeof k==='string'&&k.startsWith('forest:room:')&&k.endsWith(':visited')).length,7);assert.deepEqual(exit.owned,['jump']);assert.deepEqual(errors,[]);
+ await hold('d',420);await state('avant dernier ravin');await jump(1000);await run(250);await state('avant pointes D');await jump(1050);await run(200);await state('pointes franchies');// Approach guardian from the west on level ground, then dodge telegraphed waves.
+ const observe=()=>page.evaluate(()=>{window.dispatchEvent(new Event('pagehide'));return JSON.parse(localStorage.getItem('academy-game04'))});
+ for(let j=0;j<90;j++){const h=(await observe()).world.hero;if(h.x+13>=4935)break;await hold('d',30)}
+ await run(500);let before=await state('Gardien du donjon');assert.ok(before.world.hero.x+13>=4933&&before.world.hero.x+13<4990);
+ for(let cycle=0;cycle<10;cycle++){
+  const current=await observe();if(current.rewards.includes('forest:donjon:guardian'))break;
+  const t=current.world.hero.forestBossClock||0;
+  await run(Math.ceil(((42-t+156)%156)*1000/60));await hold('w',20);await run(830);
+  for(let j=0;j<3;j++){await hold('f',20);await run(385)}
+ }
+ const won=await state('Gardien vaincu');assert.ok(won.rewards.includes('forest:donjon:guardian'));
+ await hold('d',1400);await run(2200);let exit=await state('sortie forêt');console.log('RESULTAT',JSON.stringify({level:exit.level,cleared:exit.rewards.includes('cleared:0'),gate:exit.rewards.includes('forest:gate:opened'),rooms:exit.rewards.filter(k=>typeof k==='string'&&k.startsWith('forest:room:')),owned:exit.owned,money:exit.money}));assert.equal(exit.level,1);assert.ok(exit.rewards.includes('cleared:0'));assert.ok(exit.rewards.includes('forest:gate:opened'));assert.equal(exit.rewards.filter(k=>typeof k==='string'&&k.startsWith('forest:room:')&&k.endsWith(':visited')).length,7);assert.deepEqual(exit.owned,['jump']);assert.deepEqual(errors,[]);
  }finally{await browser.close()}})().catch(e=>{console.error(e);process.exitCode=1});

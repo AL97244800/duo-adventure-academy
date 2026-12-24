@@ -48,3 +48,10 @@ test('snapshot : contrôles imbriqués et conservation de la progression',()=>{
  assert.equal(m.writeSave(storage,'k',JSON.stringify(bad)),false);assert.equal(JSON.parse(map.get('k')).world,null);assert.equal(JSON.parse(map.get('k')).money,53);assert.equal(map.get('k-backup'),JSON.stringify(primary),'le secours valide reste intact');
  assert.equal(m.writeSave(storage,'k',JSON.stringify({...bad,money:61})),false);assert.equal(JSON.parse(map.get('k')).money,61);assert.equal(map.get('k-backup'),JSON.stringify(primary),'deux écritures dégradées ne remplacent pas le secours précis');
 });
+
+test('gardien forêt : télégraphie, récupération et zone au sol',()=>{
+ const context={window:{}};vm.runInNewContext(fs.readFileSync('modules/combat/enemies.js','utf8'),context);const q=context.window.AcademyEnemies.forestGuardian;
+ assert.ok(q.warning>=36);assert.ok(q.cycle-q.warning-q.impact>=60);
+ assert.equal(q.phase(0),'warning');assert.equal(q.phase(q.warning-1),'warning');assert.equal(q.phase(q.warning),'impact');assert.equal(q.phase(q.warning+q.impact),'recovery');
+ assert.equal(q.hitsGround({x:q.x-13,y:388}),true);assert.equal(q.hitsGround({x:q.x-13,y:325}),false);assert.equal(q.hitsGround({x:q.x-200,y:388}),false);assert.equal(q.max(1.35),8);
+});

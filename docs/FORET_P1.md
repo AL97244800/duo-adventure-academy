@@ -1,4 +1,4 @@
-# Forêt des ruines — proposition P1 (non implémentée)
+# Forêt des ruines — graphe P1 et évolutions
 Revue indépendante du 24 décembre 2026, base 0.7u. Conserver moteur Canvas, niveaux 1–11 et économie historique; la première forêt est un seul royaume avec sept salles. La géométrie exacte à tester, pas de promesse de durée.
 
 | Salle | Carte | Coordonnées initiales (x) | Fonction |
@@ -21,3 +21,6 @@ Preuves : graphe libre sans Plume atteint marchand, Noki et G; graphe avec Plume
 
 ## Premier graphe adulte implémenté en 0.7x (24 décembre)
 Cette proposition initiale a donné lieu à une variante `AcademyForest.adult` explicitement intégrée au moteur. Révision géométrique 7 nécessaire pour corriger le contournement critique de la falaise; table de 56 IDs de gemmes historiquement gelée, 38 butins non réordonnés. Les sept salles utilisent encore les coordonnées et le moteur physique existants. G libre depuis R, H/S depuis C avec Plume, D après mécanisme principal, anciens accès terminés conservés. Donjon initial sans boss dédié, mécanismes simples, pas de finition P4. Vérifications par parcours normal et fixtures synthétiques segmentées; ne pas assimiler à 30–60 min de jeu humain ni à un parcours intégral validé sur appareil réel. Voir FORET_GRAPH_API.md et PROTOCOLE_ADULTE_01.md pour l'aperçu.
+
+## Gardien du donjon — lot 0.7y
+Le donjon initial est complété en development par un gardien maîtrisable avec la Plume et l'attaque de base : onde au sol annoncée, récupération vulnérable, clé de sanctuaire et victoire durable. Les anciens `cleared:0` restent exemptés; retour avant combat possible. Aucun changement de géométrie ni de crédit historique dans ce lot. Ce n'est pas encore un donjon complexe ni une preuve de plaisir/durée. Voir CHANGELOG pour preuves et limites.

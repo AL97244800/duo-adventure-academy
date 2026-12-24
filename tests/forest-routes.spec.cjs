@@ -43,9 +43,42 @@ test('sanctuaire : Plume seule, caisse, plaque Noki et attaque ouvrent réelleme
  await hold('f',100);st=await observe();expect(st.rewards).toContain('forest:gate:opened');expect(st.owned).toEqual(['jump']);expect(st.rewards).not.toContain('branch:0:2:mechanism');await page.reload();await page.clock.runFor(2100);await expect.poll(async()=> (await state(page)).rewards.includes('forest:gate:opened')).toBe(true);
  // Reuse the earned key (not a fabricated reward) to check the physical gate and forest exit.
  await at(page,[3690,185],{clock:true});await page.locator('canvas').first().focus();await hold('d',1050);await page.clock.runFor(3300);const donjon=await state(page);expect(donjon.world.hero.x).toBeGreaterThan(3740);expect(donjon.world.roomId).toBe('D');expect(donjon.rewards).toContain('forest:gate:opened');
+ // The exit is now blocked until a real guardian victory.
+ await at(page,[5105,420],{clock:true});await page.clock.runFor(200);expect((await observe()).world.mode).toBe('play');
+ await at(page,[4938,420],{clock:true,extra:{safe:0}});await page.locator('canvas').first().focus();
+ let fresh=await observe();await hold('f',20);await page.clock.runFor(250);
+ expect((await observe()).world.hero.forestBossHP).toBe(fresh.world.hero.forestBossHP);
+ await page.clock.runFor(900);const hurtByWave=await observe();expect(hurtByWave.world.hero.hp).toBeLessThan(100);
+ // Normal attack inputs only; timing follows saved frame counter. The snapshot
+ // fixture places the hero but does not award victory or alter the guardian.
+ for(let cycle=0;cycle<10;cycle++){
+   let current=await observe();if(current.rewards.includes('forest:donjon:guardian'))break;
+   let t=current.world.hero.forestBossClock||0;
+   // Jump over the next ground wave; land in the recovery period.
+   let ms=((42-t+156)%156)*1000/60;await page.clock.runFor(Math.ceil(ms));await hold('w',20);await page.clock.runFor(830);
+   for(let j=0;j<3;j++){await hold('f',20);await page.clock.runFor(385)}
+   if(cycle===0){const partial=await observe();expect(partial.world.hero.forestBossHP).toBeLessThan(8);expect(partial.world.hero.forestBossHP).toBeGreaterThan(0);await page.reload();await page.clock.runFor(100);await page.locator('canvas').first().focus();const resumed=await observe();expect(resumed.world.hero.forestBossHP).toBe(partial.world.hero.forestBossHP);expect(resumed.world.hero.forestBossClock).toBeLessThan(54)}
+ }
+ const won=await observe();expect(won.rewards).toContain('forest:donjon:guardian');expect(won.owned).toEqual(['jump']);expect(won.world.hero.hp).toBeGreaterThanOrEqual(hurtByWave.world.hero.hp);expect(won.money).toBe(hurtByWave.money+25);
+ await page.reload();await page.clock.runFor(100);const reloaded=await observe();expect(reloaded.rewards.filter(k=>k==='forest:donjon:guardian')).toHaveLength(1);expect(reloaded.money).toBe(won.money);
  await at(page,[5105,420],{clock:true});await page.clock.runFor(3500);await expect.poll(async()=> (await state(page)).rewards.includes('cleared:0'),{timeout:10000}).toBe(true);expect((await state(page)).level).toBe(1);expect(errors).toEqual([]);
 });
 
 test('snapshot dans un vide entre salles : reprendre à l’entrée sans perdre la progression',async({page})=>{
  await start(page);await at(page,[5500,420],{owned:['jump'],reward:['puzzle:forest']});await expect.poll(async()=> (await state(page)).world.roomId).toBe('A');const s=await state(page);expect(s.owned).toContain('jump');expect(s.rewards).toContain('puzzle:forest');expect(s.world.hero.x).toBeLessThan(100);
+});
+
+test('gardien : mort et reprise près du donjon sans perte durable',async({page})=>{
+ test.setTimeout(45000);await page.clock.install({time:new Date('2026-12-24T12:00:00Z')});await page.clock.pauseAt(new Date('2026-12-24T12:00:01Z'));await start(page,true);
+ await at(page,[4938,420],{owned:['jump'],reward:['forest:gate:opened'],hp:1,extra:{safe:0,forestBossHP:2},clock:true});
+ const observe=()=>page.evaluate(()=>{window.dispatchEvent(new Event('pagehide'));return JSON.parse(localStorage.getItem('academy-game04'))});
+ const before=await observe();await page.clock.runFor(1200);const down=await observe();expect(down.world.hero.dead).toBeGreaterThan(0);expect(down.rewards).not.toContain('forest:donjon:guardian');
+ await page.clock.runFor(3400);const revived=await observe();expect(revived.world.hero.dead).toBe(0);expect(revived.world.hero.hp).toBeGreaterThan(0);expect(revived.world.hero.forestBossHP).toBe(8);expect(revived.rewards).toContain('forest:gate:opened');expect(revived.owned).toEqual(['jump']);expect(revived.money).toBe(before.money);
+});
+
+test('gardien : forêt historiquement terminée conserve accès sans nouvelle récompense',async({page})=>{
+ await page.clock.install({time:new Date('2026-12-24T12:00:00Z')});await page.clock.pauseAt(new Date('2026-12-24T12:00:01Z'));await start(page,true);
+ await at(page,[5105,420],{owned:['jump'],reward:['cleared:0'],clock:true});
+ const before=await state(page);await page.clock.runFor(3500);
+ const after=await state(page);expect(after.level).toBe(1);expect(after.rewards).toContain('cleared:0');expect(after.rewards).not.toContain('forest:donjon:guardian');expect(after.money).toBe(before.money);
 });

@@ -199,3 +199,19 @@ test('forêt sept salles : carte progressive dès la clairière, sauvegarde addi
  const errors=[];page.on('pageerror',e=>errors.push(e.message));await page.goto('/?autoplay=1');await expect(page.locator('#saveStatus')).toContainText('Sauvegardé');await page.locator('#worldMap').click();await expect(page.locator('#collectionContent')).toContainText('Salles découvertes : 1 / 7');await expect(page.locator('[data-room]')).toHaveCount(7);await expect(page.locator('[data-room="A"]')).toHaveAttribute('data-current','true');await expect(page.locator('[data-room="G"]')).toHaveAttribute('data-visited','false');await page.locator('#collectionClose').click();
  const w=await page.evaluate(()=>JSON.parse(localStorage.getItem('academy-game04')).world);expect(w.roomId).toBe('A');expect(w.graphRev).toBe(2);expect(errors).toEqual([]);
 });
+
+test('accueil : raccourcis de jeu inactifs jusqu’au lancement',async({page})=>{
+ await page.goto('/');
+ const home=page.locator('#academyHome');await expect(home).toBeVisible();
+ for(const k of ['j','i','m','b','e']){await page.keyboard.press(k);await expect(home).toBeVisible();await expect(page.locator('#questText')).toBeHidden();await expect(page.locator('#collectionTitle')).toBeHidden();await expect(page.locator('#schoolQuestion')).toBeHidden();}
+ await page.locator('#homePlay').click();await page.keyboard.press('m');await expect(page.locator('#collectionContent')).toContainText('passages entre salles');await page.locator('#collectionClose').click();await page.keyboard.press('j');await expect(page.locator('#questText')).toBeVisible();
+});
+test('redémarrage : annulation possible, puis conservation des acquis',async({page})=>{
+ await page.addInitScript(()=>{if(!localStorage.getItem('academy-game04'))localStorage.setItem('academy-game04',JSON.stringify({schema:2,level:0,money:41,history:{},ore:{},art:{},forged:[],owned:['jump'],credited:[],rewards:['visited:0']}))});
+ await page.goto('/?autoplay=1');
+ const label=page.getByRole('button',{name:'Reprendre au départ du niveau'});
+ page.once('dialog',d=>{expect(d.message()).toContain('acquis');return d.dismiss()});await label.click();
+ await expect(page.locator('#saveStatus')).toContainText('Sauvegardé');
+ page.once('dialog',d=>d.accept());await label.click();
+ const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('academy-game04')));expect(saved.money).toBe(41);expect(saved.owned).toContain('jump');expect(saved.rewards).toContain('visited:0');
+});
