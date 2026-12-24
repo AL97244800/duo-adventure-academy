@@ -35,3 +35,5 @@ CI SAVE-005 / QR-001 : [run 51551846635](https://github.com/AL97244800/duo-adven
 
 ## FOREST-001 / SAVE-006 — verrou physique et IDs gemmes
 Reproduit sans dev : passage avant Plume par saut+dash, y125 seul également franchi avec Bottes/Cristal depuis l'appui haut. Correction 0.7x : plateau y125 + appui y310, sans réordre. Les tests de parcours normal valident le blocage des deux trajectoires et le double saut après apprentissage et achat, aller/retour. Changement de génération décale 54 gemmes : table des 56 IDs historiques gelée et trois positions adaptées, tests d'objets déjà crédités et nouvel ID. CI à confirmer.
+
+FOREST-001 / SAVE-006 : CI 0.7x verte 41 Node + 42 Chromium, parcours intégral en profil neuf sans injection réussi deux fois (sortie niveau1), échange ancien↔nouveau synthétique vérifié. Révision géométrique 7 reprend à un point sûr si position incompatible; aucune perte d'acquis vérifiée dans les scénarios. Ne pas généraliser à toutes sauvegardes ni matériel réel. Les deux tests temporels initialement échoués sont désormais déterministes et CI verts.
