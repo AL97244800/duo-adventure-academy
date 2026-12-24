@@ -108,3 +108,6 @@ Pour chaque jalon, faire relire contenu français et diagnostics par une personn
 - [Web Speech API — synthèse et caractère local d'une voix](https://webaudio.github.io/web-speech-api/).
 
 Aucun composant externe ajouté ni modèle téléchargé; aucun test d'IA ou d'OCR effectué. Les informations de disponibilité peuvent évoluer et devront être revérifiées avant choix d'un modèle. Registre LICENCES.md à compléter seulement lorsque les dépendances/assets précis sont choisis et vérifiés.
+
+## Complément fondateur : le Parent et l'Aventurier
+Le véritable duo est le parent et l'enfant. Le moteur local est complété par un flux hybride optionnel ChatGPT, initié par le parent à partir d'écrits/dictées/exercices/observations et échéances, avec minimisation, validation/correction/suppression et import versionné de résultats structurés. L'enfant voit des missions positives et son aventure, pas les documents bruts ni les étiquettes d'erreurs. Voir DUO_PARENT_AVENTURIER.md pour le contrat de données et les règles de confidentialité. Aucune transmission automatique, API payante ou dépendance ChatGPT pour jouer. Après aperçu adulte.
