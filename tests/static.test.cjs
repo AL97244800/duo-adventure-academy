@@ -31,3 +31,20 @@ test('récompenses de boss historiques : conserver les identifiants numériques 
  assert.equal(m.readSave({getItem:()=>JSON.stringify(save)},'k').rewards[0],3);
  assert.throws(()=>m.validateTransfer({...transfer,save:{...save,rewards:[null]}}));
 });
+
+test('snapshot : contrôles imbriqués et conservation de la progression',()=>{
+ const context={window:{}};vm.runInNewContext(fs.readFileSync('modules/saves/storage.js','utf8'),context);const m=context.window.AcademySaves;
+ const world={level:0,revision:6,hero:{x:25,y:388,vx:0,vy:0,hp:100,dead:0,safe:90,regen:0,face:1,cd:0,dash:0,slash:0,ac:0,jumps:0,shield:0,anim:0,ground:true,checkpoint:[25,388],onIndex:0},platforms:[{x:0,y:420,w:100,h:40,bx:0,by:420,dx:0,dy:0}],enemies:[],gems:[],loot:[],boss:null,shots:[]};
+ const progress={level:0,money:41,history:{test:{ok:true,tries:1}},ore:{},art:{},forged:[],owned:['jump'],credited:['0:1'],rewards:[3,'visited:0']};const primary={...progress,world},bad={...primary,money:53,world:{...world,platforms:[null]}};
+ const transfer=save=>({format:'duo-adventure-academy',version:1,profile:{name:'Fictif'},save});
+ assert.ok(m.validWorld(world,0));assert.equal(m.validateTransfer(transfer(primary)).save.money,41);
+ const historical={...world,hero:{...world.hero,col:'#58cfff',left:'a',right:'d',up:'w',down:'s',attack:'f',rush:'g',on:world.platforms[0]}};delete historical.hero.onIndex;
+ const migrated=m.validateTransfer(transfer({...primary,schema:2,world:historical}));assert.equal(migrated.legacyPosition,true);assert.equal(migrated.save.world.hero.onIndex,0);assert.equal(migrated.save.money,41);
+ const deadLegacy={...historical,hero:{...historical.hero,hp:0,dead:120,on:null}};assert.equal(m.validateTransfer(transfer({...primary,schema:2,world:deadLegacy})).save.world.hero.onIndex,-1);
+ assert.equal(m.validWorld({...world,mode:'victory'},0),false);
+ for(const damaged of [{...world,hero:{...world.hero,checkpoint:null}},{...world,hero:{...world.hero,onIndex:8}},bad.world,{...world,loot:[{x:1,y:2,j:1,kind:'ore',got:'non'}]},{...world,shots:[null]},{...world,boss:{hp:30}}])assert.throws(()=>m.validateTransfer(transfer({...primary,world:damaged})),/État du monde/);
+ const map=new Map([['k',JSON.stringify(bad)],['k-backup',JSON.stringify(primary)]]),storage={getItem:k=>map.get(k),setItem:(k,v)=>map.set(k,v)};
+ assert.equal(m.readSave(storage,'k').money,53,'la progression principale plus récente reste récupérable');
+ assert.equal(m.writeSave(storage,'k',JSON.stringify(bad)),false);assert.equal(JSON.parse(map.get('k')).world,null);assert.equal(JSON.parse(map.get('k')).money,53);assert.equal(map.get('k-backup'),JSON.stringify(primary),'le secours valide reste intact');
+ assert.equal(m.writeSave(storage,'k',JSON.stringify({...bad,money:61})),false);assert.equal(JSON.parse(map.get('k')).money,61);assert.equal(map.get('k-backup'),JSON.stringify(primary),'deux écritures dégradées ne remplacent pas le secours précis');
+});

@@ -17,3 +17,12 @@ Une sauvegarde JSON syntaxiquement valide, mais avec historique invalide, pouvai
 Les boss historiques enregistrent un identifiant numérique; les filtres de récompenses appelaient des méthodes de chaîne et l’import le refusait. Correction 0.7t : conserver les valeurs numériques historiques et sécuriser les filtres. Reprise, inventaire et copie d’import vérifiés localement avec données fictives. Combat réel à vérifier séparément.
 
 CI SAVE-001/SAVE-002 : [run 51442549248](https://github.com/AL97244800/duo-adventure-academy/actions/runs/51442549248) 9/9 statiques et 15/15 Chromium; correctifs vérifiés pour les scénarios ci-dessus, pas migration exhaustive.
+
+## SAVE-003 — monde malformé et plateformes réordonnées
+Correction 0.7v : validation imbriquée, fallback durable, remappage des références, migration documentée des snapshots historiques. Test local du retour sur contrepoids avec ordre permuté, anciens héros et profil fictif corrompu. CI en attente.
+
+## SAVE-004 — profil principal et secours illisibles
+Reproduit dans Chromium avec deux copies fictives; les autosaves remplaçaient les deux données par une partie neuve. Correction 0.7v : sauvegarde suspendue pour ce profil, export de récupération brut et ouverture d'un autre profil. Test local sur plusieurs cycles d'autosave, export et nouvelle aventure. CI en attente.
+
+## SAVE-005 / QR-001 — suivi P0
+Audit parallèle du 24 décembre : conflits d'index entre onglets et collisions d'identifiants simulées, annulation pendant décodage QR reproduites. Correction suivante à isoler et tester. Décompression bornée et indépendance de l'export vis-à-vis du quota à vérifier. Les détails d'implémentation et essais fictifs seront consignés après correction.

@@ -94,3 +94,46 @@ test('chute volcan : 35 PV de pénalité et retour au checkpoint',async({page})=
  await page.addInitScript(()=>{const key='academy-game04',save=JSON.parse(localStorage.getItem(key));Object.assign(save.world.hero,{x:210,y:424,hp:100,vy:6,vx:0,ground:false,onIndex:-1,checkpoint:[25,388]});localStorage.setItem(key,JSON.stringify(save))});
  await page.reload();await expect.poll(()=>page.evaluate(()=>{const s=JSON.parse(localStorage.getItem('academy-game04')),h=s.world.hero;return {level:s.level,hp:h.hp,dead:h.dead,near:h.x<100}}),{timeout:10000}).toEqual({level:6,hp:65,dead:0,near:true});
 });
+
+test('snapshot corrompu : garder pièces, pouvoirs, historique et secours valide sans erreur JS',async({page})=>{
+ const errors=[];page.on('pageerror',e=>errors.push(e.message));await page.goto('/?autoplay=1');await expect(page.locator('#saveStatus')).toContainText('Sauvegardé');
+ await page.addInitScript(()=>{const key='academy-game04',s=JSON.parse(localStorage.getItem(key));s.money=71;s.owned=['jump'];s.history={'test-fictif':{ok:true,tries:2,independent:true}};s.rewards.push('puzzle:forest');localStorage.setItem(key+'-backup',JSON.stringify(s));s.money=83;s.world.platforms[0]=null;localStorage.setItem(key,JSON.stringify(s))});
+ await page.reload();await expect(page.locator('#saveStatus')).toContainText('Sauvegardé');await expect.poll(()=>page.evaluate(()=>{const s=JSON.parse(localStorage.getItem('academy-game04'));return !!s.world?.platforms?.[0]})).toBe(true);
+ const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('academy-game04')));expect(saved.money).toBe(83);expect(saved.owned).toContain('jump');expect(saved.rewards).toContain('puzzle:forest');expect(saved.history['test-fictif'].tries).toBe(2);expect(saved.world.hero.x).toBeLessThan(100);expect(errors).toEqual([]);
+});
+
+test('import snapshot : refus avant création de profil, rendu texte sûr et équipement inconnu ignoré',async({page})=>{
+ const errors=[];page.on('pageerror',e=>errors.push(e.message));await page.goto('/?autoplay=1');await expect(page.locator('#saveStatus')).toContainText('Sauvegardé');await page.locator('#profiles').click();
+ const data=await page.evaluate(()=>({format:'duo-adventure-academy',version:1,profile:{name:'Copie snapshot'},save:JSON.parse(localStorage.getItem('academy-game04'))}));
+ const input=page.locator('#profileFile'),file=v=>({name:'snapshot.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(v))});
+ await input.setInputFiles(file({...data,save:{...data.save,world:{...data.save.world,enemies:[null]}}}));await expect(page.locator('#transferStatus')).toContainText('État du monde invalide');await expect(page.locator('#profileList')).not.toContainText('Copie snapshot');
+ data.save.money=71;data.save.ore['<b id="texte-fictif">Minerai</b>']=1;data.save.weapon='inconnu';data.save.world.hero.col='" id="couleur-fictive"';data.save.world.hero.left='x';
+ page.once('dialog',d=>d.accept());await Promise.all([page.waitForEvent('framenavigated',{predicate:f=>f===page.mainFrame()}),input.setInputFiles(file(data))]);await expect(page.locator('#saveStatus')).toContainText('Sauvegardé');await page.locator('#shop').click();
+ await expect(page.locator('#items')).toContainText('<b id="texte-fictif">Minerai</b>');await expect(page.locator('#texte-fictif')).toHaveCount(0);await expect(page.locator('#couleur-fictive')).toHaveCount(0);expect(errors).toEqual([]);
+ const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('academy-game04-'+localStorage.getItem('academy-active-v1'))));expect(saved.money).toBe(71);expect(saved.weapon).toBeNull();expect(saved.world.hero.left).toBe('a');expect(saved.world.hero.col).toBe('#58cfff');
+});
+
+test('snapshot : remapper les références quand les plateformes restaurées changent d’ordre',async({page})=>{
+ await page.addInitScript(()=>{if(localStorage.getItem('academy-game04'))return;localStorage.setItem('academy-game04',JSON.stringify({schema:2,level:0,money:22,history:{},ore:{},art:{},forged:[],owned:['jump'],credited:[],rewards:['branch:0:0:guardian','branch:0:2:mechanism','branch:0:2:weight','equippedRune:0']}))});
+ await page.goto('/?autoplay=1');await expect(page.locator('#saveStatus')).toContainText('Sauvegardé');
+ const dest=await page.evaluate(()=>{const s=JSON.parse(localStorage.getItem('academy-game04')),p=s.world.platforms.find(p=>p.restoredId==='counter');return [p.x+20,p.y-32]});
+ await page.addInitScript(dest=>{const key='academy-game04',s=JSON.parse(localStorage.getItem(key)),w=s.world,n=w.platforms.length;w.platforms.reverse();for(const e of w.enemies)if(e.onIndex>=0)e.onIndex=n-1-e.onIndex;Object.assign(w.hero,{x:dest[0],y:dest[1],checkpoint:dest,hp:79,vx:0,vy:0,ground:true,safe:120,onIndex:w.platforms.findIndex(p=>p.restoredId==='counter')});localStorage.setItem(key,JSON.stringify(s))},dest);
+ await page.reload();await expect.poll(()=>page.evaluate(()=>{const w=JSON.parse(localStorage.getItem('academy-game04')).world;return {checkpoint:w.hero.checkpoint,standing:w.platforms[w.hero.onIndex]?.restoredId,hp:w.hero.hp}},),{timeout:10000}).toEqual({checkpoint:dest,standing:'counter',hp:79});
+});
+
+test('profil illisible : aucune réécriture automatique, export brut et nouvelle aventure séparée',async({page})=>{
+ const raw=JSON.stringify({money:41,level:0,history:{fictif:null}}),backup=JSON.stringify({money:39,level:0,history:{fictif:null}});
+ await page.addInitScript(({raw,backup})=>{if(localStorage.getItem('academy-game04'))return;localStorage.setItem('academy-game04',raw);localStorage.setItem('academy-game04-backup',backup);localStorage.setItem('academy-school02','{"fictif":null}')},{raw,backup});
+ await page.goto('/?autoplay=1');await expect(page.locator('#saveStatus')).toContainText('sauvegarde suspendue');await page.waitForTimeout(6500);
+ const keyValues=()=>page.evaluate(()=>[localStorage.getItem('academy-game04'),localStorage.getItem('academy-game04-backup')]);expect(await keyValues()).toEqual([raw,backup]);
+ await page.locator('#noki').click();await page.locator('#schoolAnswer').fill('réponse fictive');await page.locator('#schoolValidate').click();await page.locator('#schoolClose').click();expect(await page.evaluate(()=>localStorage.getItem('academy-school02'))).toBe('{\"fictif\":null}');
+ await page.locator('#profiles').click();await expect(page.locator('#transferStatus')).toContainText('données d’origine sont protégées');await expect(page.locator('#qrSend')).toBeDisabled();
+ const [download]=await Promise.all([page.waitForEvent('download'),page.locator('#profileExport').click()]);expect(download.suggestedFilename()).toMatch(/\.recovery\.json$/);const data=JSON.parse(await fs.readFile(await download.path(),'utf8'));expect(data.primary).toBe(raw);expect(data.backup).toBe(backup);expect(data.legacySchool).toBe('{"fictif":null}');
+ await page.locator('#profileName').fill('Nouvelle fictive');await Promise.all([page.waitForEvent('framenavigated',{predicate:f=>f===page.mainFrame()}),page.locator('#profileCreate button[type=submit]').click()]);await expect(page.locator('#saveStatus')).toContainText('Sauvegardé');expect(await keyValues()).toEqual([raw,backup]);
+});
+
+test('ancien snapshot avec plateforme embarquée : migration locale sans perte de progression',async({page})=>{
+ await page.goto('/?autoplay=1');await expect(page.locator('#saveStatus')).toContainText('Sauvegardé');
+ await page.addInitScript(()=>{const key='academy-game04',s=JSON.parse(localStorage.getItem(key)),w=s.world;s.money=53;s.owned=['jump'];Object.assign(w.hero,{x:90,y:388,hp:79,ground:true,vx:0,vy:0,checkpoint:[90,388],on:w.platforms[0]});delete w.hero.onIndex;localStorage.setItem(key,JSON.stringify(s))});
+ await page.reload();await expect.poll(()=>page.evaluate(()=>{const s=JSON.parse(localStorage.getItem('academy-game04')),h=s.world.hero;return {money:s.money,checkpoint:h.checkpoint,hp:h.hp,platform:h.onIndex}}),{timeout:10000}).toEqual({money:53,checkpoint:[90,388],hp:79,platform:0});
+});
