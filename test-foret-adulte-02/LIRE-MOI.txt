@@ -1,0 +1,7 @@
+Aperçu expérimental Duo Adventure Academy — utilisation adulte avec profils fictifs.
+Serveur HTTP local : depuis ce dossier, python3 -m http.server 8080 puis ouvrir http://127.0.0.1:8080/.
+Namespace : academy-preview:foret-adulte-02:play: (jeu) et academy-preview:foret-adulte-02:dev: (?dev=1).
+Les clés de stockage du jeu principal ne sont pas utilisées. N’importe pas une sauvegarde réelle dans un aperçu.
+Tous les scripts locaux du jeu sont intégrés dans index.html. Le QR est désactivé dans cet aperçu pour éviter les scripts distants ; import/export par fichier seulement.
+Un namespace protège des collisions accidentelles, pas d’un script tiers hostile sur la même origine. Préférer une origine locale distincte pour les essais.
+Aucune publication effectuée par ce script.
