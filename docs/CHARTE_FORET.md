@@ -14,3 +14,6 @@ Forêt : feuillage et eau discrets; grottes : espace sourd et gouttes; sanctuair
 
 ## Vérification
 Captures 390×844, 844×390 et PC; vérification danger/portes en niveaux de gris et sans audio, aucune commande masquée, objectif ≥30 fps stable en mobile simulé à mesurer puis réel adulte. Pas de dépendance réseau obligatoire au jeu de base. Registre LICENCES.md pour chaque ressource : auteur, source exacte, version, licence/preuve datée, attribution/redistribution/modifications. Préférer graphiques propres et ressources à licence claire; refuser tout asset sans preuve. Aucun achat ni frais supplémentaires. La charte est une orientation, pas une preuve de qualité humaine.
+
+## Première application — 0.7z (25 décembre)
+`modules/worlds/forest-art.js` ajoute sept fonds Canvas statiques avec silhouettes et palettes par salle, cache paresseux et profondeur des grottes. Les captures Chrome montrent différenciation des salles sans changer la géométrie ni masquer les dangers; quelques textes Noki/obstacles se chevauchent encore. Art original créé dans le projet, sans téléchargement d'asset ni audio. Aucun mouvement ajouté, mais option globale mouvement réduit et mesure FPS sur matériel restent à faire. La texture des éléments interactifs, animation des personnages et ambiance sonore ne sont pas finies.
