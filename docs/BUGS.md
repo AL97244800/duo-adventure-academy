@@ -54,3 +54,4 @@ UI-003, lot 0.8a : loupe secondaire (non masquante) en portrait disponible si ba
 
 ## UI-004 — santé et recharge HUD inexactes, gardiens confondus
 Le HUD affichait un maximum fixe de 100 PV alors que 115 PV sont accessibles, et le taux de recharge ne tenait pas compte énergie/rune; inventaire comptait le gardien principal comme secret. Corrigé 0.8a (barres bornées, max réel, formule partagée, comptes distincts; capacité de runes historique non diminuée). Scénario Chromium fictif 115/115, un secret, principal vaincu, recharge améliorée 0,70s et taux observable. CI intégrée à confirmer.
+CI UI-004 et mesures UI-003 du 0.8a : [141 tests verts](https://github.com/AL97244800/duo-adventure-academy/actions/runs/51797481190). UI-003 reste ouverte pour confort humain et appareils physiques.
