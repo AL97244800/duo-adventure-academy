@@ -35,7 +35,7 @@ const {chromium}=require('playwright');const assert=require('node:assert/strict'
  for(let cycle=0;cycle<10;cycle++){
   const current=await observe();if(current.rewards.includes('forest:donjon:guardian'))break;
   const t=current.world.hero.forestBossClock||0;
-  await run(Math.ceil(((42-t+156)%156)*1000/60));await hold('w',20);await run(830);
+  await run(Math.ceil(((42-t%156+156)%156)*1000/60));if((await observe()).world.hero.forestBossClock<156){await hold('w',20);await run(830)}else await run(850);
   for(let j=0;j<3;j++){await hold('f',20);await run(385)}
  }
  const won=await state('Gardien vaincu');assert.ok(won.rewards.includes('forest:donjon:guardian'));

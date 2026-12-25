@@ -55,7 +55,7 @@ test('sanctuaire : Plume seule, caisse, plaque Noki et attaque ouvrent réelleme
    let current=await observe();if(current.rewards.includes('forest:donjon:guardian'))break;
    let t=current.world.hero.forestBossClock||0;
    // Jump over the next ground wave; land in the recovery period.
-   let ms=((42-t+156)%156)*1000/60;await page.clock.runFor(Math.ceil(ms));await hold('w',20);await page.clock.runFor(830);
+   let ms=((42-t%156+156)%156)*1000/60;await page.clock.runFor(Math.ceil(ms));if((await observe()).world.hero.forestBossClock<156){await hold('w',20);await page.clock.runFor(830)}else await page.clock.runFor(850);
    for(let j=0;j<3;j++){await hold('f',20);await page.clock.runFor(385)}
    if(cycle===0){const partial=await observe();expect(partial.world.hero.forestBossHP).toBeLessThan(8);expect(partial.world.hero.forestBossHP).toBeGreaterThan(0);await page.reload();await page.clock.runFor(100);await page.locator('canvas').first().focus();const resumed=await observe();expect(resumed.world.hero.forestBossHP).toBe(partial.world.hero.forestBossHP);expect(resumed.world.hero.forestBossClock).toBeLessThan(54)}
  }
@@ -81,4 +81,16 @@ test('gardien : forêt historiquement terminée conserve accès sans nouvelle r�
  await at(page,[5105,420],{owned:['jump'],reward:['cleared:0'],clock:true});
  const before=await state(page);await page.clock.runFor(3500);
  const after=await state(page);expect(after.level).toBe(1);expect(after.rewards).toContain('cleared:0');expect(after.rewards).not.toContain('forest:donjon:guardian');expect(after.money).toBe(before.money);
+});
+
+test('gardien phase 2 : ronces hautes au sol sans danger, saut au mauvais moment puni',async({page})=>{
+ test.setTimeout(45000);await page.clock.install({time:new Date('2026-12-24T12:00:00Z')});await page.clock.pauseAt(new Date('2026-12-24T12:00:01Z'));await start(page,true);
+ // Reprise d'une sauvegarde à mi-vie sans phase persistée : commence toujours par l'onde connue.
+ await at(page,[4938,420],{owned:['jump'],reward:['forest:gate:opened'],extra:{safe:0,forestBossHP:4},clock:true});await page.locator('canvas').first().focus();
+ const observe=()=>page.evaluate(()=>{window.dispatchEvent(new Event('pagehide'));return JSON.parse(localStorage.getItem('academy-game04')).world.hero});
+ const advance=async(target)=>{const h=await observe();await page.clock.runFor(Math.ceil(((target-h.forestBossClock+312)%312)*1000/60));return observe()};
+ const before=await advance(156+45);expect(before.forestBossClock).toBeGreaterThanOrEqual(156+44);expect(before.forestBossClock).toBeLessThan(156+54);
+ const safeGround=await advance(156+75);expect(safeGround.hp).toBeCloseTo(before.hp,3);
+ const second=await advance(156+42);expect(second.forestBossClock).toBeLessThan(156+54);
+ await page.keyboard.press('w');await page.clock.runFor(450);const punished=await observe();expect(punished.forestBossClock).toBeGreaterThanOrEqual(156+68);expect(punished.hp).toBeLessThan(second.hp);expect(punished.forestBossHP).toBe(4);
 });

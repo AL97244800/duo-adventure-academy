@@ -55,3 +55,10 @@ test('gardien forêt : télégraphie, récupération et zone au sol',()=>{
  assert.equal(q.phase(0),'warning');assert.equal(q.phase(q.warning-1),'warning');assert.equal(q.phase(q.warning),'impact');assert.equal(q.phase(q.warning+q.impact),'recovery');
  assert.equal(q.hitsGround({x:q.x-13,y:388}),true);assert.equal(q.hitsGround({x:q.x-13,y:325}),false);assert.equal(q.hitsGround({x:q.x-200,y:388}),false);assert.equal(q.max(1.35),8);
 });
+
+test('gardien forêt : alternance phase 2, ronces hautes et fenêtre sûre',()=>{
+ const context={window:{}};vm.runInNewContext(fs.readFileSync('modules/combat/enemies.js','utf8'),context);const q=context.window.AcademyEnemies.forestGuardian;
+ assert.equal(q.period(5,8),156);assert.equal(q.period(4,8),312);assert.equal(q.pattern(155,4,8),'ground');assert.equal(q.pattern(156,4,8),'canopy');assert.equal(q.pattern(156,5,8),'ground');
+ assert.equal(q.phase(156+53),'warning');assert.equal(q.phase(156+54),'impact');assert.equal(q.phase(156+67),'impact');assert.equal(q.phase(156+68),'recovery');assert.equal(q.phase(311),'recovery');
+ assert.equal(q.hitsCanopy({x:q.x-13,y:388}),false);assert.equal(q.hitsCanopy({x:q.x-13,y:320}),true);assert.equal(q.hitsCanopy({x:q.x-200,y:320}),false);assert.equal(q.hitsCanopy({x:q.x-13,y:348}),false);assert.equal(q.hitsCanopy({x:q.x-13,y:208}),false);
+});

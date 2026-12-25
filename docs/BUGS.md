@@ -49,3 +49,8 @@ UI-003, lot 0.7z : HUD compact, 12 cibles principales de ≥44×44 px, test de c
 
 ## PED-001 — rappel précoce et calendrier
 Révisions immédiates pouvaient repousser les échéances et faire monter stage; repli sans carte éligible proposait des verbes futurs. 0.7z : conservation échéance/rappel anticipé, priorité aux rappels dus, date civile locale et absence explicite d'exercices de conjugaison avant calendrier. Secteurs dictée/remédiation existants maintenus; NAL non raccordé. Tests Node, navigateur et agents de relecture; poids historique après erreur conservé, pouvoirs jamais révoqués.
+
+UI-003, lot 0.8a : loupe secondaire (non masquante) en portrait disponible si bande vide suffisante; aucune refonte caméra. Vue principale reste petite, Safari réel/cadre de jeu à vérifier. Zone Noki sortie du canvas (haut droit en paysage, overlay modeste mais non nul). Réduction optionnelle de certains effets visuels; pas de conformité globale démontrée.
+
+## UI-004 — santé et recharge HUD inexactes, gardiens confondus
+Le HUD affichait un maximum fixe de 100 PV alors que 115 PV sont accessibles, et le taux de recharge ne tenait pas compte énergie/rune; inventaire comptait le gardien principal comme secret. Corrigé 0.8a (barres bornées, max réel, formule partagée, comptes distincts; capacité de runes historique non diminuée). Scénario Chromium fictif 115/115, un secret, principal vaincu, recharge améliorée 0,70s et taux observable. CI intégrée à confirmer.

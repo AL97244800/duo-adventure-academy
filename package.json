@@ -2,7 +2,7 @@
   "name": "duo-adventure-academy",
   "private": true,
   "scripts": {
-    "test": "node --test tests/static.test.cjs tests/qr.test.cjs tests/profiles.test.cjs tests/forest.test.cjs tests/preview.test.cjs tests/parent-proposal.test.cjs tests/adaptive-mastery.test.cjs tests/school-schedule.test.cjs tests/adaptive-skills.test.cjs",
+    "test": "node --test tests/static.test.cjs tests/qr.test.cjs tests/profiles.test.cjs tests/forest.test.cjs tests/preview.test.cjs tests/parent-proposal.test.cjs tests/adaptive-mastery.test.cjs tests/school-schedule.test.cjs tests/adaptive-skills.test.cjs tests/adaptive-assessment.test.cjs",
     "test:browser": "playwright test"
   },
   "devDependencies": {
