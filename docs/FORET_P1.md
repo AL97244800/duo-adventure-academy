@@ -24,3 +24,6 @@ Cette proposition initiale a donné lieu à une variante `AcademyForest.adult` e
 
 ## Gardien du donjon — lot 0.7y
 Le donjon initial est complété en development par un gardien maîtrisable avec la Plume et l'attaque de base : onde au sol annoncée, récupération vulnérable, clé de sanctuaire et victoire durable. Les anciens `cleared:0` restent exemptés; retour avant combat possible. Aucun changement de géométrie ni de crédit historique dans ce lot. Ce n'est pas encore un donjon complexe ni une preuve de plaisir/durée. Voir CHANGELOG pour preuves et limites.
+
+## Balises des messagers — 0.8b (26 décembre)
+Trois lanternes optionnelles sur les plateformes existantes de H, à activer au sol avec R ou le bouton contextuel, sans minuterie ni ordre imposé. Les fragments de récit (Aube, Vent, Ciel) évoquent les anciens messagers. Chaque balise est durable via `forest:beacon:{aube,vent,ciel}`; les trois allumées donnent une seule récompense de 10 pièces (`puzzle:forest:beacons`). Aucun verrou, changement de géométrie, prérequis nouveau ou réorganisation d'identifiants. Le journal et Noki indiquent progression et indices; le retour reste libre. Scénario navigateur depuis profil fictif neuf, Plume seule et commandes habituelles; aucune preuve de durée ou d'agrément humain.

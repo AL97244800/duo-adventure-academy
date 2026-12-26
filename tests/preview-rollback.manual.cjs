@@ -1,12 +1,16 @@
 // Voluntary browser compatibility proof: no network request or real profile.
 // Fetch the public main ref beforehand (read-only), npm install, then:
 // PLAYWRIGHT_BROWSERS_PATH=... node --test tests/preview-rollback.manual.cjs
+// Option ACADEMY_PREVIEW_MODE=adult02 : ancien aperçu adulte 02 et drapeaux synthétiques 0.8b.
 const {test}=require('node:test');const assert=require('node:assert/strict');
 const fs=require('node:fs/promises');const os=require('node:os');const path=require('node:path');const http=require('node:http');const {execFileSync}=require('node:child_process');
 const {chromium}=require('playwright');const {buildPreview}=require('../tools/build-preview.cjs');
 const root=path.resolve(__dirname,'..');
 const previousRef=process.env.ACADEMY_PREVIEW_BASE||'origin/main';
-const previousPath='test-metroidvania-07/index.html';
+const mode=process.env.ACADEMY_PREVIEW_MODE||'legacy07';
+if(!['legacy07','adult02'].includes(mode))throw Error('Mode de preuve inconnu');
+const previousPath=mode==='adult02'?'test-foret-adulte-02/index.html':'test-metroidvania-07/index.html';
+const bonusFlags=mode==='adult02'?['puzzle:forest:water','forest:donjon:guardian','cleared:0','forest:beacon:aube','forest:beacon:vent','forest:beacon:ciel','puzzle:forest:beacons']:[];
 const gitBlob=relative=>execFileSync('git',['show',`${previousRef}:${relative}`],{cwd:root,maxBuffer:4*1024*1024});
 async function serve(directory){
  const server=http.createServer(async(req,res)=>{
@@ -28,15 +32,15 @@ test('Chromium local : export ancien, import nouveau, retour ancien, isolation p
  try{
   browser=await chromium.launch();
   const ctx=await browser.newContext({acceptDownloads:true});await ctx.route('**/*',route=>route.request().url().startsWith(web.origin+'/')?route.continue():route.abort());
-  const oldPrefix='academy-metroidvania07:',newPrefix=`academy-preview:${namespace}:play:`,devPrefix=`academy-preview:${namespace}:dev:`;
-  const fixture={schema:2,level:0,money:83,difficulty:'expert',history:{'fiche-fictive':{ok:true,tries:2,independent:true}},ore:{},art:{},forged:[],owned:['jump'],weapon:null,climb:false,credited:['credit-fictif'],rewards:['visited:0','puzzle:forest']};
+  const oldPrefix=mode==='adult02'?'academy-preview:foret-adulte-02:play:':'academy-metroidvania07:',newPrefix=`academy-preview:${namespace}:play:`,devPrefix=`academy-preview:${namespace}:dev:`;
+  const fixture={schema:2,level:0,money:83,difficulty:'expert',history:{'fiche-fictive':{ok:true,tries:2,independent:true}},ore:{},art:{},forged:[],owned:['jump'],weapon:null,climb:false,credited:['credit-fictif'],rewards:['visited:0','puzzle:forest',...bonusFlags]};
   const stableKeys={'academy-game04':JSON.stringify({...fixture,money:93}),'academy-game04-backup':JSON.stringify({...fixture,money:90}),'academy-profiles-v1':JSON.stringify([{id:'legacy',name:'Stable fictive',avatar:'⭐'}]),'academy-active-v1':'legacy','academy-school02':JSON.stringify(fixture.history),'pad-rumble':'off','academy-dev:academy-game04':JSON.stringify({...fixture,money:95})};
   let blank=await ctx.newPage();await blank.goto(web.origin);await blank.evaluate(({fixture,stableKeys,oldPrefix})=>{for(const [k,v] of Object.entries(stableKeys))localStorage.setItem(k,v);localStorage.setItem(oldPrefix+'academy-game04',JSON.stringify(fixture));localStorage.setItem(oldPrefix+'academy-profiles-v1',JSON.stringify([{id:'legacy',name:'Ancienne fictive',avatar:'🌿'}]));localStorage.setItem(oldPrefix+'academy-active-v1','legacy')},{fixture,stableKeys,oldPrefix});await blank.close();
   const errors=[];const waitSave=page=>page.locator('#saveStatus').filter({hasText:'Sauvegardé'}).waitFor({timeout:15000});
   const open=async(url)=>{const page=await ctx.newPage();page.on('pageerror',e=>errors.push([url,e.message]));await page.goto(web.origin+url);await waitSave(page);return page};
   const exportFile=async(page)=>{await page.locator('#profiles').click();const [d]=await Promise.all([page.waitForEvent('download'),page.locator('#profileExport').click()]);return await fs.readFile(await d.path())};
   const importFile=async(page,bytes)=>{await page.locator('#profiles').click();page.once('dialog',d=>d.accept());await Promise.all([page.waitForEvent('framenavigated',{predicate:f=>f===page.mainFrame(),timeout:15000}),page.locator('#profileFile').setInputFiles({name:'partie-fictive.academy.json',mimeType:'application/json',buffer:bytes})]);if(await page.locator('#academyHome').count()&&await page.locator('#academyHome').isVisible())await page.locator('#homePlay').click();await waitSave(page)};
-  const checkProgress=s=>{assert.equal(s.money,83);assert.ok(s.owned.includes('jump'));assert.ok(s.rewards.includes('puzzle:forest'));assert.ok(s.credited.includes('credit-fictif'));assert.equal(s.history['fiche-fictive'].tries,2)};
+  const checkProgress=s=>{assert.equal(s.money,83);assert.ok(s.owned.includes('jump'));assert.ok(s.rewards.includes('puzzle:forest'));for(const flag of bonusFlags)assert.ok(s.rewards.includes(flag),flag);assert.ok(s.credited.includes('credit-fictif'));assert.equal(s.history['fiche-fictive'].tries,2)};
   const checkStable=async(page)=>assert.deepEqual(await page.evaluate(keys=>Object.fromEntries(keys.map(k=>[k,localStorage.getItem(k)])),Object.keys(stableKeys)),stableKeys);
   const current=async(page,prefix)=>page.evaluate(prefix=>{const id=localStorage.getItem(prefix+'academy-active-v1')||'legacy';return {id,save:JSON.parse(localStorage.getItem(prefix+'academy-game04'+(id==='legacy'?'':'-'+id))) }},prefix);
   let old=await open('/old/?autoplay=1');await checkStable(old);checkProgress((await current(old,oldPrefix)).save);const oldFile=await exportFile(old);checkProgress(JSON.parse(oldFile).save);await old.close();
