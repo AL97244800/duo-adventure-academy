@@ -1,16 +1,16 @@
 // Voluntary browser compatibility proof: no network request or real profile.
 // Fetch the public main ref beforehand (read-only), npm install, then:
 // PLAYWRIGHT_BROWSERS_PATH=... node --test tests/preview-rollback.manual.cjs
-// Option ACADEMY_PREVIEW_MODE=adult02 : ancien aperçu adulte 02 et drapeaux synthétiques 0.8b.
+// ACADEMY_PREVIEW_MODE=adult02 : ancien aperçu 02 et drapeaux fictifs 0.8b ; adult03 : aperçu 03 et prisme fictif 0.8d.
 const {test}=require('node:test');const assert=require('node:assert/strict');
 const fs=require('node:fs/promises');const os=require('node:os');const path=require('node:path');const http=require('node:http');const {execFileSync}=require('node:child_process');
 const {chromium}=require('playwright');const {buildPreview}=require('../tools/build-preview.cjs');
 const root=path.resolve(__dirname,'..');
 const previousRef=process.env.ACADEMY_PREVIEW_BASE||'origin/main';
 const mode=process.env.ACADEMY_PREVIEW_MODE||'legacy07';
-if(!['legacy07','adult02'].includes(mode))throw Error('Mode de preuve inconnu');
-const previousPath=mode==='adult02'?'test-foret-adulte-02/index.html':'test-metroidvania-07/index.html';
-const bonusFlags=mode==='adult02'?['puzzle:forest:water','forest:donjon:guardian','cleared:0','forest:beacon:aube','forest:beacon:vent','forest:beacon:ciel','puzzle:forest:beacons']:[];
+if(!['legacy07','adult02','adult03'].includes(mode))throw Error('Mode de preuve inconnu');
+const previousPath=mode==='legacy07'?'test-metroidvania-07/index.html':'test-foret-adulte-'+mode.slice(-2)+'/index.html';
+const bonusFlags=mode!=='legacy07'?['puzzle:forest:water','forest:donjon:guardian','cleared:0','forest:beacon:aube','forest:beacon:vent','forest:beacon:ciel','puzzle:forest:beacons',...(mode==='adult03'?['puzzle:forest:prism']:[])]:[];
 const gitBlob=relative=>execFileSync('git',['show',`${previousRef}:${relative}`],{cwd:root,maxBuffer:4*1024*1024});
 async function serve(directory){
  const server=http.createServer(async(req,res)=>{
@@ -32,7 +32,7 @@ test('Chromium local : export ancien, import nouveau, retour ancien, isolation p
  try{
   browser=await chromium.launch();
   const ctx=await browser.newContext({acceptDownloads:true});await ctx.route('**/*',route=>route.request().url().startsWith(web.origin+'/')?route.continue():route.abort());
-  const oldPrefix=mode==='adult02'?'academy-preview:foret-adulte-02:play:':'academy-metroidvania07:',newPrefix=`academy-preview:${namespace}:play:`,devPrefix=`academy-preview:${namespace}:dev:`;
+  const oldPrefix=mode==='legacy07'?'academy-metroidvania07:':'academy-preview:foret-adulte-'+mode.slice(-2)+':play:',newPrefix=`academy-preview:${namespace}:play:`,devPrefix=`academy-preview:${namespace}:dev:`;
   const fixture={schema:2,level:0,money:83,difficulty:'expert',history:{'fiche-fictive':{ok:true,tries:2,independent:true}},ore:{},art:{},forged:[],owned:['jump'],weapon:null,climb:false,credited:['credit-fictif'],rewards:['visited:0','puzzle:forest',...bonusFlags]};
   const stableKeys={'academy-game04':JSON.stringify({...fixture,money:93}),'academy-game04-backup':JSON.stringify({...fixture,money:90}),'academy-profiles-v1':JSON.stringify([{id:'legacy',name:'Stable fictive',avatar:'⭐'}]),'academy-active-v1':'legacy','academy-school02':JSON.stringify(fixture.history),'pad-rumble':'off','academy-dev:academy-game04':JSON.stringify({...fixture,money:95})};
   let blank=await ctx.newPage();await blank.goto(web.origin);await blank.evaluate(({fixture,stableKeys,oldPrefix})=>{for(const [k,v] of Object.entries(stableKeys))localStorage.setItem(k,v);localStorage.setItem(oldPrefix+'academy-game04',JSON.stringify(fixture));localStorage.setItem(oldPrefix+'academy-profiles-v1',JSON.stringify([{id:'legacy',name:'Ancienne fictive',avatar:'🌿'}]));localStorage.setItem(oldPrefix+'academy-active-v1','legacy')},{fixture,stableKeys,oldPrefix});await blank.close();

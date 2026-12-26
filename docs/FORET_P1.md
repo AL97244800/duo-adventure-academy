@@ -30,3 +30,6 @@ Trois lanternes optionnelles sur les plateformes existantes de H, à activer au 
 
 ## Le Carnet des racines — 0.8c (26 décembre)
 Récit de la bibliothèque et des messagers par les conseils contextuels de Noki, toujours assortis d'indices concrets; après Écho et balises, messages de réussite et libre retour. Six découvertes dans le journal cochées d'après les identifiants historiques exacts, compteur balises, reliques et objectif principal séparés. Les anciens profils ayant fini gardent la fin principale mais ne reçoivent pas de secrets par déduction; aucun nouvel état ni gain. Les quatre salles restaurées montrent l'effet des gestes par des fonds statiques, voir CHARTE_FORET. Aucune nouvelle exigence d'accès, ni preuve de durée ou d'agrément humain.
+
+## Prisme du souvenir — 0.8d (26 décembre soir)
+En S, terminal optionnel x9600 au sol : quatre dalles orientables relient la source au livre, diagramme et directions écrites, deux indices gradués, vérification sans sanction ni minuterie, rayon doré après succès. +12 pièces uniques `puzzle:forest:prism`, aucune clé ou condition d'accès nouvelle; le chemin principal du sanctuaire reste inchangé. Le Carnet suit la réussite exacte. Test normal profil neuf (Plume, entrée S, résolution avant la clé, reset/reload et retour libre), test tactile simulé et revue indépendante. Pas de nouvel asset ni géométrie.
