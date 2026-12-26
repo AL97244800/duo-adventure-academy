@@ -1,5 +1,5 @@
-# Aperçu adulte 03 — préparation (V0.8c)
-**Document préparatoire, pas de publication 03 à ce stade.** Les aperçus 01 et 02 restent inchangés. Avant une nouvelle URL : vérifier CI, exécuter parcours intégral et contrôle de stockage sur le HTML autonome isolé, comparer racine stable/01/02 et vérifier HTTP + empreinte. Cet aperçu serait destiné à Anthony, pas à l'enfant. Profil fictif uniquement; aucune donnée scolaire réelle.
+# Aperçu adulte 03 — Forêt des ruines (V0.8c)
+**Aperçu adulte, pas une version enfant.** [Jouer à l’aperçu 03](https://al97244800.github.io/duo-adventure-academy/test-foret-adulte-03/). Les aperçus 01 et 02 restent inchangés. CI et parcours autonome, stockage et HTTP vérifiés. Cet aperçu est destiné à Anthony, pas à l'enfant. Profil fictif uniquement; aucune donnée scolaire réelle.
 
 ## Ce qui a changé depuis 02
 - Mission Plume plus directe depuis Noki ou le journal, entraînement de français fractionnable (compétence et pièces conservées). Le français reste nécessaire pour la Plume mais pas pour les découvertes facultatives.
