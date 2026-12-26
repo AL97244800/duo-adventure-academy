@@ -1,4 +1,6 @@
 # Duo Adventure Academy — document de conception
+## Vision fondatrice — le véritable Duo
+Le duo n'est pas constitué de deux personnages joués simultanément : c'est **le parent et l'enfant**, accompagnés par une intelligence artificielle pédagogique. L'Aventurier découvre, combat, résout des énigmes et apprend sans être réduit à ses erreurs. Le Parent peut apporter observations, échéances et résultats de productions scolaires réelles, les faire analyser volontairement avec ChatGPT après minimisation, puis valider, corriger ou supprimer un plan pédagogique importé localement. Le moteur Noki Adaptive Learning traduit ces besoins en missions de jeu personnalisées, sans stigmatisation et sans révoquer les acquis. Deux espaces distincts, Aventurier et Parent, donnent à chacun les informations adaptées. Le jeu reste local, sans compte/serveur payant ni upload automatique de travaux. Voir [DUO_PARENT_AVENTURIER.md](DUO_PARENT_AVENTURIER.md) et [NOKI_ADAPTIVE_LEARNING.md](NOKI_ADAPTIVE_LEARNING.md). Ce principe est stratégique et sera intégré progressivement après la première forêt jouable; budget supplémentaire nul.
 ## Contraintes
 Solo, gratuit, PC/Mac/iPhone/iPad/Android, profils locaux sans limite arbitraire, aucun compte ni cloud. Ne jamais modifier les dépôts originaux. Priorité plaisir avant test enfant. Respawn 3 secondes, difficulté initiale adaptée (cible 65 % PV originaux). Aucun retrait de pouvoir acquis suite à erreur scolaire.
 ## Quatre piliers
@@ -17,3 +19,11 @@ Respecter calendrier et listes professeur, personne numérotée et pronom exigé
 - 1.0 : équilibrage, accessibilité, performances et validation.
 - 1.x : extensions scolaires et monde.
 Cibles proposées à confirmer par prototypes : 12 royaumes, 60 zones, 12 boss, 24 mini-boss, 50–100 heures. Ne pas confondre objectifs et contenu livré. Développer par tranches jouables et tester chaque phase.
+
+## Contraintes de production complémentaires
+Zéro dépense supplémentaire, outils gratuits, autonomie propriétaire non développeur, guides français et réversibilité. Voir DECISIONS.md et ROADMAP.md pour le calendrier actualisé (vertical slice avant production massive).
+
+V0.5a–b : atelier français générique 42 cartes, 7 thèmes, règles après réponse, échéances locales. Trois nouveaux équipements conditionnés à réussite indépendante de six cartes par thème (aimant, épée de feu, lanterne), achat aux prix existants, acquis non révoqués. Première étape, pas encore preuve de maîtrise durable ; extension corpus, bilan parent et dictées manuscrites restent à faire.
+
+## Refonte V0.7 — priorité actualisée
+Voir [METROIDVANIA.md](METROIDVANIA.md) : architecture de salles interconnectées, verticalité, exploration évolutive, carte progressive et forêt prototype avant extension aux autres royaumes. Les objectifs de densité ne sont pas encore implémentés. La version V0.6.23 reste le jalon de test actuel.
