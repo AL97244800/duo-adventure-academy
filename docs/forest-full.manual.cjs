@@ -1,9 +1,11 @@
 // Exploratory end-to-end replay, outside the regular CI until timing is stable.
 // From the repo root, serve with python3 -m http.server 8091 --bind 127.0.0.1.
 // PLAYWRIGHT_BROWSERS_PATH=... node docs/forest-full.manual.cjs
+// Option ACADEMY_BROWSER=webkit : moteur Linux simulé, pas Safari iOS.
 // Normal profile; no save injected. Clock simulates frames, not human playtime.
-const {chromium}=require('playwright');const assert=require('node:assert/strict');
-(async()=>{const browser=await chromium.launch();try{
+const {chromium,webkit}=require('playwright');const assert=require('node:assert/strict');
+const engine=process.env.ACADEMY_BROWSER||'chromium';if(!['chromium','webkit'].includes(engine))throw Error('Moteur inconnu');
+(async()=>{const browser=await (engine==='webkit'?webkit:chromium).launch();try{
  const page=await browser.newPage(),errors=[];page.on('pageerror',e=>{errors.push(e.message);console.log('ERR',e.message)});
  await page.clock.install({time:new Date('2026-12-24T12:00:00Z')});await page.clock.pauseAt(new Date('2026-12-24T12:00:01Z'));await page.goto((process.env.ACADEMY_URL||'http://127.0.0.1:8091')+'/?autoplay=1');await page.clock.runFor(2000);await page.locator('canvas').first().focus();
  const run=ms=>page.clock.runFor(ms),hold=async(k,ms)=>{await page.keyboard.down(k);await run(ms);await page.keyboard.up(k)},tap=async(k)=>{await page.keyboard.press(k);await run(20)};
@@ -30,8 +32,12 @@ const {chromium}=require('playwright');const assert=require('node:assert/strict'
  await hold('d',2200);await run(600);await state('D entrée');
  await hold('d',420);await state('avant dernier ravin');await jump(1000);await run(250);await state('avant pointes D');await jump(1050);await run(200);await state('pointes franchies');// Approach guardian from the west on level ground, then dodge telegraphed waves.
  const observe=()=>page.evaluate(()=>{window.dispatchEvent(new Event('pagehide'));return JSON.parse(localStorage.getItem('academy-game04'))});
- for(let j=0;j<90;j++){const h=(await observe()).world.hero;if(h.x+13>=4935)break;await hold('d',30)}
- await run(500);let before=await state('Gardien du donjon');assert.ok(before.world.hero.x+13>=4933&&before.world.hero.x+13<4990);
+ async function approachGuardian(){for(let j=0;j<90;j++){const h=(await observe()).world.hero;if(h.dead||h.x+13>=4935)break;await hold('d',30)}await run(500);return state('Gardien du donjon')}
+ let before=await approachGuardian();
+ // Les trajectoires peuvent subir un coup supplémentaire selon le moteur et l'état aléatoire du combat.
+ // La réapparition normale doit permettre de reprendre sans injection, avec Plume et clé conservées.
+ if(before.world.hero.dead){await run(3500);const respawn=await state('Reprise normale');assert.ok(respawn.owned.includes('jump'));assert.ok(respawn.rewards.includes('forest:gate:opened'));assert.equal(respawn.world.hero.dead,0);before=await approachGuardian()}
+ assert.ok(!before.world.hero.dead&&before.world.hero.x+13>=4933&&before.world.hero.x+13<4990);
  for(let cycle=0;cycle<10;cycle++){
   const current=await observe();if(current.rewards.includes('forest:donjon:guardian'))break;
   const t=current.world.hero.forestBossClock||0;
