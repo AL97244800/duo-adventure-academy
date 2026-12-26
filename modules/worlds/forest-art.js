@@ -10,9 +10,16 @@ const themes=Object.freeze({
  S:['#263c37','#536451','#3d5047','#32483e'],
  D:['#242d35','#3c4548','#343c42','#2a343a']
 });
+// Only one currently needed raster per room; restored states do not multiply the cache.
+const restoredThemes=Object.freeze({
+ H:['#34565b','#688571','#537a69','#385b4d'],
+ G:['#204147','#3b5f59','#355a56','#2a4949'],
+ S:['#304b40','#687761','#4c6655','#3e584a'],
+ D:['#374846','#53675a','#4a5a50','#354c45']
+});
 const cache=new Map();
-function make(room){
- const [sky,horizon,far,near]=themes[room]||themes.A, h=room==='G'?920:460;
+function make(room,restored){
+ const [sky,horizon,far,near]=(restored&&restoredThemes[room])||themes[room]||themes.A, h=room==='G'?920:460;
  const canvas=document.createElement('canvas');canvas.width=800;canvas.height=h;
  const c=canvas.getContext('2d');
  function rect(x,y,w,h,col){c.fillStyle=col;c.fillRect(x,y,w,h);}
@@ -49,9 +56,16 @@ function make(room){
   }
  }else if(room==='H'){
   for(let i=0;i<7;i++){const x=i*133;stroke([[x,0],[x+12,80],[x-17,164],[x+4,305],[x-12,460]],near,19);foliage(x+25,40+(i%3)*34,1.3,near);foliage(x-10,230+i%2*18,.6,far);}
+   if(restored){
+   // Lointains messagers : silhouettes mates, sans interaction.
+   for(const [x,y,size] of [[145,128,15],[255,97,11],[480,146,18],[614,112,12]]){
+    stroke([[x-size,y],[x-size*.45,y-5],[x,y+3],[x+size*.45,y-5],[x+size,y]],'#a1ad82',3);
+   }
+   for(const [x,y] of [[48,77],[380,190],[658,74]])foliage(x,y,.42,'#789477');
+  }
  }else if(room==='G'){
   // Les parois se prolongent sur toute la hauteur sans démarcation artificielle.
-  const deep=c.createLinearGradient(0,0,0,920);deep.addColorStop(0,horizon);deep.addColorStop(.55,sky);deep.addColorStop(1,'#14292f');rect(0,0,800,920,deep);
+  const deep=c.createLinearGradient(0,0,0,920);deep.addColorStop(0,horizon);deep.addColorStop(.55,sky);deep.addColorStop(1,restored?'#203f43':'#14292f');rect(0,0,800,920,deep);
   for(let j=0;j<6;j++){
    const y=30+j*145;poly([[0,y],[120,y+45],[48,y+98],[0,y+142]],near);poly([[800,y],[680,y+20],[740,y+90],[800,y+140]],near);
    const x=70+(j*139)%610;
@@ -59,23 +73,49 @@ function make(room){
    stroke([[x+13,y+10],[x+15,y+40]],'#4b6860',3);
   }
   for(let i=0;i<7;i++)stroke([[180+i*80,0],[160+i*80,85],[190+i*80,162],[175+i*80,233]],near,7);
+  if(restored){
+   // Deux veines d'eau incrustées dans les parois, jusqu'au fond; jamais un terrain jouable.
+   for(const [x,sign] of [[27,1],[773,-1]]){
+    const vein=[];for(let j=0;j<=12;j++)vein.push([x+(j%3===1?32:j%3===2?11:0)*sign,j*78]);
+    stroke(vein,'#355e60',14);stroke(vein,'#729998',3);
+   }
+   for(let j=0;j<6;j++){
+    const y=30+j*145,x=70+(j*139)%610;stroke([[x+7,y+24],[x+16,y+14],[x+22,y+25]],'#8ea994',3);
+   }
+  }
  }else if(room==='S'){
   for(const x of [90,400,710])arch(x,420,150,275,near);
   c.strokeStyle='#4b6255';c.lineWidth=3;c.beginPath();c.arc(400,190,92,0,Math.PI*2);c.stroke();c.beginPath();c.arc(400,190,74,0,Math.PI*2);c.stroke();
   poly([[400,128],[450,190],[400,252],[350,190]],far);
   for(let i=0;i<8;i++){const a=i*Math.PI/4;stroke([[400+80*Math.cos(a),190+80*Math.sin(a)],[400+93*Math.cos(a),190+93*Math.sin(a)]],'#5b6552',3);}
+  if(restored){
+   // Rosace gravée restaurée : symétrie lisible sans confondre le décor et les glyphes jouables.
+   c.strokeStyle='#9b9e72';c.lineWidth=4;c.beginPath();c.arc(400,190,92,0,Math.PI*2);c.stroke();
+   for(let i=0;i<8;i++){const a=i*Math.PI/4,b=a+Math.PI/8,d=a-Math.PI/8;
+    poly([[400+26*Math.cos(a),190+26*Math.sin(a)],[400+60*Math.cos(b),190+60*Math.sin(b)],[400+83*Math.cos(a),190+83*Math.sin(a)],[400+60*Math.cos(d),190+60*Math.sin(d)]],'#899671');}
+   ellipse(400,190,19,19,'#9b9e72');ellipse(400,190,12,12,near);
+  }
  }else if(room==='D'){
   for(const x of [105,400,695]){arch(x,450,150,325,near);rect(x-9,152,18,285,far);}
   for(let i=0;i<7;i++){const x=40+i*120;poly([[x,460],[x+6,339],[x+20,305],[x+28,344],[x+32,460]],near);}
+  if(restored){
+   // Les anciennes arches portent à nouveau des feuilles et une petite frise florale.
+   for(const x of [105,400,695]){
+    for(let i=0;i<3;i++){const y=205+i*55;stroke([[x,y+15],[x+4,y],[x+20,y-12]],'#789477',3);ellipse(x+20,y-12,9,5,'#82977b');ellipse(x-5,y+5,6,9,'#688268');}
+   }
+   for(let i=0;i<8;i++){const x=28+i*105,y=110+(i%3)*16;
+    stroke([[x,y+9],[x,y-8]],'#718a6a',2);ellipse(x-5,y-10,6,4,'#a4a27c');ellipse(x+5,y-10,6,4,'#a4a27c');}
+  }
  }
  // Dessin de papier gravé: traits mats épars, aucune animation ni scintillement.
  for(let i=0;i<40;i++){const x=(i*173+31)%800,y=56+(i*83)%(h-80);stroke([[x,y],[x+6,y-2]],'#d5d9bb0c',1);}
  return canvas;
 }
-function draw(ctx,room,camY=0){
+function draw(ctx,room,camY=0,restored=false){
  const id=Object.hasOwn(themes,room)?room:'A';
- if(!cache.has(id))cache.set(id,make(id));
- const image=cache.get(id),y=Math.max(0,Math.min(image.height-460,Math.round(Number.isFinite(camY)?camY:0)));
+ const active=restored===true&&Object.hasOwn(restoredThemes,id);
+ if(cache.get(id)?.restored!==active)cache.set(id,{restored:active,image:make(id,active)});
+ const image=cache.get(id).image,y=Math.max(0,Math.min(image.height-460,Math.round(Number.isFinite(camY)?camY:0)));
  // Taille fixe 800×460 du moteur; cache maximal 7 tableaux, pas de calcul par image.
  ctx.drawImage(image,0,y,800,460,0,0,800,460);
 }
