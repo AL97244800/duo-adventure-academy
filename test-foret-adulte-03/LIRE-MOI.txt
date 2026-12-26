@@ -1,0 +1,6 @@
+Duo Adventure Academy — Forêt des ruines, aperçu adulte 03 (V0.8c)
+Prototype destiné à un essai adulte. Ne pas solliciter un enfant avant validation adulte.
+Aucun compte requis. Utiliser uniquement un profil fictif, ne pas importer de vrais résultats scolaires ni anciennes sauvegardes personnelles. L'aperçu a son propre stockage local, distinct de 01, 02 et de la racine stable. Le QR est désactivé; transfert par fichier uniquement.
+Protocole : https://github.com/AL97244800/duo-adventure-academy/blob/development/docs/PROTOCOLE_ADULTE_03.md
+CI : https://github.com/AL97244800/duo-adventure-academy/actions/runs/51959195120 (166 tests automatisés réussis).
+Réalité humaine, durée/plaisir et Safari sur appareil réel à confirmer. NAL et espace Parent en construction, non branchés dans cet aperçu. Paysage recommandé sur petit écran.
