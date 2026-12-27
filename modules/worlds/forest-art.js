@@ -111,13 +111,29 @@ function make(room,restored){
  for(let i=0;i<40;i++){const x=(i*173+31)%800,y=56+(i*83)%(h-80);stroke([[x,y],[x+6,y-2]],'#d5d9bb0c',1);}
  return canvas;
 }
-function draw(ctx,room,camY=0,restored=false){
+function getImage(room,restored=false){
  const id=Object.hasOwn(themes,room)?room:'A';
  const active=restored===true&&Object.hasOwn(restoredThemes,id);
  if(cache.get(id)?.restored!==active)cache.set(id,{restored:active,image:make(id,active)});
- const image=cache.get(id).image,y=Math.max(0,Math.min(image.height-460,Math.round(Number.isFinite(camY)?camY:0)));
- // Taille fixe 800×460 du moteur; cache maximal 7 tableaux, pas de calcul par image.
- ctx.drawImage(image,0,y,800,460,0,0,800,460);
+ return cache.get(id).image;
 }
-root.AcademyForestArt=Object.freeze({draw});
+function draw(ctx,room,camY=0,restored=false,x=0,width=800){
+ const image=getImage(room,restored),y=Math.max(0,Math.min(image.height-460,Math.round(Number.isFinite(camY)?camY:0)));
+ ctx.drawImage(image,0,y,800,460,x,0,width,460);
+}
+const seamCache=new Map();
+function seam(ctx,left,right,x,leftRestored,rightRestored){
+ const a=getImage(left,leftRestored),b=getImage(right,rightRestored),key=left+right;
+ let entry=seamCache.get(key);
+ if(entry?.left!==a||entry?.right!==b){
+  // Spatial, never temporal: no fade when the hero crosses a room boundary.
+  // Cache only a narrow transparent colour transition (three seams, ~0.5 MiB).
+  const canvas=document.createElement('canvas');canvas.width=96;canvas.height=460;const t=canvas.getContext('2d');
+  for(let offset=-48;offset<48;offset+=4){const alpha=1-Math.abs(offset+2)/48;t.globalAlpha=Math.max(0,alpha)*.5;
+   if(offset<0)t.drawImage(b,0,0,1,460,offset+48,0,4,460);else t.drawImage(a,799,0,1,460,offset+48,0,4,460);}
+  entry={left:a,right:b,canvas};seamCache.set(key,entry);
+ }
+ ctx.drawImage(entry.canvas,x-48,0);
+}
+root.AcademyForestArt=Object.freeze({draw,seam});
 })(window);

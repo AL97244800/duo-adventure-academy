@@ -26,11 +26,11 @@ async function answerSection(page,tense,minimum){
     await page.locator('#schoolAnswer').fill(card.a);
     await page.locator('#schoolValidate').click();
     await expect(page.locator('#schoolFeedback')).toContainText('Bravo');
-    if((await page.locator('#masteryStatus').innerText()).includes('Compétence validée'))break;
+    if((await page.locator('#masteryStatus').innerText()).includes('Objectif d’entraînement atteint'))break;
     await page.locator('#schoolValidate').click();
   }
   expect(answered.size).toBeGreaterThanOrEqual(minimum);expect(answered.size).toBeLessThanOrEqual(12);
-  await expect(page.locator('#masteryStatus')).toContainText('Compétence validée');
+  await expect(page.locator('#masteryStatus')).toContainText('Objectif d’entraînement atteint');
   const learned=await save(page);
   for(const id of answered)expect(learned.history[id]).toMatchObject({ok:true,independent:true,tries:1});
   expect(learned.money).toBeGreaterThanOrEqual(20);

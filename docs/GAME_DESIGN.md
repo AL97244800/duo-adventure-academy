@@ -27,3 +27,6 @@ V0.5a–b : atelier français générique 42 cartes, 7 thèmes, règles après r
 
 ## Refonte V0.7 — priorité actualisée
 Voir [METROIDVANIA.md](METROIDVANIA.md) : architecture de salles interconnectées, verticalité, exploration évolutive, carte progressive et forêt prototype avant extension aux autres royaumes. Les objectifs de densité ne sont pas encore implémentés. La version V0.6.23 reste le jalon de test actuel.
+
+## Nouvelle exigence d'expérience après premier test
+Le français n'est pas une interruption scolaire : obstacle/curiosité → désir de pouvoir → vrai lien de compétence et enseignement → entraînement/valorisation → acquisition et usage concret, en premier lieu la Plume et être/avoir. Garder les termes scolaires et les acquis ; l'économie doit soutenir l'aventure sans grind. Une stèle de référence doit raconter, expliquer la logique sans révéler la réponse, permettre indices/essais, célébrer et montrer une conséquence visible. Les trois concepts du héros et le langage des silhouettes forment le chantier artistique ; voir [QA_UTILISATEUR](QA_UTILISATEUR.md) et CHARTE_FORET.

@@ -2,7 +2,7 @@ const {test,expect}=require('@playwright/test');
 // Normal browser controls, fresh profile, no mode dev or save injection.
 test('grottes : énigme de la goutte facultative, indices et gain unique',async({page})=>{
  test.setTimeout(60000);const errors=[];page.on('pageerror',e=>errors.push(e.message));
- await page.addInitScript(()=>{Object.defineProperty(window,'AcademyForestArt',{configurable:true,set(api){Object.defineProperty(window,'AcademyForestArt',{configurable:true,value:{draw(...args){window.lastForestArt={room:args[1],restored:args[3]};return api.draw(...args)}}})}})});
+ await page.addInitScript(()=>{Object.defineProperty(window,'AcademyForestArt',{configurable:true,set(api){Object.defineProperty(window,'AcademyForestArt',{configurable:true,value:{...api,draw(...args){window.lastForestArt={room:args[1],restored:args[3]};return api.draw(...args)}}})}})});
  await page.clock.install({time:new Date('2026-12-25T08:00:00Z')});await page.clock.pauseAt(new Date('2026-12-25T08:00:01Z'));await page.goto('/?autoplay=1');await page.clock.runFor(2000);await page.locator('canvas').first().focus();
  const hold=async(k,ms)=>{await page.keyboard.down(k);await page.clock.runFor(ms);await page.keyboard.up(k)};
  const observe=()=>page.evaluate(()=>{window.dispatchEvent(new Event('pagehide'));return JSON.parse(localStorage.getItem('academy-game04'))});
