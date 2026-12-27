@@ -54,7 +54,7 @@ async function learnPlumeThroughUI(page){
 test('parcours normal : apprentissage, achat de Plume, retour du marchand et rechargement',async({page})=>{
   const errors=[];page.on('pageerror',e=>errors.push(e.message));
   await openNewAdventure(page);
-  await page.locator('#shop').click();
+  await page.locator('#gameMenu').click();await page.locator('#shop').click();
   await expect(page.locator('#store')).toBeVisible();await expect(page.locator('[data-buy="jump"]')).toBeDisabled();
   await page.locator('#leave').click();await expect(page.locator('#store')).toBeHidden();
   const answered=await learnPlumeThroughUI(page),balance=(await save(page)).money;
@@ -138,7 +138,7 @@ test('falaise : même Bottes + Cristal de foudre ne contournent pas le verrou Pl
   await page.clock.resume();await page.locator('#noki').click();
   await page.locator('#schoolTree').getByRole('button',{name:/Être et avoir au futur simple/}).click();
   const answered=await answerSection(page,'futur simple',10);expect(answered.size).toBeGreaterThanOrEqual(10);
-  await page.locator('#schoolClose').click();await page.locator('#shop').click();
+  await page.locator('#schoolClose').click();await page.locator('#gameMenu').click();await page.locator('#shop').click();
   await expect(page.locator('[data-buy="jump"]')).toBeDisabled();
   await page.locator('[data-buy="boots"]').click();await page.locator('[data-buy="dash"]').click();await page.locator('#leave').click();
   await page.clock.pauseAt(await page.evaluate(()=>Date.now()+100));await observeRoute(page,'bottes+dash achetés sans Plume');
