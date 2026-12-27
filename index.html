@@ -1,4 +1,4 @@
-<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no"><title>Duo Adventure Academy V0.8g — Forêt des ruines</title></head><body style="background:#101827;color:white;max-width:1000px;margin:12px auto;font-family:system-ui"><h2>Duo Adventure Academy V0.8g — Forêt des ruines</h2><div id="duo11" style="background:#172033;color:white;border-radius:12px;overflow:hidden;font:13px system-ui;touch-action:none">
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no"><title>Duo Adventure Academy V0.8h — Forêt des ruines</title></head><body style="background:#101827;color:white;max-width:1000px;margin:12px auto;font-family:system-ui"><h2>Duo Adventure Academy V0.8h — Forêt des ruines</h2><div id="duo11" style="background:#172033;color:white;border-radius:12px;overflow:hidden;font:13px system-ui;touch-action:none">
 <style>
 #duo11 button,#duo11 select{background:#2c3b53;color:white;border:1px solid #53647d;border-radius:7px;padding:8px;cursor:pointer;touch-action:none}#duo11 button:disabled{opacity:.35}#profilePanel input{font-size:16px} @media(pointer:coarse){#duo11>.row{flex-wrap:wrap!important}#duo11>.row button{min-height:32px}}#duo11 .row{display:flex;align-items:center;justify-content:space-between;gap:7px;padding:8px;flex-wrap:wrap}#duo11 .hud{flex:1;background:#243149;border-radius:8px;padding:8px;min-width:0}#duo11 canvas{width:100%;display:block;outline:none}#duo11 .track{height:7px;background:#414b60;border-radius:6px;overflow:hidden;margin:5px 0}#duo11 .item{display:flex;align-items:center;gap:7px;padding:8px;border-bottom:1px solid #ffffff20}
 #duo11 [data-k]{min-width:44px;min-height:44px;user-select:none}#duo11 select{max-width:100%}body{padding:0 8px;box-sizing:border-box}
@@ -125,6 +125,19 @@ body>h2,#keyboardHint{display:none}
 #duo11 #gameToolbar{justify-content:center}
 #duo11 #gameToolbar #score{margin-right:auto}
 #duo11 #gameToolbar #saveStatus{margin-left:auto}
+/* QA-001/006: contextual toolbar/status contents must never rescale the world.
+   Reserve desktop UI slots; long status/messages remain scrollable, not clipped. */
+@media(pointer:fine){
+ #duo11 #gameToolbar{box-sizing:border-box;height:60px;flex-wrap:nowrap}
+ #duo11 #gameToolbar #score{flex:0 0 76px;white-space:nowrap;margin-right:0}
+ #duo11 #gameToolbar #saveStatus{flex:0 1 190px;min-width:0;margin-left:auto;max-height:42px;overflow:auto;overflow-wrap:anywhere;line-height:1.3}
+ #duo11 #gameToolbar #runeInteract:not([hidden]){flex:0 1 200px;min-width:0;white-space:normal;max-height:44px;overflow:auto}
+ #duo11 #message{box-sizing:border-box;height:calc(4.05em + 18px);overflow:auto}
+}
+@media(pointer:fine) and (max-width:950px){
+ #duo11 #gameToolbar{height:100px;flex-wrap:wrap}
+}
+
 #duo11 #academyHome .homeGroup{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:7px;padding:10px;border:1px solid #6c8c89;border-radius:12px;background:#1a303b;text-align:left;min-width:0}
 #duo11 #academyHome .homeGroup legend{color:#f5d28e;font-weight:700;padding:0 6px}
 #duo11 #academyHome .homeGroup > :is(label,p,small,#homeMobileActions,#padStatus,#homeHelpText){grid-column:1/-1}

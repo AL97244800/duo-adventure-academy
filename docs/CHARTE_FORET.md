@@ -39,3 +39,6 @@ Stèle = monolithe sculpté, silhouette verticale irrégulière, runes et végé
 
 ### Langage visuel portes et mécanismes (0.8g)
 Arche ouverte : profondeur sombre et seuil/chevrons invitent à traverser; serrure et battants de bois veiné avec ferrures et sceau indiquent verrouillage. Donjon monumental scellé puis passage libéré. Dalles à relief, caisse détaillée et cristal facetté, état activé net. Canvas original, silhouettes distinctes de la stèle, aucun asset tiers; autres objets/point de reprise à affiner. Atlas reproductible `docs/forest-signs.manual.cjs`, captures selon états fictifs et mouvements réduits, pas de validation artistique humaine.
+
+### Décision artistique validée — 27 décembre 16h52
+Anthony choisit **n°1 L'apprenti des anciens** : tunique bleu profond, écharpe ocre mobile, ceinture/bottes, épée et rune turquoise, accessoires de pouvoirs évolutifs. La planche comparative originale est une référence de direction, pas un sprite en jeu. Prochaine tranche : silhouette expressive lisible à taille réelle, animation repos/course/saut/chute/attaque, écharpe indépendante de la logique de déplacement, effets Plume et équipement, mouvement réduit; hitbox et précision de commandes strictement préservées. Aucun asset tiers ni dépense.
