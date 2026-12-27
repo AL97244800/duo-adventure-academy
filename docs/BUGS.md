@@ -61,3 +61,4 @@ Les régressions/risques d'expérience constatés (ruptures de caméra, texte tr
 
 ### UI-004 (QA-001/006/030) — zoom involontaire PC
 Signalé par Anthony en essai réel de 04 le 27 décembre 16h57. Reproduction indépendante sur bundle 04, déplacement clavier normal : Examiner apparaît/disparaît, barre passe de 62 à 83 px (1366×768, 1440×900) ou de 83 à 102 px (1024×768), canvas réduit de 21/19 px, perception zoom/dézoom 3,8–4,9 %. Priorité haute. Cause : hauteur flexible du cadre de jeu dépend de la barre contextuelle, plutôt qu'une différence physique/caméra. Correction à valider : réserver taille stable pour affichage, sans troncature des messages ni régression tactile, plein écran et boutique.
+Statut : corrigé techniquement en 0.8h, CI 197/197 et bundle 05 vérifié. Réserve : fenêtre PC réduite à 390px avec avertissement long + Examiner peut déborder; 480px et plus vérifiés, tactile non concerné. Attendre validation Anthony sur 05.

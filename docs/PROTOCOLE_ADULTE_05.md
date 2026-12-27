@@ -9,3 +9,6 @@ Version expérimentale, profil fictif uniquement. Ne pas solliciter l'enfant ava
 - Sur iPhone/iPad préférer paysage et vérifier confort réel, non prouvé par les simulations. Le héros reste celui de 04 pour l'instant : Anthony a choisi l'apprenti des anciens, première animation à créer prochainement.
 
 Il suffit de dire si le changement d'échelle a disparu sur ton PC et ce qui te paraît plus agréable. Aucun compte, données réelles ou travail technique demandé. Autres labels/visuels, mini-carte/marqueurs, animations, validation pédagogique et confidentialité parentale réelle restent ouverts. Le plaisir, la durée de 30–60min et la maîtrise ne sont pas démontrés par les tests.
+
+## Lien vérifié
+[Jouer à l'aperçu 05](https://al97244800.github.io/duo-adventure-academy/test-foret-adulte-05/) (V0.8h). [CI 52134995909](https://github.com/AL97244800/duo-adventure-academy/actions/runs/52134995909) : 197 tests réussis, contrôle autonome et PC sur trois résolutions + mobile simulé. Une fenêtre PC exceptionnellement étroite (390px, pointeur fin) peut encore présenter un chevauchement de statut ; utiliser une largeur normale. Aperçus 01–04 et racine intacts.
