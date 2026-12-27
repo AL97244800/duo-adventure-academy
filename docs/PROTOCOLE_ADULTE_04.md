@@ -15,3 +15,6 @@ Indique simplement ce qui est agréable ou gênant, un endroit précis si un tex
 
 ## Limites
 Cette version ne résout pas les 50 exigences. Menus maximum cinq accès, carte détaillée, tous textes et priorités, autres éléments/graphiques, nouvelle apparence et animations du héros, intégration progressive et protection durable NAL restent ouverts. La planche du nouveau héros est un choix artistique séparé. Les contrôles automatisés ne démontrent ni plaisir, ni durée 30–60 min, ni confort matériel, ni maîtrise scolaire durable. Ne pas solliciter l'enfant avant validation adulte.
+
+## Lien vérifié
+[Jouer à l'aperçu 04](https://al97244800.github.io/duo-adventure-academy/test-foret-adulte-04/). CI [52112206327](https://github.com/AL97244800/duo-adventure-academy/actions/runs/52112206327) : 184 tests réussis, replay autonome intégral et contrôle mobile simulé. Le jeu stable et les aperçus 01–03 n'ont pas changé.
