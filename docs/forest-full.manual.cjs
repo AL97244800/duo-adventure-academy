@@ -32,6 +32,16 @@ const engine=process.env.ACADEMY_BROWSER||'chromium';if(!['chromium','webkit'].i
  await hold('d',2200);await run(600);await state('D entrée');
  await hold('d',420);await state('avant dernier ravin');await jump(1000);await run(250);await state('avant pointes D');await jump(1050);await run(200);await state('pointes franchies');// Approach guardian from the west on level ground, then dodge telegraphed waves.
  const observe=()=>page.evaluate(()=>{window.dispatchEvent(new Event('pagehide'));return JSON.parse(localStorage.getItem('academy-game04'))});
+ if(process.env.ACADEMY_REST==='1'){
+   let h=(await observe()).world.hero;
+   // Optional detour before the fight. Never inject position or HP.
+   for(let j=0;j<90&&Math.abs(h.x+13-4680)>14&&!h.dead;j++){await hold(h.x+13<4680?'d':'a',30);h=(await observe()).world.hero}
+   await run(500);h=(await observe()).world.hero;
+   assert.ok(!h.dead&&Math.abs(h.x+13-4680)<38&&h.ground&&h.y+32===420,'refuge atteint normalement');
+   await hold('s',9000);const rested=await state('Repos au refuge');
+   assert.ok(rested.world.hero.hp>h.hp||h.hp>=100,'soin observé');
+   assert.ok(!rested.world.hero.dead);
+ }
  async function approachGuardian(){for(let j=0;j<90;j++){const h=(await observe()).world.hero;if(h.dead||h.x+13>=4935)break;await hold('d',30)}await run(500);return state('Gardien du donjon')}
  let before=await approachGuardian();
  // Les trajectoires peuvent subir un coup supplémentaire selon le moteur et l'état aléatoire du combat.

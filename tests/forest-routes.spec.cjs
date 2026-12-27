@@ -94,3 +94,17 @@ test('gardien phase 2 : ronces hautes au sol sans danger, saut au mauvais moment
  const second=await advance(156+42);expect(second.forestBossClock).toBeLessThan(156+54);
  await page.keyboard.press('w');await page.clock.runFor(450);const punished=await observe();expect(punished.forestBossClock).toBeGreaterThanOrEqual(156+68);expect(punished.hp).toBeLessThan(second.hp);expect(punished.forestBossHP).toBe(4);
 });
+
+test('refuge du donjon : repos volontaire avant le combat et reprise intégrale du gardien',async({page})=>{
+ test.setTimeout(45000);await page.clock.install({time:new Date('2026-12-24T12:00:00Z')});await page.clock.pauseAt(new Date('2026-12-24T12:00:01Z'));await start(page,true);
+ // Position and low-life fixture; actual rest and retreat use normal inputs.
+ await at(page,[4680,420],{owned:['jump'],reward:['forest:gate:opened'],hp:30,extra:{regen:0,safe:0},clock:true});await page.locator('canvas').first().focus();
+ const observe=()=>page.evaluate(()=>{window.dispatchEvent(new Event('pagehide'));return JSON.parse(localStorage.getItem('academy-game04'))});
+ const hold=async(k,ms)=>{await page.keyboard.down(k);await page.clock.runFor(ms);await page.keyboard.up(k)};
+ const initial=await observe();await hold('s',3000);expect((await observe()).world.hero.hp).toBeCloseTo(initial.world.hero.hp,1);
+ await hold('s',4500);const rested=await observe();expect(rested.world.hero.hp).toBeGreaterThan(initial.world.hero.hp+35);expect(rested.world.hero.hp).toBeLessThanOrEqual(100);expect(rested.world.hero.forestBossHP||0).toBe(0);
+ expect(rested.money).toBe(initial.money);expect(rested.owned).toEqual(initial.owned);
+ await hold('d',400);await page.clock.runFor(250);const inFight=await observe();expect(inFight.world.hero.forestBossHP).toBe(8);
+ await hold('a',400);await page.clock.runFor(250);const outside=await observe();expect(outside.world.hero.forestBossHP).toBe(0);expect(outside.rewards).not.toContain('forest:donjon:guardian');
+ await page.reload();await page.clock.runFor(150);const reloaded=await observe();expect(reloaded.world.hero.hp).toBeGreaterThanOrEqual(outside.world.hero.hp);expect(reloaded.world.hero.hp).toBeLessThan(outside.world.hero.hp+1);expect(reloaded.money).toBe(initial.money);expect(reloaded.owned).toEqual(initial.owned);
+});

@@ -1,11 +1,22 @@
 /* Tranche verticale NAL, démonstration locale éphémère. Aucun stockage, aucune transmission. */
 (function(root){'use strict';
 const skill='orthographe.homophones.a-a';
+// Variantes originales réservées au pilote ; absentes de l'atelier ordinaire.
+const pilotCards=Object.freeze([
+ Object.freeze({id:'rem|homophones|nal-pilot-0',topic:'homophones',prompt:'La cartographe (a / à) dessiné un passage secret.',a:'a',rule:'« A dessiné » est au passé composé. On peut dire « avait dessiné ».',familyId:'pilot:a-auxiliary'}),
+ Object.freeze({id:'rem|homophones|nal-pilot-1',topic:'homophones',prompt:'Le renard hésite (a / à) traverser la passerelle.',a:'à',rule:'« À » introduit ici le verbe à l’infinitif. « Hésite avait traverser » ne fonctionne pas.',familyId:'pilot:a-preposition-infinitive'})
+]);
 const fixture={schema:'noki.parent-proposal',version:1,taxonomyVersion:1,origin:'chatgpt-manual',sourceKind:'writing',observations:[{skillId:skill,finding:'possible_error',count:1,assistance:'unknown',certainty:'clear'}],practice:[{skillId:skill,templateId:'homophone-in-context',quantity:2}]};
 function mount({host,onOpen,onClose,onMissionAvailable}){
  const J=root.AcademyParentJournal, M=root.AcademyAdaptiveMastery, S=root.AcademyAdaptiveSkills;
- const catalog=S.buildCatalog(root.AcademySchool,root.AcademyRemediation), assessor=root.AcademyAdaptiveAssessment.build(root.AcademySchool,root.AcademyRemediation);
- const cards=new Map(root.AcademyRemediation.cards.map(c=>[c.id,c]));
+ // Adapter localement les deux familles annotées, sans modifier le corpus historique.
+ const pilotRemediation={cards:pilotCards};
+ const base=S.buildCatalog(root.AcademySchool,pilotRemediation);
+ const cards=new Map(pilotCards.map(c=>[c.id,c]));
+ const entries=Object.freeze(base.entries.filter(e=>e.skillId===skill&&e.type==='remediation').map(e=>Object.freeze({...e,familyId:cards.get(S.decodeLegacyId(e.cardId)).familyId})));
+ const byId=new Map(entries.map(e=>[e.cardId,e]));
+ const catalog={entries,get:id=>byId.get(id),eligible:base.eligible};
+ const assessor=root.AcademyAdaptiveAssessment.build(root.AcademySchool,pilotRemediation);
  let journal=J.empty(),events=[],draft=null,mission=null,seen=new Set(),serial=0,mode=null,inertBefore=[];
  const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
  const day=today(); // jour de la démonstration, pas de révision simulée par modification de l'horloge
@@ -31,7 +42,7 @@ function mount({host,onOpen,onClose,onMissionAvailable}){
    for(const kind of ['observations','practice']) for(const r of b[kind]){const p=el('p',labelSkill(r.value.skillId)+' : '+(kind==='observations'?findingLabels[r.value.finding]+' × '+r.value.count:'Exercices proposés × '+r.value.quantity)+(r.provenance==='parent-corrected'?' (corrigé par le parent)':''));p.append(button('Supprimer cette ligne',null,()=>{if(!root.confirm('Supprimer uniquement cette ligne ?'))return;const x=J.remove(journal,{confirmed:true,scope:'row',batchId:b.batchId,kind,index:r.index});if(x.ok){journal=x.journal;changed();approvedView(box)}}));section.append(p)}
    section.append(button('Supprimer ce lot',null,()=>{if(root.confirm('Supprimer ce lot ?')){const x=J.remove(journal,{confirmed:true,scope:'batch',batchId:b.batchId});if(x.ok){journal=x.journal;changed();approvedView(box)}}}));box.append(section)}
   box.append(el('p',remaining()>0?'Mission a / à proposée à Noki (facultative) : '+remaining()+' message(s) disponible(s) dans cette séance, sur '+approvedQuantity()+' maximum approuvé par le parent.':approvedQuantity()>0?'Mission a / à : aucun message restant dans cette séance.':'Aucune mission disponible : ce pilote ne propose que a / à.'));
-  const s=M.summarise(events,skill);box.append(notice('Exercices joués : '+s.independent+' réussite(s) autonome(s), '+s.aided+' aidée(s), '+s.errors+' erreur(s), '+s.unassessed+' non évalué(s). '+(s.nextDue?'Rappel théorique : '+s.nextDue+'. ':'')+'Pas de maîtrise démontrée ni révision espacée mesurée.','nalEvidence'));
+  const s=M.summarise(events,skill);box.append(notice('Exercices joués : '+s.independent+' réussite(s) autonome(s), '+s.aided+' aidée(s), '+s.errors+' erreur(s), '+s.unassessed+' non évalué(s). Familles distinctes réussies sans aide : '+s.autonomousFamilies+'/2. '+(s.nextDue?'Rappel théorique : '+s.nextDue+'. ':'')+'Pas de maîtrise démontrée ni révision espacée mesurée. Variantes réservées au pilote, pas de preuve de transfert durable.','nalEvidence'));
   box.append(button('Effacer la démonstration et ses exercices','nalErase',()=>{if(root.confirm('Effacer toutes les synthèses et preuves de cette séance ?')){const x=J.remove(journal,{confirmed:true,scope:'all'});if(x.ok){journal=x.journal;events=[];seen.clear();changed();approvedView(box)}}}));
  }
  function openParent(){if(!start('parent','Espace Parent · démonstration'))return;
@@ -53,7 +64,7 @@ function mount({host,onOpen,onClose,onMissionAvailable}){
  function nextMission(){body.replaceChildren(el('h2','Noki · Mission des mots','nalDemoTitle'),button('Retour au jeu avec Noki','nalDemoClose',close));body.querySelector('h2').setAttribute('tabindex','-1');body.querySelector('h2').focus();const entries=catalog.entries.filter(e=>e.skillId===skill);const restricted={entries,get:catalog.get,eligible:catalog.eligible};const pick=remaining()>0?root.AcademyAdaptiveSelection.select(restricted,M,events,day,{includeRemediation:true,exclude:[...seen]}):null;
   if(!pick){mission=null;body.append(notice('Mission terminée pour aujourd’hui. Merci, compagnon !','nalMissionResult'),el('p','Retourne librement à la forêt.'));return}
   const entry=catalog.get(pick.cardId),card=cards.get(S.decodeLegacyId(entry.cardId));mission={entry,card,helped:false,answered:false};
-  body.append(el('p',seen.size?'Un autre message à comprendre !':'Les messagers doivent distinguer les mots pour livrer leurs lettres.'),el('p',card.prompt,'nalQuestion'));const feedback=notice('Choisis le mot adapté.','nalMissionFeedback');const actions=el('div');actions.style.cssText='display:flex;flex-wrap:wrap;gap:12px';const choice=word=>button(word,'nalChoice'+(word==='a'?'A':'Accent'),()=>{if(mission.answered)return;const ok=assessor.assess(card.id,word).status==='match';record(ok?'correct':'incorrect');feedback.textContent=ok?'Bien joué ! Le message est lisible.':card.rule+(remaining()>0?' Essaie un nouveau message.':' Tu pourras réessayer une autre fois.');for(const b of actions.querySelectorAll('button'))b.disabled=true;body.append(button(remaining()>0?'Nouveau message':'Terminer la mission','nalNext',nextMission))});actions.append(choice('a'),choice('à'),button('Demander un indice','nalHint',()=>{if(!mission.answered){mission.helped=true;feedback.textContent='Essaie de remplacer par « avait ». Si cela fonctionne, choisis a.'}}));body.append(actions,feedback);
+  body.append(el('p',seen.size?'Un nouveau message dans un autre contexte, à essayer sans aide si tu veux.':'Les messagers doivent distinguer les mots pour livrer leurs lettres.'),el('p',card.prompt,'nalQuestion'));const feedback=notice('Choisis le mot adapté.','nalMissionFeedback');const actions=el('div');actions.style.cssText='display:flex;flex-wrap:wrap;gap:12px';const choice=word=>button(word,'nalChoice'+(word==='a'?'A':'Accent'),()=>{if(mission.answered)return;const ok=assessor.assess(card.id,word).status==='match';record(ok?'correct':'incorrect');feedback.textContent=ok?'Bien joué ! Le message est lisible.':card.rule+(remaining()>0?' Essaie un nouveau message.':' Tu pourras réessayer une autre fois.');for(const b of actions.querySelectorAll('button'))b.disabled=true;body.append(button(remaining()>0?'Nouveau message':'Terminer la mission','nalNext',nextMission))});actions.append(choice('a'),choice('à'),button('Demander un indice','nalHint',()=>{if(!mission.answered){mission.helped=true;feedback.textContent='Essaie de remplacer par « avait ». Si cela fonctionne, choisis a.'}}));body.append(actions,feedback);
  }
  function openMission(){if(!remaining()||!start('mission','Noki · Mission des mots'))return;nextMission()}
  return Object.freeze({openParent,openMission,hasMission:()=>remaining()>0});

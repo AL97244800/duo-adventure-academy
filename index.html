@@ -1,4 +1,4 @@
-<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no"><title>Duo Adventure Academy V0.8d — Forêt des ruines</title></head><body style="background:#101827;color:white;max-width:1000px;margin:12px auto;font-family:system-ui"><h2>Duo Adventure Academy V0.8d — Forêt des ruines</h2><div id="duo11" style="background:#172033;color:white;border-radius:12px;overflow:hidden;font:13px system-ui;touch-action:none">
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no"><title>Duo Adventure Academy V0.8e — Forêt des ruines</title></head><body style="background:#101827;color:white;max-width:1000px;margin:12px auto;font-family:system-ui"><h2>Duo Adventure Academy V0.8e — Forêt des ruines</h2><div id="duo11" style="background:#172033;color:white;border-radius:12px;overflow:hidden;font:13px system-ui;touch-action:none">
 <style>
 #duo11 button,#duo11 select{background:#2c3b53;color:white;border:1px solid #53647d;border-radius:7px;padding:8px;cursor:pointer;touch-action:none}#duo11 button:disabled{opacity:.35}#profilePanel input{font-size:16px} @media(pointer:coarse){#duo11>.row{flex-wrap:wrap!important}#duo11>.row button{min-height:32px}}#duo11 .row{display:flex;align-items:center;justify-content:space-between;gap:7px;padding:8px;flex-wrap:wrap}#duo11 .hud{flex:1;background:#243149;border-radius:8px;padding:8px;min-width:0}#duo11 canvas{width:100%;display:block;outline:none}#duo11 .track{height:7px;background:#414b60;border-radius:6px;overflow:hidden;margin:5px 0}#duo11 .item{display:flex;align-items:center;gap:7px;padding:8px;border-bottom:1px solid #ffffff20}
 #duo11 [data-k]{min-width:44px;min-height:44px;user-select:none}#duo11 select{max-width:100%}body{padding:0 8px;box-sizing:border-box}
@@ -216,6 +216,10 @@ else if(b.action==='mirror'){if([30,55,80].includes(b.clock))for(let d of [-1,1]
 b.x=cl(b.x,0,L.w-b.w);if(mini||ice){b.y=330;b.vy=0;b.ground=true}else{b.vy+=.48;b.y+=b.vy;land(b,b.w,b.h,old);if(b.y>460){b.y=330;b.vy=0}}}
 function hazard(s,p){let d=Math.hypot(p.x+13-s.x,p.y+16-s.y);if(s.type==='blinkmark')return false;if(s.type==='seed')return s.age>55&&d<s.r;if(s.type==='vortex')return s.age>40&&s.age<165?d<35:s.age>=185&&d<155;if(['root','laser','breath','pillar'].includes(s.type))return s.age>35&&rect([p.x,p.y,26,32],[s.x,s.y,s.w,s.h]);if(['meteor','icicle','vortex'].includes(s.type))return s.age>30&&d<s.r+10;if(s.type==='explosion')return d<=s.r;return d<(s.r||8)+10}
 const sawpos=(s,i)=>[s[0]+Math.sin(tick*.025+i)*s[2],s[1]+Math.sin(tick*.025+i)*s[3],s[4]];
+// Rest only before the arena, after the last spikes; damage and ordinary
+// enemies still interrupt regeneration. No new saved state or reward.
+const forestRestX=4680;
+function nearForestRest(p){return n===0&&forestGateOpen()&&!forestGuardianDone()&&p.ground&&Math.abs(p.x+13-forestRestX)<38&&Math.abs(p.y+32-420)<8}
 function fightForestGuardian(p,reach,power,slam){
  if(n!==0||forestGuardianDone())return 0;
  const q=forestGuardian,dx=q.x-(p.x+13),max=q.max(difficultyModes[difficulty][0]);
@@ -235,6 +239,13 @@ function drawForestGuardian(){
  if(n!==0)return;
  const q=forestGuardian,x=q.x,y=q.y,p=P[0],max=q.max(difficultyModes[difficulty][0]);
  if(forestGuardianDone()){ring(x,y+15,30,'#b2d18a',3);label('Mémoire libérée ✓',x,y-30,14,'#f5cc65');return}
+ if(forestGateOpen()){
+  rr(forestRestX-38,414,76,6,3,'#9bceaa');rr(forestRestX-65,349,130,38,5,'#182a34');
+  label('Refuge des racines',forestRestX,363,12,'#b8f3bd');
+  label(nearForestRest(p)&&p.hp<maxVitality()?(p.regen<=300?'Attends sans dégâts…':'Maintiens Bas · soin'):'Bas · se reposer',forestRestX,379,11,'#f2edd9');
+  if(nearForestRest(p)&&p.hp<maxVitality()){rr(forestRestX-55,388,110,5,2,'#263c32');rr(forestRestX-55,388,110*(p.regen>300?p.hp/maxVitality():p.regen/300),5,2,'#b2d18a')}
+  line(4750,395,4750,420,2,'#e3cf90');label('Combat →',4790,390,11,'#f2edd9');
+ }
  const engaged=p.forestBossHP>0,phase=q.phase(p.forestBossClock||0),pattern=q.pattern(p.forestBossClock||0,p.forestBossHP,max),high=pattern==='canopy',vulnerable=engaged&&phase==='recovery';
  if(engaged&&phase!=='recovery'){
   const active=phase==='impact',color=active?'#f0615a':'#f5cc65';
@@ -249,6 +260,9 @@ function drawForestGuardian(){
  rr(x-108,y-83,216,40,6,'#14252d');label(engaged&&p.forestBossHP<=max/2?'Gardien · Phase 2':'Gardien des racines',x,y-68,14,'#f2edd9');
  label(!engaged?'Approche pour le défier':phase==='warning'?(high?'! Ronces hautes : au sol':'! Onde : saute'):phase==='impact'?(high?'RONCES HAUTES':'ONDE AU SOL'):'Cœur ouvert : frappe',x,y-51,13,'#f5cc65');
  rr(x-52,y-39,104,7,3,'#263c32');rr(x-52,y-39,104*Math.min(max,engaged?p.forestBossHP:max)/max,7,3,'#b2d18a');
+ // A steady countdown makes the telegraph legible without extra animation.
+ if(engaged){const localClock=p.forestBossClock%q.cycle,remaining=phase==='warning'?q.warning-localClock:phase==='impact'?q.warning+q.impact-localClock:q.cycle-localClock,span=phase==='warning'?q.warning:phase==='impact'?q.impact:q.cycle-q.warning-q.impact;
+ rr(x-52,y-30,104,4,2,'#14252d');rr(x-52,y-30,104*remaining/span,4,2,phase==='warning'?'#f5cc65':phase==='impact'?'#f0615a':'#d7f0bc');}
 }
 function update(){if(mode==='play'&&P[0]&&!P[0].dead)questNPC(P[0]);if(mode==='play'&&n===0&&!rewards.has('puzzle:bridge')){const p=P[0];if(p&&!p.dead&&p.ground&&p.x>704&&p.x<795&&K.s){rewards.add('puzzle:bridge');team.money+=12;nokiSay('Noki a activé le cristal ! Pont déployé. +12 pièces');burst(810,380,'#a8fff0',25);saveAcademy()}}if(mode==='victory')return;if(mode==='next'&&n===9){if(--wait<=0){mode='victory';clear();msg('Aventure terminée ! Choisis un niveau pour rejouer.')}return}if(mode==='next'){if(--wait<=0){if(!canExit()){mode='play';wait=0;showJournal();return}rewards.add('cleared:'+n);let next=n+1;load(next);sagePending=next%2===0;if(next!==10)enterShop();else if(sagePending){sagePending=false;merchant='sage';saved={n,L,P,A,E,G,B,S,tick,cam,split,views,mode,wait,gate,particles,loot};load(11)}}return}tick++;if(L.boss&&tick%300===60)zoneHint(n,B&&B.hp>B.max*2/3?0:B&&B.hp>B.max/3?1:2);if(tick%(B?15:23)===0){let seq=[0,7,12,9,4,7,2,7],base=B?110:164.81,f=base*2**(seq[Math.floor(tick/(B?15:23))%8]/12);sound(f,f,.19,.012,'triangle')}
 for(let a of A){let ox=a.x,oy=a.y;if(a.moving){a.x=a.bx+Math.sin(tick*.022)*a.ax;a.y=a.by+Math.sin(tick*.022)*a.ay}a.dx=a.x-ox;a.dy=a.y-oy;if(a.down){if(--a.down===0)a.timer=0}else if(a.fragile&&a.timer&&++a.timer>48){a.down=160;burst(a.x+a.w/2,a.y,L.top,25)}}
@@ -259,7 +273,10 @@ if(L.switch&&alive().some(p=>Math.abs(p.x+13-L.switch[0])<25&&Math.abs(p.y+32-L.
 for(let [i,p] of P.entries()){
 if(p.dead){if(--p.dead===0)respawn(p);continue}
 for(let k of ['safe','cd','ac','slash','shield','slow','magicCD','healCD','diveCD'])if(p[k]>0)p[k]--;
-p.regen++;if(p.regen>300&&p.hp<maxVitality())p.hp=Math.min(maxVitality(),p.hp+4/60);
+p.regen++;if(p.regen>300&&p.hp<maxVitality()){
+ const resting=nearForestRest(p)&&K.s&&!K[p.left]&&!K[p.right]&&!K[p.up]&&!K[p.attack]&&!K[p.rush]&&Math.abs(p.vx)<.2&&!p.dash;
+ p.hp=Math.min(maxVitality(),p.hp+(resting?20:4)/60);
+}
 if(p.on&&!p.on.down){p.x+=p.on.dx;p.y+=p.on.dy}
 let dir=(K[p.right]?1:0)-(K[p.left]?1:0);if(dir&&!p.dash)p.face=dir;
 if(L.skill&&!accounts[i].climb&&Math.hypot(p.x+13-L.skill[0],p.y+16-L.skill[1])<42){accounts[i].climb=true;msg('J'+(i+1)+' a appris la grimpe !')}
@@ -381,7 +398,7 @@ function forestAdvice(room){
  C:gate?['La porte du donjon est ouverte.','Avance à droite vers le donjon. Les portes servent aussi à explorer et revenir.']:['Cherche un passage vers le sanctuaire.','Près de la porte du sanctuaire, au sol, appuie sur Bas. La canopée est facultative.'],
  H:beacons?['Les balises des messagers brillent de nouveau !','Les trois lanternes montrent la route aux oiseaux. Le retour reste libre.']:['Les messagers guidaient les oiseaux avec trois balises. '+canopyCount()+'/3 allumées.','Les trois lanternes se trouvent sur les plateformes ascendantes. R pour les allumer; le retour reste libre.'],
  S:gate?['Mécanisme principal rétabli.','La porte du bas ramène à la falaise; continue à droite vers le donjon. Le prisme au sol est une énigme facultative.']:!weight?['Observe les objets du sanctuaire.','Déplace la caisse vers le contrepoids; tu pourras ensuite activer la plaque.']:!plate?['Le contrepoids est en place.','Rejoins la plaque de Noki; actionne-la avec Bas.']:['Deux mécanismes fonctionnent.','Atteins le cristal et frappe-le avec ton attaque de base.'],
- D:won?['Victoire ! La forêt est accomplie.','Une page de notre mémoire a été retrouvée. La sortie à droite conduit au désert. Tu peux aussi revenir explorer.']:['Observe le Gardien avant d’attaquer.','Esquive les attaques annoncées et frappe pendant ses ouvertures. Tu peux te replier.']
+ D:won?['Victoire ! La forêt est accomplie.','Une page de notre mémoire a été retrouvée. La sortie à droite conduit au désert. Tu peux aussi revenir explorer.']:['Observe le Gardien avant d’attaquer.','Après les dernières pointes, maintiens Bas au refuge des racines pour reprendre des forces après cinq secondes sans dégâts. Repli hors du combat : le Gardien récupère toute sa vie. Esquive, puis frappe pendant ses ouvertures.']
  };
  return local[room]||['Explore à ton rythme.','Consulte la carte pour retrouver les passages.'];
 }
