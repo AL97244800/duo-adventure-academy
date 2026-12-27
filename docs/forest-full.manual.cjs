@@ -3,13 +3,18 @@
 // PLAYWRIGHT_BROWSERS_PATH=... node docs/forest-full.manual.cjs
 // Option ACADEMY_BROWSER=webkit : moteur Linux simulé, pas Safari iOS.
 // Normal profile; no save injected. Clock simulates frames, not human playtime.
+// Option ACADEMY_BUNDLE_NAMESPACE=foret-adulte-04 : servir le bundle dédié via ACADEMY_URL; sentinelles et blocage réseau.
 const {chromium,webkit}=require('playwright');const assert=require('node:assert/strict');
 const engine=process.env.ACADEMY_BROWSER||'chromium';if(!['chromium','webkit'].includes(engine))throw Error('Moteur inconnu');
 (async()=>{const browser=await (engine==='webkit'?webkit:chromium).launch();try{
  const page=await browser.newPage(),errors=[];page.on('pageerror',e=>{errors.push(e.message);console.log('ERR',e.message)});
+ const namespace=process.env.ACADEMY_BUNDLE_NAMESPACE||'', saveKey=namespace?'academy-preview:'+namespace+':play:academy-game04':'academy-game04';
+ const sentinels=namespace?['academy-game04',...['foret-adulte-01','foret-adulte-02','foret-adulte-03'].map(x=>'academy-preview:'+x+':play:academy-game04'),'academy-preview:'+namespace+':dev:academy-game04']:[];
+ const external=[];if(namespace){const origin=new URL(process.env.ACADEMY_URL||'http://127.0.0.1:8091').origin;await page.route('**/*',r=>{if(r.request().url().startsWith(origin+'/'))return r.continue();external.push(r.request().url());return r.abort()});await page.addInitScript(keys=>{for(const k of keys)if(localStorage.getItem(k)===null)localStorage.setItem(k,'FAUX')},sentinels)}
+
  await page.clock.install({time:new Date('2026-12-24T12:00:00Z')});await page.clock.pauseAt(new Date('2026-12-24T12:00:01Z'));await page.goto((process.env.ACADEMY_URL||'http://127.0.0.1:8091')+'/?autoplay=1');await page.clock.runFor(2000);await page.locator('canvas').first().focus();
  const run=ms=>page.clock.runFor(ms),hold=async(k,ms)=>{await page.keyboard.down(k);await run(ms);await page.keyboard.up(k)},tap=async(k)=>{await page.keyboard.press(k);await run(20)};
- async function state(label){const s=await page.evaluate(()=>{window.dispatchEvent(new Event('pagehide'));return JSON.parse(localStorage.getItem('academy-game04'))});const h=s.world?.hero;console.log(label,{room:s.world?.roomId,level:s.level,x:h?.x,y:h?.y,hp:h?.hp,ground:h?.ground,dead:h?.dead,cd:h?.portalCD,checkpoint:h?.checkpoint,money:s.money,owned:s.owned,rewards:s.rewards.filter(k=>typeof k==='string'&&(k.startsWith('forest:')||k.startsWith('branch:'))),status:await page.locator('#saveStatus').innerText()});return s;}
+ async function state(label){const s=await page.evaluate(key=>{window.dispatchEvent(new Event('pagehide'));return JSON.parse(localStorage.getItem(key))},saveKey);const h=s.world?.hero;console.log(label,{room:s.world?.roomId,level:s.level,x:h?.x,y:h?.y,hp:h?.hp,ground:h?.ground,dead:h?.dead,cd:h?.portalCD,checkpoint:h?.checkpoint,money:s.money,owned:s.owned,rewards:s.rewards.filter(k=>typeof k==='string'&&(k.startsWith('forest:')||k.startsWith('branch:'))),status:await page.locator('#saveStatus').innerText()});return s;}
  const jump=async(ms,k='d')=>{await page.keyboard.down(k);await tap('w');await run(ms);await page.keyboard.up(k)};
  await state('initial');await hold('d',2000);await state('approche');await jump(1000);await state('R');await hold('s',100);await state('G');
  await hold('d',1600);await run(900);await state('descente G');await hold('a',1600);await run(700);await state('retour côté ouest G');await hold('s',130);await state('sortie secours G');
@@ -31,7 +36,7 @@ const engine=process.env.ACADEMY_BROWSER||'chromium';if(!['chromium','webkit'].i
  await page.keyboard.down('d');await tap('w');await run(390);await tap('w');await run(1150);await page.keyboard.up('d');await state('seconde falaise');
  await hold('d',2200);await run(600);await state('D entrée');
  await hold('d',420);await state('avant dernier ravin');await jump(1000);await run(250);await state('avant pointes D');await jump(1050);await run(200);await state('pointes franchies');// Approach guardian from the west on level ground, then dodge telegraphed waves.
- const observe=()=>page.evaluate(()=>{window.dispatchEvent(new Event('pagehide'));return JSON.parse(localStorage.getItem('academy-game04'))});
+ const observe=()=>page.evaluate(key=>{window.dispatchEvent(new Event('pagehide'));return JSON.parse(localStorage.getItem(key))},saveKey);
  if(process.env.ACADEMY_REST==='1'){
    let h=(await observe()).world.hero;
    // Optional detour before the fight. Never inject position or HP.
@@ -55,5 +60,5 @@ const engine=process.env.ACADEMY_BROWSER||'chromium';if(!['chromium','webkit'].i
   for(let j=0;j<3;j++){await hold('f',20);await run(385)}
  }
  const won=await state('Gardien vaincu');assert.ok(won.rewards.includes('forest:donjon:guardian'));
- await hold('d',1400);await run(2200);let exit=await state('sortie forêt');console.log('RESULTAT',JSON.stringify({level:exit.level,cleared:exit.rewards.includes('cleared:0'),gate:exit.rewards.includes('forest:gate:opened'),rooms:exit.rewards.filter(k=>typeof k==='string'&&k.startsWith('forest:room:')),owned:exit.owned,money:exit.money}));assert.equal(exit.level,1);assert.ok(exit.rewards.includes('cleared:0'));assert.ok(exit.rewards.includes('forest:gate:opened'));assert.equal(exit.rewards.filter(k=>typeof k==='string'&&k.startsWith('forest:room:')&&k.endsWith(':visited')).length,7);assert.deepEqual(exit.owned,['jump']);assert.deepEqual(errors,[]);
+ await hold('d',1400);await run(2200);let exit=await state('sortie forêt');console.log('RESULTAT',JSON.stringify({level:exit.level,cleared:exit.rewards.includes('cleared:0'),gate:exit.rewards.includes('forest:gate:opened'),rooms:exit.rewards.filter(k=>typeof k==='string'&&k.startsWith('forest:room:')),owned:exit.owned,money:exit.money}));assert.equal(exit.level,1);assert.ok(exit.rewards.includes('cleared:0'));assert.ok(exit.rewards.includes('forest:gate:opened'));assert.equal(exit.rewards.filter(k=>typeof k==='string'&&k.startsWith('forest:room:')&&k.endsWith(':visited')).length,7);assert.deepEqual(exit.owned,['jump']);assert.deepEqual(errors,[]);if(namespace){assert.deepEqual(external,[]);assert.ok(await page.evaluate(keys=>keys.every(k=>localStorage.getItem(k)==='FAUX'),sentinels));console.log('Isolation bundle : '+sentinels.length+' sentinelles intactes, zéro requête externe.');}
  }finally{await browser.close()}})().catch(e=>{console.error(e);process.exitCode=1});
