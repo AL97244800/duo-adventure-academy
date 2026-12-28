@@ -10,3 +10,7 @@
 
 ## Limites
 L'image logique reste 800×460, pas un rendu haute densité ni champ adaptatif élargi. Pour dépasser 80,52 % à 1365×632, il faudrait changer le FOV (pas de crop/étirement). Trois intensités Guidé/Aventure/Exploration étudiées, seul comportement contextuel Aventure actuellement intégré. Les autres PNJ ont été audités mais pas tous redessinés ; approfondir ennemis/objets/mécanismes selon retour. Le journal NAL chiffrable est strictement fictif, pas une authentification parentale ni protection des imports réels/appareil partagé. Les tests ne valident ni plaisir, ni 30–60 min de durée réelle, ni apprentissage durable. Aucun enfant avant validation adulte.
+
+Validation technique : [CI réelle 52381141167](https://github.com/AL97244800/duo-adventure-academy/actions/runs/52381141167) 245/245, parcours hors réseau sept salles, 8 sentinelles, contrôle indépendant mobile/PC 3/3, échange fictif 06 aller-retour. Lien public transmis seulement après vérification HTTP et empreinte.
+
+**[Jouer à l'aperçu adulte 07](https://al97244800.github.io/duo-adventure-academy/test-foret-adulte-07/)** : HTTP200 et empreinte vérifiés. Racine et aperçus 01–06 intacts. Namespace foret-adulte-07.
