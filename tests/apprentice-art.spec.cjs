@@ -19,6 +19,13 @@ test('apprenti visible dans le jeu, déplacements, saut, attaque et dash sur pro
  await page.emulateMedia({reducedMotion:'reduce'});await page.goto('/');
  await page.locator('#homePlay').click();await page.waitForTimeout(1700);
  const start=await tunic(page);expect(start?.n).toBeGreaterThan(8);
+ // The home button saves immediately, before the first physics update.
+ // Require a genuine post-update autosave, otherwise existing lazily created
+ // fields (climbing, forestBossHP/Clock) can appear to be new render state.
+ await expect.poll(async()=>{
+  const h=(await snapshot(page))?.world?.hero;
+  return !!h?.ground&&['climbing','forestBossHP','forestBossClock'].every(k=>Object.hasOwn(h,k));
+ },{timeout:10000}).toBe(true);
  const initial=await snapshot(page);
  await page.keyboard.down('d');await page.waitForTimeout(380);await page.keyboard.up('d');
  await page.waitForTimeout(180);const walk=await tunic(page);expect(walk.x).toBeGreaterThan(start.x+35);
