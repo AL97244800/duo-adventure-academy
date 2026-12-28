@@ -53,7 +53,11 @@ test('Plume visible sur profil fictif et double saut; loupe tactile sans changem
   await p.locator('#portraitDetailToggle').tap();await expect(p.locator('#portraitDetailCanvas')).toBeVisible();expect(await c.boundingBox()).toEqual(box);
   const start=await tunic(p);expect(start?.n).toBeGreaterThan(8);
   // Jouer d'abord un déplacement, puis vérifier les deux sauts en tactile.
-  await c.focus();await p.keyboard.down('d');await p.clock.runFor(450);await p.keyboard.up('d');await p.clock.runFor(250);
+  // Auto mode hides the touch controls after a keyboard action. This is a
+  // touch test: move with a real captured finger gesture instead.
+  const cdp=await ctx.newCDPSession(p),right=await p.locator('[data-k="d"]').boundingBox();
+  await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:right.x+right.width/2,y:right.y+right.height/2}]});
+  await p.clock.runFor(450);await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await p.clock.runFor(250);
   const onGround=await tunic(p);expect(onGround?.x).toBeGreaterThan(start.x+40);
   await p.locator('[data-k="w"]').tap();await p.clock.runFor(120);const first=await tunic(p);expect(first?.y).toBeLessThan(onGround.y-25);
   await p.locator('[data-k="w"]').tap();await p.clock.runFor(120);const double=await tunic(p);expect(double?.y).toBeLessThan(first.y-30);
