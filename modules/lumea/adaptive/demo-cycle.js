@@ -9,7 +9,36 @@ const pilotCards=Object.freeze([
 ]);
 const fixture={schema:'noki.parent-proposal',version:1,taxonomyVersion:1,origin:'chatgpt-manual',sourceKind:'writing',observations:[{skillId:skill,finding:'possible_error',count:1,assistance:'unknown',certainty:'clear'}],practice:[{skillId:skill,templateId:'homophone-in-context',quantity:2}]};
 const storageKey=id=>typeof id==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(id)?'academy-nal-fiction-v1:'+id:null;
-function purge(storage,id){const key=storageKey(id);if(key){storage.removeItem(key);if(storage.getItem(key)!==null)throw Error('Effacement NAL non confirmé.')} }
+// Coffre expérimental : archive de synthèse fixe et fictive, distincte du journal jouable.
+// Pas d'import, de texte libre, de clé stockée, de service distant ni de repli en clair.
+const vaultKey=id=>storageKey(id)?'academy-nal-vault-fiction-v1:'+id:null;
+const vaultSample=Object.freeze({schema:'noki.vault-fiction',version:1,source:'Exemple fictif uniquement',writing:'Le mage va a la forge.',finding:'Préposition à : confusion à / a.',practice:'Deux missions homophones facultatives ; aucun acquis attesté.'});
+const vaultIterations=600000;
+const enc=value=>new TextEncoder().encode(value);
+const hex=bytes=>Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,'0')).join('');
+function unhex(value,length){if(typeof value!=='string'||value.length!==2*length||!/^[a-f0-9]+$/.test(value))throw Error('Coffre invalide');return Uint8Array.from(value.match(/../g),b=>parseInt(b,16))}
+const vaultAvailable=()=>Boolean(root.isSecureContext&&root.crypto?.subtle&&root.crypto?.getRandomValues);
+function vaultAAD(id){return enc('noki.vault-fiction/v1|'+vaultKey(id)+'|PBKDF2-SHA256/600000|AES-GCM-256')}
+async function vaultDerive(pass,salt){
+ const bytes=enc(pass);let material;
+ try{material=await root.crypto.subtle.importKey('raw',bytes,'PBKDF2',false,['deriveKey']);return await root.crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:vaultIterations,hash:'SHA-256'},material,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}finally{bytes.fill(0)}
+}
+async function vaultSeal(id,pass){
+ const salt=root.crypto.getRandomValues(new Uint8Array(16)),iv=root.crypto.getRandomValues(new Uint8Array(12)),key=await vaultDerive(pass,salt);
+ const value=enc(JSON.stringify(vaultSample));try{const ciphertext=await root.crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:vaultAAD(id),tagLength:128},key,value);return JSON.stringify({schema:'noki.vault-envelope',version:1,salt:hex(salt),iv:hex(iv),ciphertext:hex(ciphertext)})}finally{value.fill(0)}
+}
+async function vaultOpen(id,pass,raw){
+ if(typeof raw!=='string'||raw.length>4096)throw Error('Coffre invalide');
+ const v=JSON.parse(raw);
+ if(!v||Object.getPrototypeOf(v)!==Object.prototype||Object.keys(v).sort().join(',')!=='ciphertext,iv,salt,schema,version'||v.schema!=='noki.vault-envelope'||v.version!==1)throw Error('Coffre invalide');
+ const salt=unhex(v.salt,16),iv=unhex(v.iv,12),ciphertext=unhex(v.ciphertext,enc(JSON.stringify(vaultSample)).length+16);
+ const key=await vaultDerive(pass,salt);
+ const value=new Uint8Array(await root.crypto.subtle.decrypt({name:'AES-GCM',iv,additionalData:vaultAAD(id),tagLength:128},key,ciphertext));
+ try{if(new TextDecoder('utf-8',{fatal:true}).decode(value)!==JSON.stringify(vaultSample))throw Error('Coffre invalide');return vaultSample}finally{value.fill(0)}
+}
+function vaultPurge(storage,id){const key=vaultKey(id);if(key){storage.removeItem(key);if(storage.getItem(key)!==null)throw Error('Effacement du coffre fictif non confirmé.')}}
+function purgeJournal(storage,id){const key=storageKey(id);if(key){storage.removeItem(key);if(storage.getItem(key)!==null)throw Error('Effacement NAL non confirmé.')}}
+function purge(storage,id){vaultPurge(storage,id);purgeJournal(storage,id)}
 function mount({host,onOpen,onClose,onMissionAvailable,storage,profileId,checkCurrent=()=>{}}){
  const J=root.AcademyParentJournal, M=root.AcademyAdaptiveMastery, S=root.AcademyAdaptiveSkills;
  // Adapter localement les deux familles annotées, sans modifier le corpus historique.
@@ -20,6 +49,10 @@ function mount({host,onOpen,onClose,onMissionAvailable,storage,profileId,checkCu
  const byId=new Map(entries.map(e=>[e.cardId,e]));
  const catalog={entries,get:id=>byId.get(id),eligible:base.eligible};
  const assessor=root.AcademyAdaptiveAssessment.build(root.AcademySchool,pilotRemediation);
+ let lockVault=()=>{},hideVault=()=>{};
+ root.addEventListener('pagehide',()=>hideVault());
+ root.addEventListener('storage',()=>hideVault());
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)hideVault()});
  let journal=J.empty(),events=[],draft=null,mission=null,seen=new Set(),serial=0,mode=null,inertBefore=[];
  const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
  const day=today(); // Jour civil local; un test peut simuler l’horloge, jamais une preuve humaine.
@@ -34,7 +67,7 @@ function mount({host,onOpen,onClose,onMissionAvailable,storage,profileId,checkCu
  }
  function load(){if(!key||!storage)return;try{raw=storage.getItem(key);if(raw===null)return;if(raw.length>4096)throw Error('Journal trop grand');const v=validateStored(JSON.parse(raw));startedOn=v.startedOn;events=v.events;serial=events.length;seen=new Set(events.map(e=>e.cardId));journal=fixedJournal();persistent=true;}catch{storageWarning='Journal fictif illisible ou inaccessible : aucune réécriture. Efface-le explicitement ou recharge.';}}
  function write(next){try{checkCurrent();if(storage.getItem(key)!==raw)throw Error('Conflit');const value=JSON.stringify(validateStored({schema:'noki.fiction',version:1,startedOn,events:next}));storage.setItem(key,value);if(storage.getItem(key)!==value)throw Error('Conflit');raw=value;events=next;return true;}catch{storageWarning='Écriture fictive refusée (conflit ou stockage indisponible). Recharge avant de continuer.';return false;}}
- function erase(){try{checkCurrent();if(storage.getItem(key)!==raw)throw Error('Conflit');purge(storage,profileId);raw=null;persistent=false;storageWarning='';startedOn=null;journal=J.empty();events=[];seen.clear();serial=0;return true;}catch{storageWarning='Effacement non confirmé ; recharge avant de réessayer.';return false;}}
+ function erase(){try{checkCurrent();if(storage.getItem(key)!==raw)throw Error('Conflit');purgeJournal(storage,profileId);raw=null;persistent=false;storageWarning='';startedOn=null;journal=J.empty();events=[];seen.clear();serial=0;return true;}catch{storageWarning='Effacement non confirmé ; recharge avant de réessayer.';return false;}}
  load();
  const el=(tag,text,id)=>{const a=document.createElement(tag);if(text!=null)a.textContent=text;if(id)a.id=id;return a};
  const button=(text,id,fn)=>{const b=el('button',text,id);b.type='button';b.onclick=fn;return b};
@@ -44,7 +77,7 @@ function mount({host,onOpen,onClose,onMissionAvailable,storage,profileId,checkCu
  function choices(){const due=M.summarise(events,skill).nextDue;return catalog.entries.filter(e=>{const i=pilotCards.findIndex(c=>c.id===S.decodeLegacyId(e.cardId));return !seen.has(e.cardId)&&(i<2||persistent&&due&&due<=day&&events.some(v=>v.day<day&&v.outcome==='correct'&&v.assistance==='none'))})}
  function remaining(){if(storageWarning||persistent&&events.length>=3)return 0;return persistent?choices().length:Math.max(0,approvedQuantity()-seen.size)}
  function changed(){onMissionAvailable(remaining()>0)}
- function close(){if(mode==='mission'&&mission&&!mission.answered)record('unassessed');draft=null;mission=null;mode=null;body.replaceChildren();panel.hidden=true;for(const child of inertBefore)child.inert=false;inertBefore=[];changed();onClose()}
+ function close(){lockVault();if(mode==='mission'&&mission&&!mission.answered)record('unassessed');draft=null;mission=null;mode=null;body.replaceChildren();panel.hidden=true;for(const child of inertBefore)child.inert=false;inertBefore=[];changed();onClose()}
  function start(next,title){if(mode)return false;mode=next;onOpen(next);inertBefore=[...host.children].filter(child=>child!==panel&&!child.inert);for(const child of inertBefore)child.inert=true;panel.hidden=false;body.replaceChildren(el('h2',title,'nalDemoTitle'),button('Retour','nalDemoClose',close));body.querySelector('h2').setAttribute('tabindex','-1');body.querySelector('h2').focus();return true}
  function notice(text,id='nalDemoStatus'){const p=el('p',text,id);p.setAttribute('role','status');return p}
  const labelSkill=id=>({[skill]:'a / à','orthographe.homophones.son-sont':'son / sont','orthographe.homophones.et-est':'et / est','orthographe.homophones.on-ont':'on / ont','orthographe.homophones.ce-se':'ce / se','grammaire.accord.nominal':'Accord nominal','grammaire.accord.sujet-verbe':'Accord sujet-verbe','conjugaison.infinitif-participe':'Infinitif / participe'})[id];
@@ -61,9 +94,43 @@ function mount({host,onOpen,onClose,onMissionAvailable,storage,profileId,checkCu
   const s=M.summarise(events,skill);box.append(notice('Exercices joués : '+s.independent+' réussite(s) autonome(s), '+s.aided+' aidée(s), '+s.errors+' erreur(s), '+s.unassessed+' non évalué(s). Familles distinctes réussies sans aide : '+s.autonomousFamilies+'/2. '+(s.nextDue?(persistent?'Échéance calculée : ':'Rappel théorique : ')+s.nextDue+'. ':'')+(persistent?'Rappels à échéance observés en démonstration : '+s.delayed+'. Pas de maîtrise démontrée ni preuve humaine.':'Pas de maîtrise démontrée ni révision espacée mesurée. Variantes réservées au pilote, pas de preuve de transfert durable.'),'nalEvidence'));
   box.append(button('Effacer la démonstration et ses exercices','nalErase',()=>{if(root.confirm('Effacer toutes les synthèses et preuves de cette séance ?')){if(persistent||storageWarning){if(erase()){changed();close();openParent()}else approvedView(box)}else{journal=J.empty();events=[];seen.clear();changed();approvedView(box)}}}));
  }
+ function mountVault(){
+  const section=el('section',null,'nalVault');section.style.cssText='border-top:1px solid #8797aa;padding:8px;display:grid;gap:8px';
+  section.append(el('h3','Coffre Parent · essai de chiffrement'),el('p','Archive fixe fictive séparée du journal de missions, qui reste non chiffré. Ce coffre ne protège ni l’ensemble de l’espace Parent, ni les imports. N’ajoute aucune donnée réelle. Aucun envoi ni export. Un script de même origine ou un appareil compromis peut lire les données affichées ou intercepter la phrase secrète.'));
+  body.append(section);const k=vaultKey(profileId);if(!k||!storage){section.append(notice('Crée un profil d’essai fictif distinct pour ce coffre.','nalVaultStatus'));return}
+  let epoch=0,rawVault,view=el('div'),status=notice('','nalVaultStatus');section.append(status,view);
+  const live=token=>token===epoch&&mode==='parent'&&section.isConnected&&!panel.hidden;
+  function refresh(message=''){
+   ++epoch;view.replaceChildren();let unavailable=false;
+   try{checkCurrent();rawVault=storage.getItem(k)}catch{unavailable=true}
+   status.textContent=message||(unavailable?'Stockage indisponible : coffre inaccessible.':rawVault===null?'Aucune archive fictive.':'Coffre verrouillé.');
+   if(unavailable)return;
+   if(rawVault!==null)view.append(button('Effacer le coffre fictif','nalVaultErase',()=>{if(!root.confirm('Effacer définitivement cette archive fictive ?'))return;try{checkCurrent();if(storage.getItem(k)!==rawVault)throw Error('Conflit');vaultPurge(storage,profileId);refresh('Coffre fictif effacé.')}catch{refresh('Effacement non confirmé ; vérifie le stockage.') }}));
+   if(!vaultAvailable()){status.textContent='Chiffrement WebCrypto indisponible : aucune archive en clair ne sera créée.';return}
+   const create=rawVault===null;
+   const secret=el('input',null,'nalVaultPassword');secret.type='password';secret.autocomplete='off';secret.maxLength=128;secret.style.cssText='width:100%;box-sizing:border-box;font:16px system-ui;user-select:text';
+   view.append(field('Phrase secrète d’essai (16 à 128 caractères, distincte de tes vrais mots de passe)',secret));
+   let confirmSecret=null,optIn=null;
+   if(create){confirmSecret=el('input',null,'nalVaultRepeat');confirmSecret.type='password';confirmSecret.autocomplete='off';confirmSecret.maxLength=128;confirmSecret.style.cssText=secret.style.cssText;optIn=el('input',null,'nalVaultConfirm');optIn.type='checkbox';view.append(field('Répéter la phrase secrète d’essai',confirmSecret),field('Je confirme un profil fictif et une archive fictive ; aucune récupération si la phrase est oubliée.',optIn))}
+   view.append(button(create?'Créer et verrouiller le coffre fictif':'Déverrouiller le coffre fictif','nalVaultAction',async()=>{
+    let pass=secret.value;const repeated=!create||pass===confirmSecret.value;secret.value='';if(confirmSecret)confirmSecret.value='';
+    if(pass.length<16||pass.length>128||!repeated||create&&!optIn.checked){status.textContent='Phrase secrète de 16 à 128 caractères, confirmation et accord explicite requis.';pass='';return}
+    const expected=rawVault,token=++epoch;view.replaceChildren();status.textContent='Chiffrement en cours…';
+    try{checkCurrent();if(storage.getItem(k)!==expected)throw Error('Conflit');
+     if(create){const envelope=await vaultSeal(profileId,pass);if(!live(token))return;checkCurrent();if(storage.getItem(k)!==expected)throw Error('Conflit');storage.setItem(k,envelope);if(storage.getItem(k)!==envelope)throw Error('Conflit');refresh('Coffre fictif créé et verrouillé.')}
+     else{const sample=await vaultOpen(profileId,pass,expected);if(!live(token))return;checkCurrent();if(storage.getItem(k)!==expected)throw Error('Conflit');status.textContent='Coffre fictif déverrouillé pour cet affichage uniquement.';view.append(el('p',sample.writing,'nalVaultWriting'),el('p',sample.finding),el('p',sample.practice),button('Verrouiller','nalVaultLock',()=>refresh('Coffre verrouillé.')));}
+    }catch{if(live(token))refresh('Opération refusée : phrase incorrecte, coffre altéré, conflit ou stockage indisponible. Aucun repli en clair.')}finally{pass=''}
+   }));
+  }
+  hideVault=()=>refresh('Coffre verrouillé.');
+  lockVault=()=>{++epoch;view.replaceChildren();status.textContent='Coffre verrouillé.';lockVault=()=>{};hideVault=()=>{}};
+  // Le secret affiché disparaît aussi en changeant d’onglet ; aucune clé conservée pour déverrouiller.
+  refresh();
+ }
  function openParent(){if(!start('parent','Espace Parent · démonstration'))return;
   if(storageWarning)body.append(notice(storageWarning,'nalStorageWarning'));
   body.append(el('p','Exemple fictif uniquement. Par défaut cette séance est volatile. Le scénario fictif mémorisé est facultatif, sans protection d’accès ni chiffrement. Aucun compte, aucune API, aucun envoi, aucune donnée dans la sauvegarde. Cet espace n’est pas protégé par un code parental.'));
+  mountVault();
   body.append(el('p','Écrit fictif : « Le mage va a la forge. » Analyse fictive : à est une préposition ; a est le verbe avoir. ChatGPT peut produire le JSON structuré ci-dessous dans son interface habituelle, après minimisation par le parent. Ne colle pas de copie réelle ici.'));
   if(key&&!persistent&&!storageWarning&&!journal.batches.length&&!events.length)body.append(button('Activer le scénario fictif mémorisé','nalPersist',()=>{if(!root.confirm('Je confirme un profil d’essai fictif, aucune donnée scolaire réelle. Les seules réponses au scénario fixe resteront sur cet appareil sans protection d’accès. Continuer ?'))return;startedOn=day;if(write([])){persistent=true;journal=fixedJournal();changed();close();openParent()}else{close();openParent()}}));
   if(persistent||storageWarning){const approved=el('section',null,'nalApproved');body.append(approved);approvedView(approved);return}

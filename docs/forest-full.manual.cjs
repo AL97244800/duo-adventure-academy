@@ -3,13 +3,13 @@
 // PLAYWRIGHT_BROWSERS_PATH=... node docs/forest-full.manual.cjs
 // Option ACADEMY_BROWSER=webkit : moteur Linux simulé, pas Safari iOS.
 // Normal profile; no save injected. Clock simulates frames, not human playtime.
-// Option ACADEMY_BUNDLE_NAMESPACE=foret-adulte-04 : servir le bundle dédié via ACADEMY_URL; sentinelles et blocage réseau.
+// Option ACADEMY_BUNDLE_NAMESPACE=foret-adulte-06 : servir le bundle dédié via ACADEMY_URL; sentinelles et blocage réseau.
 const {chromium,webkit}=require('playwright');const assert=require('node:assert/strict');
 const engine=process.env.ACADEMY_BROWSER||'chromium';if(!['chromium','webkit'].includes(engine))throw Error('Moteur inconnu');
 (async()=>{const browser=await (engine==='webkit'?webkit:chromium).launch();try{
  const page=await browser.newPage(),errors=[];page.on('pageerror',e=>{errors.push(e.message);console.log('ERR',e.message)});
  const namespace=process.env.ACADEMY_BUNDLE_NAMESPACE||'', saveKey=namespace?'academy-preview:'+namespace+':play:academy-game04':'academy-game04';
- const sentinels=namespace?['academy-game04',...['foret-adulte-01','foret-adulte-02','foret-adulte-03','foret-adulte-04'].filter(x=>x!==namespace).map(x=>'academy-preview:'+x+':play:academy-game04'),'academy-preview:'+namespace+':dev:academy-game04']:[];
+ const sentinels=namespace?['academy-game04',...['foret-adulte-01','foret-adulte-02','foret-adulte-03','foret-adulte-04','foret-adulte-05'].filter(x=>x!==namespace).map(x=>'academy-preview:'+x+':play:academy-game04'),'academy-preview:'+namespace+':dev:academy-game04']:[];
  const external=[];if(namespace){const origin=new URL(process.env.ACADEMY_URL||'http://127.0.0.1:8091').origin;await page.route('**/*',r=>{if(r.request().url().startsWith(origin+'/'))return r.continue();external.push(r.request().url());return r.abort()});await page.addInitScript(keys=>{for(const k of keys)if(localStorage.getItem(k)===null)localStorage.setItem(k,'FAUX')},sentinels)}
 
  await page.clock.install({time:new Date('2026-12-24T12:00:00Z')});await page.clock.pauseAt(new Date('2026-12-24T12:00:01Z'));await page.goto((process.env.ACADEMY_URL||'http://127.0.0.1:8091')+'/?autoplay=1');await page.clock.runFor(2000);await page.locator('canvas').first().focus();

@@ -1,0 +1,43 @@
+const {test,expect}=require('@playwright/test');
+const hint='#keyboardHint';
+test('Clairière interactive : actions réelles, stèle, aide facultative et reprise',async({page})=>{
+ const errors=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.goto('/');await page.locator('#homePlay').click();await expect(page.locator(hint)).toHaveAttribute('data-step','move');
+ // Un saut avant le déplacement ne valide pas artificiellement le déplacement.
+ await page.waitForTimeout(300);await page.keyboard.press('ArrowUp');await expect(page.locator(hint)).toHaveAttribute('data-step','move');
+ await page.keyboard.down('ArrowRight');try{await expect(page.locator(hint)).toHaveAttribute('data-step','attack');await expect(page.locator('#runeInteract')).toBeVisible()}finally{await page.keyboard.up('ArrowRight')}
+ await page.keyboard.press('f');await expect(page.locator(hint)).toHaveAttribute('data-step','interact');
+ await expect(page.locator('#runeInteract')).toBeVisible();await page.keyboard.press('r');await expect(page.locator('#runeChoices')).toBeVisible();await page.locator('#runeClose').click();
+ await expect(page.locator(hint)).toHaveAttribute('data-step','none');
+ await page.locator('#gameMenu').click();await page.locator('#homeTutorial').click();await page.locator('#homePlay').click();await expect(page.locator(hint)).toHaveAttribute('data-step','move');
+ await page.locator('#gameMenu').click();await page.locator('#homeTutorial').click();await page.locator('#homePlay').click();await expect(page.locator(hint)).toHaveAttribute('data-step','none');
+ await page.reload();await page.locator('#homePlay').click();await expect(page.locator(hint)).toHaveAttribute('data-step','move');
+ expect(errors).toEqual([]);
+});
+test('tactile réel via CDP puis clavier : indices et surface stables',async({browser})=>{
+ const ctx=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:2});
+ try{const page=await ctx.newPage();await page.goto('/');await page.locator('#homePlay').tap();
+ await expect(page.locator(hint)).toHaveAttribute('data-device','touch');
+ const cdp=await ctx.newCDPSession(page),right=await page.locator('[data-k=d]').boundingBox();
+ await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:right.x+right.width/2,y:right.y+right.height/2}]});
+ try{await expect(page.locator(hint)).toHaveAttribute('data-step','jump');await expect(page.locator('#runeInteract')).toBeVisible()}finally{await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]})}
+ await page.locator('[data-k=w]').tap();await expect(page.locator(hint)).toHaveAttribute('data-step','attack');
+ await page.waitForTimeout(600);const canvas=await page.locator('#duo11 > canvas').boundingBox();await page.keyboard.press('f');await expect(page.locator(hint)).toHaveAttribute('data-device','keyboard');await expect(page.locator(hint)).toHaveAttribute('data-step','interact');
+ expect(await page.locator('#duo11 > canvas').boundingBox()).toEqual(canvas);
+ await page.locator('#runeInteract').tap();await expect(page.locator('#runeChoices')).toBeVisible();
+ }finally{await ctx.close()}
+});
+test('manette standard simulée : activité, pas connexion/bruit, retour clavier, mapping inconnu et retrait',async({page})=>{
+ await page.addInitScript(()=>{window.simPad=null;Object.defineProperty(navigator,'getGamepads',{value:()=>window.simPad?[window.simPad]:[]})});
+ await page.goto('/');await page.locator('#homePlay').click();
+ await page.evaluate(()=>window.simPad={id:'Generic standard (simulated)',mapping:'standard',axes:[.1,0],buttons:Array.from({length:17},()=>({pressed:false}))});
+ await page.waitForTimeout(150);await expect(page.locator(hint)).toHaveAttribute('data-device','keyboard');
+ await page.evaluate(()=>window.simPad.axes[0]=.8);
+ await expect(page.locator(hint)).toHaveAttribute('data-device','standard-gamepad');await expect(page.locator(hint)).toHaveAttribute('data-step','jump');await expect(page.locator(hint)).toContainText('Bouton du bas');
+ await page.evaluate(()=>window.simPad.axes[0]=0);await page.waitForTimeout(100);
+ await page.evaluate(()=>window.simPad.buttons[0].pressed=true);await expect(page.locator(hint)).toHaveAttribute('data-step','attack');
+ await page.evaluate(()=>window.simPad.buttons[0].pressed=false);await page.keyboard.press('f');await expect(page.locator(hint)).toHaveAttribute('data-device','keyboard');
+ await page.evaluate(()=>{window.simPad.mapping='';window.simPad.buttons[1].pressed=true});
+ await expect(page.locator(hint)).toHaveAttribute('data-device','unknown-gamepad');await expect(page.locator(hint)).toContainText('Manette non reconnue');
+ await page.evaluate(()=>window.simPad=null);await expect(page.locator(hint)).toHaveAttribute('data-device','keyboard');
+});

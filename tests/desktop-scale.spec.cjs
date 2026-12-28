@@ -27,3 +27,15 @@ test('plein écran bureau : seul le changement volontaire de résolution redimen
  await page.locator('#homePlay').click();expect(await getBox(page)).toEqual(initial);
  expect(fs[2]).toBeGreaterThanOrEqual(initial[2]);
 });
+test('fenêtre PC étroite : statut long et Examiner dans la barre réservée',async({page})=>{
+ await page.setViewportSize({width:390,height:844});await page.goto('/?autoplay=1');
+ expect(await page.evaluate(()=>matchMedia('(pointer:fine)').matches)).toBe(true);
+ const initial=await getBox(page);
+ await page.evaluate(()=>{document.querySelector('#saveStatus').textContent='⚠ Les données ont changé ou sont illisibles. Exporte ta partie avant de recharger.';document.querySelector('#score').textContent='💎 100/100'});
+ // Walk into examining range, without forcing a control visible.
+ await page.keyboard.down('d');await expect(page.locator('#runeInteract')).toBeVisible();await page.keyboard.up('d');
+ expect(await getBox(page)).toEqual(initial);
+ const bounds=await page.locator('#gameToolbar').evaluate(el=>{const box=el.getBoundingClientRect();return [...el.children].filter(c=>c.getClientRects().length).map(c=>{const r=c.getBoundingClientRect();return {id:c.id,inside:r.left>=box.left-1&&r.right<=box.right+1&&r.top>=box.top-1&&r.bottom<=box.bottom+1}})});
+ expect(bounds.filter(b=>!b.inside)).toEqual([]);
+ await page.locator('#runeInteract').click();await expect(page.locator('#runeClose')).toBeVisible();
+});
