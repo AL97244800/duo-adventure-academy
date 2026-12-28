@@ -41,3 +41,51 @@ test('manette standard simulée : activité, pas connexion/bruit, retour clavier
  await expect(page.locator(hint)).toHaveAttribute('data-device','unknown-gamepad');await expect(page.locator(hint)).toContainText('Manette non reconnue');
  await page.evaluate(()=>window.simPad=null);await expect(page.locator(hint)).toHaveAttribute('data-device','keyboard');
 });
+
+test('indications réellement dessinées et aide selon périphérique, sans commande Plume avant acquisition',async({browser})=>{
+ const ctx=await browser.newContext({viewport:{width:844,height:390},isMobile:true,hasTouch:true});
+ try {
+  const page=await ctx.newPage(),errors=[];page.setDefaultTimeout(5000);page.on('pageerror',e=>errors.push(e.message));
+  await page.addInitScript(()=>{
+   window.simPad=null;Object.defineProperty(navigator,'getGamepads',{value:()=>window.simPad?[window.simPad]:[]});
+   const old=CanvasRenderingContext2D.prototype.fillText;window.drawnHints=[];
+   CanvasRenderingContext2D.prototype.fillText=function(t,...args){
+    if(this.canvas.width===800&&this.canvas.height===460&&typeof t==='string'){
+     window.drawnHints.push(t);if(window.drawnHints.length>600)window.drawnHints.shift();
+    }return old.call(this,t,...args);
+   };
+  });
+  await page.goto('/');await page.locator('#homePlay').tap();
+  const cdp=await ctx.newCDPSession(page),right=await page.locator('[data-k=d]').boundingBox();
+  await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:right.x+right.width/2,y:right.y+right.height/2}]});
+  try{await expect(page.locator('#runeInteract')).toBeVisible()}finally{await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]})}
+  const drawn=phrase=>expect.poll(()=>page.evaluate(p=>window.drawnHints.includes(p)||window.drawnHints.join(' ').includes(p),phrase)).toBe(true);
+  await drawn('✧ Examiner');
+  await page.keyboard.press('f');await drawn('R · Examiner');
+  await page.evaluate(()=>window.simPad={id:'Generic standard (simulated)',mapping:'standard',axes:[0,0],buttons:Array.from({length:17},()=>({pressed:false}))});
+  await page.evaluate(()=>window.simPad.axes[1]=-.7);
+  await expect(page.locator(hint)).toHaveAttribute('data-device','standard-gamepad');
+  await drawn('Bouton droit · Examiner');
+  await page.evaluate(()=>window.simPad.axes[1]=0);
+  await page.waitForTimeout(250);
+  // Tap the menu (tactile takes precedence). Open existing help, then use pad.
+  await page.locator('#gameMenu').tap();await page.locator('#homeHelp').tap();
+  const help=page.locator('#homeHelpText');
+  await expect(help).toContainText('Commandes tactiles');await expect(help).toContainText('Ruée de base');
+  await expect(help).not.toContainText('Double saut');
+  await page.evaluate(()=>window.simPad.buttons[4].pressed=true);
+  await expect(help).toContainText('Manette standard');await expect(help).toContainText('Stick / croix vers le bas');
+  await page.evaluate(()=>{window.simPad.buttons[4].pressed=false;window.simPad.mapping='';window.simPad.buttons[7].pressed=true});
+  await expect(help).toContainText('Manette non reconnue');
+  // The selected device can change while another remains connected. A new idle
+  // controller does not inherit the previous active device, even without an empty frame.
+  await page.evaluate(()=>window.simPad={id:'Replacement standard (simulated)',index:1,mapping:'standard',axes:[0,0],buttons:Array.from({length:17},()=>({pressed:false}))});
+  await expect(help).toContainText('Commandes tactiles');
+  await page.evaluate(()=>window.simPad.buttons[4].pressed=true);await expect(help).toContainText('Manette standard');
+  await page.evaluate(()=>window.simPad=null);await expect(help).toContainText('Commandes tactiles');
+  await page.keyboard.press('Shift'); // a modifier alone doesn't replace touch
+  await expect(help).toContainText('Commandes tactiles');
+  await page.keyboard.press('Tab');await expect(help).toContainText('Clavier PC');
+  expect(errors).toEqual([]);
+ } finally {await ctx.close()}
+});

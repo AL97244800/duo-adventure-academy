@@ -17,7 +17,7 @@ async function ruins(page){
    CanvasRenderingContext2D.prototype.fillText=function(t,x,y,...args){
      if(this.canvas.width===800&&this.canvas.height===460&&typeof t==='string'){
        const m=this.getTransform(),w=this.measureText(t).width,point={left:m.a*x+m.c*y+m.e-w/2,right:m.a*x+m.c*y+m.e+w/2,y:m.b*x+m.d*y+m.f,text:t};
-       if(t==='↑ Double saut'){window.signMeasurements.double=point;joined='';lines=[]}
+       if(t==='🔒 Plume requise'){window.signMeasurements.double=point;joined='';lines=[]}
        if(t.startsWith('Dernière ')){joined='';lines=[]}
        const candidate=joined?joined+' '+t:t;
        if(phrase===candidate||phrase.startsWith(candidate+' ')){

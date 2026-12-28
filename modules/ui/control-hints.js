@@ -3,9 +3,17 @@
  * guessed labels. This service is session-only and writes no save or storage. */
 (function(window){
  'use strict';
- const keyboard={move:'← / → ou Q / D',jump:'↑ ou Z',attack:'F',interact:'R',dash:'G',doubleJump:'↑ ou Z, puis à nouveau en vol'};
+ const keyboard={move:'← / → ou Q / D (A / D)',jump:'↑ ou Z (W)',attack:'F',interact:'R',dash:'G',doubleJump:'↑ ou Z (W), puis à nouveau en vol'};
  const touch={move:'◀ / ▶',jump:'↑ Saut',attack:'⚔ Attaque',interact:'Examiner à l’écran',dash:'⚡ Ruée',doubleJump:'↑ Saut, puis à nouveau en vol'};
  const standard={'move':'Stick gauche / croix',jump:'Bouton du bas',attack:'Bouton de gauche',interact:'Bouton de droite',dash:'Gâchette / épaule droite',doubleJump:'Bouton du bas, puis à nouveau en vol'};
+ Object.assign(keyboard,{down:'↓ ou S',school:'E',inventory:'I',journal:'J',map:'M',menu:'Tab jusqu’au bouton Menu, puis Entrée',shop:'B'});
+ Object.assign(touch,{down:'↓ Bas',school:'Noki à l’écran',inventory:'Sac à l’écran',journal:'Journal à l’écran',map:'Carte à l’écran',menu:'Menu à l’écran',shop:'Menu → Boutique'});
+ Object.assign(standard,{down:'Stick / croix vers le bas',school:'Bouton du haut',inventory:'Épaule gauche',journal:'Gâchette gauche',map:'Menu → Carte',menu:'Bouton de menu (Start)',shop:'Menu → Boutique'});
+ const compact={
+   keyboard:{down:'Bas',jump:'↑ / Z',attack:'F',interact:'R',dash:'G',doubleJump:'↑ / Z ×2'},
+   touch:{down:'↓',jump:'↑',attack:'⚔',interact:'Examiner',dash:'⚡',doubleJump:'↑ ×2'},
+   'standard-gamepad':{down:'Croix ↓ / stick ↓',jump:'Bouton du bas',attack:'Bouton gauche',interact:'Bouton droit',dash:'Épaule droite',doubleJump:'Bouton du bas ×2'}
+ };
  const subscriptions=new Set();
  let current=window.matchMedia?.('(pointer:coarse)').matches?'touch':'keyboard',fallback=current;
  function note(kind){
@@ -14,10 +22,11 @@
    if(kind===current)return;
    current=kind;for(const listener of subscriptions)listener(current);
  }
- function label(action){
-   if(current==='unknown-gamepad')return 'Manette non reconnue · '+(fallback==='touch'?touch:keyboard)[action];
+ function label(action,quiet=false){
+   if(current==='unknown-gamepad')return (quiet?'':'Manette non reconnue · ')+((fallback==='touch'?touch:keyboard)[action]||'');
    return ({keyboard,touch,'standard-gamepad':standard}[current])[action]||'';
  }
+ function shortLabel(action){return compact[current==='unknown-gamepad'?fallback:current]?.[action]||''}
  function subscribe(listener){subscriptions.add(listener);return()=>subscriptions.delete(listener);}
- window.AcademyControlHints=Object.freeze({label,device:()=>current,subscribe,note,disconnect:()=>{if(current.endsWith('gamepad'))note(fallback)}});
+ window.AcademyControlHints=Object.freeze({label,shortLabel,device:()=>current,subscribe,note,disconnect:()=>{if(current.endsWith('gamepad'))note(fallback)}});
 })(window);

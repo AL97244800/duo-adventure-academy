@@ -4,7 +4,7 @@ const {test,expect}=require('@playwright/test');
 async function tunic(page){
  return page.locator('canvas').first().evaluate(c=>{
   const {data}=c.getContext('2d').getImageData(0,0,c.width,c.height);let pixels=[];
-  for(let y=100;y<430;y++)for(let x=0;x<420;x++){
+  for(let y=28;y<430;y++)for(let x=0;x<420;x++){
    const k=(y*c.width+x)*4;
    if(Math.abs(data[k]-37)<10&&Math.abs(data[k+1]-74)<10&&Math.abs(data[k+2]-113)<10)pixels.push([x,y]);
   }
@@ -48,16 +48,15 @@ test('Plume visible sur profil fictif et double saut; loupe tactile sans changem
  try{const p=await ctx.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message));
   // Fixture fictive, aucune donnée réelle. Le test d'acquisition normale est dans forest-plume-experience.
   await p.addInitScript(()=>{if(!localStorage.getItem('academy-game04'))localStorage.setItem('academy-game04',JSON.stringify({schema:2,level:0,money:41,history:{},ore:{},art:{},forged:[],owned:['jump'],credited:[],rewards:[]}))});
-  await p.goto('/?autoplay=1');await p.waitForTimeout(1700);
+  await p.clock.install();await p.goto('/?autoplay=1');await p.clock.runFor(1700);
   const c=p.locator('canvas').first(),box=await c.boundingBox();
   await p.locator('#portraitDetailToggle').tap();await expect(p.locator('#portraitDetailCanvas')).toBeVisible();expect(await c.boundingBox()).toEqual(box);
   const start=await tunic(p);expect(start?.n).toBeGreaterThan(8);
-  // L'auréole de Noki est devant le héros au point de départ. Se déplacer
-  // avant le saut évite de confondre l'occlusion avec la disparition du sprite.
-  await c.focus();await p.keyboard.down('d');await p.waitForTimeout(450);await p.keyboard.up('d');await p.waitForTimeout(250);
+  // Jouer d'abord un déplacement, puis vérifier les deux sauts en tactile.
+  await c.focus();await p.keyboard.down('d');await p.clock.runFor(450);await p.keyboard.up('d');await p.clock.runFor(250);
   const onGround=await tunic(p);expect(onGround?.x).toBeGreaterThan(start.x+40);
-  await p.locator('[data-k="w"]').tap();await p.waitForTimeout(120);const first=await tunic(p);expect(first?.y).toBeLessThan(onGround.y-25);
-  await p.locator('[data-k="w"]').tap();await p.waitForTimeout(120);const double=await tunic(p);expect(double?.y).toBeLessThan(first.y-30);
-  await p.waitForTimeout(2200);const s=await snapshot(p);expect(s.owned).toEqual(['jump']);expect(s.money).toBeGreaterThanOrEqual(41);expect(errors).toEqual([]);
+  await p.locator('[data-k="w"]').tap();await p.clock.runFor(120);const first=await tunic(p);expect(first?.y).toBeLessThan(onGround.y-25);
+  await p.locator('[data-k="w"]').tap();await p.clock.runFor(120);const double=await tunic(p);expect(double?.y).toBeLessThan(first.y-30);
+  await p.clock.runFor(2200);const s=await snapshot(p);expect(s.owned).toEqual(['jump']);expect(s.money).toBeGreaterThanOrEqual(41);expect(errors).toEqual([]);
  }finally{await ctx.close()}
 });
