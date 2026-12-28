@@ -11,3 +11,6 @@
 
 ## Limites
 Tutoriel session, tous labels statiques pas encore remplacés, grimoire partiellement unifié, épaules des onglets à compléter, aura de Noki à harmoniser, confort manettes et appareils iOS réels, art/animations avancées et plaisir/durée à valider. Aucun test automatisé ne démontre la maîtrise ou le plaisir. Les QA-051 à 064 restent une ventilation provisoire en attente des libellés originaux.
+
+## Lien vérifié
+[Jouer à l'aperçu 06 V0.8j](https://al97244800.github.io/duo-adventure-academy/test-foret-adulte-06/). [CI 52258517186](https://github.com/AL97244800/duo-adventure-academy/actions/runs/52258517186) 221/221, replay indépendant hors réseau sept salles, stabilité géométrique portrait/paysage simulée. Racine et aperçus 01–05 préservés.
