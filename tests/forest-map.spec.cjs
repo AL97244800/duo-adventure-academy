@@ -1,3 +1,4 @@
+const {tapMap}=require('./hud-test-helpers.cjs');
 const {test,expect}=require('@playwright/test');
 const get=page=>page.evaluate(()=>{window.dispatchEvent(new Event('pagehide'));return JSON.parse(localStorage.getItem('academy-game04'))});
 test('carte : découverte progressive, porte des grottes réelle et retour connu sans spoiler',async({page})=>{
@@ -30,7 +31,7 @@ test('carte : arêtes directionnelles du graphe, verrous et déverrouillage conn
  fixture.world.hero.x=2255;fixture.world.hero.y=93;fixture.world.hero.checkpoint=[2255,93];fixture.world.hero.onIndex=-1;fixture.world.roomId='C';fixture.owned=[];
  await page.evaluate(f=>sessionStorage.setItem('test-map',JSON.stringify(f)),fixture);
  await page.addInitScript(()=>{const s=sessionStorage.getItem('test-map');if(s){sessionStorage.removeItem('test-map');localStorage.setItem('academy-game04',s)}});
- await page.reload();await page.locator('#worldMap').tap();
+ await page.reload();await tapMap(page);
  await expect(page.locator('[data-passage="R-C"]')).toHaveAttribute('data-open','false');await expect(page.locator('[data-passage="C-R"]')).toHaveAttribute('data-open','true');
  await expect(page.locator('[data-passage="C-D"]')).toHaveAttribute('data-open','false');await expect(page.locator('[data-passage="D-C"]')).toHaveAttribute('data-open','true');
  await expect(page.locator('[data-link="C-R"]')).toHaveAttribute('data-status','mixed');
@@ -40,7 +41,7 @@ test('carte : arêtes directionnelles du graphe, verrous et déverrouillage conn
  expect(await page.locator('#forestChart').evaluate(el=>el.getBoundingClientRect().right<=innerWidth)).toBe(true);
  await page.getByRole('button',{name:'Fermer la carte'}).tap();
  fixture.owned=['jump'];fixture.rewards.push('forest:gate:opened','branch:0:0:relic');
- await page.evaluate(f=>sessionStorage.setItem('test-map',JSON.stringify(f)),fixture);await page.reload();await page.locator('#worldMap').tap();
+ await page.evaluate(f=>sessionStorage.setItem('test-map',JSON.stringify(f)),fixture);await page.reload();await tapMap(page);
  await expect(page.locator('[data-passage="R-C"]')).toHaveAttribute('data-open','true');await expect(page.locator('[data-passage="C-D"]')).toHaveAttribute('data-open','true');
  await expect(page.locator('[data-passage="H-R-raccourci"]')).toHaveAttribute('data-open','true');await expect(page.locator('[data-passage="R-H-raccourci"]')).toHaveAttribute('data-open','true');
  await page.locator('#collectionClose').tap();

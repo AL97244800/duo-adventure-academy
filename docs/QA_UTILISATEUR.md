@@ -158,18 +158,18 @@ Exigences de travail supplémentaires, **ventilation interne provisoire** (pas d
 
 | ID | Exigence / priorité | État, dépendances | Preuve attendue |
 |---|---|---|---|
-| QA-085 | Largeur utile mobile, décor sous les commandes H | O, 065–072/073/080 | Mesures avant/après, ratio/FOV réel, pas d'étirement ni distorsion |
-| QA-086 | Zone centrale et suivi vertical, atterrissages H | O, 080–081/001–002 | Sauts et combats, bords, caméra stable, cadre visible |
-| QA-087 | Décor prolongé aux limites et immersion iPhone H | O, 065/069/070/080 | Captures bords ; aucune révélation salle/terrain fictif ; étude iPhone, matériel distinct |
-| QA-088 | Fonctions secondaires Grimoire et Examiner/A sans redondance H | O, 027–031/055–059/063/075 | A tactile équivalent, fallback clavier/souris/manette, focus, aucune perte d'accès |
-| QA-089 | Retirer J1/Noki superflus, doubles PV et barre inférieure H | O, 068/073/030 | HUD réel compact, repères utiles conservés, pas de variation cadre |
-| QA-090 | Récompenses/soins visibles et discrets, personnalisation tactile H | O, 019–023/077–079 | Chiffres exacts, aucune perte d'information utile ni de précision |
-| QA-091 | Clairière étalon : plateformes naturelles, plans, végétation/matière/lumière, animation H | O, 007–018/032–037/053/068 | Captures avant/après et animation, collisions identiques, performance mesurée |
+| QA-085 | Largeur utile mobile, décor sous les commandes H | P, prototype élargi 99,85% non activé ; 065–072/073/080 | Mesures avant/après, ratio/FOV réel, pas d'étirement ni distorsion |
+| QA-086 | Zone centrale et suivi vertical, atterrissages H | P, suivi vertical −320 testé ; 080–081/001–002 | Sauts et combats, bords, caméra stable, cadre visible |
+| QA-087 | Décor prolongé aux limites et immersion iPhone H | P, prolongement visuel, étude iPhone ; 065/069/070/080 | Captures bords ; aucune révélation salle/terrain fictif ; étude iPhone, matériel distinct |
+| QA-088 | Fonctions secondaires Grimoire et Examiner/A sans redondance H | P, 3 accès et A/fallback ; 027–031/055–059/063/075 | A tactile équivalent, fallback clavier/souris/manette, focus, aucune perte d'accès |
+| QA-089 | Retirer J1/Noki superflus, doubles PV et barre inférieure H | P, HUD forêt solo simplifié ; 068/073/030 | HUD réel compact, repères utiles conservés, pas de variation cadre |
+| QA-090 | Récompenses/soins visibles et discrets, personnalisation tactile H | P, feedback discret/exact ; 019–023/077–079 | Chiffres exacts, aucune perte d'information utile ni de précision |
+| QA-091 | Clairière étalon : plateformes naturelles, plans, végétation/matière/lumière, animation H | P, premier étalon A à examiner ; 007–018/032–037/053/068 | Captures avant/après et animation, collisions identiques, performance mesurée |
 | QA-092 | Créatures/PNJ/objets/pouvoirs harmonisés et originaux H | P, premier bestiaire 0.8o ; 019–023/032–037/053/061 | Animations et réactions lisibles ; comportements ultérieurs équilibrés, aucune copie |
-| QA-093 | Mesures latence commande→réaction visible et causes C | O, 24/055–059/076 | Distribution avant/après par geste, instrumentation simulation vs mesure réelle |
-| QA-094 | Joystick sensible, démarrage immédiat, changements direction, clavier/manettes C | O, 055–059/074–077 | Déplacement et reversal, événements, zone morte, absence commande bloquée |
+| QA-093 | Mesures latence commande→réaction visible et causes C | P, audit instrumenté, mesures cloud non conclusives ; 24/055–059/076 | Distribution avant/après par geste, instrumentation simulation vs mesure réelle |
+| QA-094 | Joystick sensible, démarrage immédiat, changements direction, clavier/manettes C | P, tap entre ticks corrigé, matériel ouvert ; 055–059/074–077 | Déplacement et reversal, événements, zone morte, absence commande bloquée |
 | QA-095 | Saut, double saut, attaque et engagement intentionnel précis C | P, correction WebKit 0.8o ; 060–062/076 | Latence vraie, multitouch, étude Coyote Time/Jump Buffer hors progression avant intégration |
-| QA-096 | Boucle physique/rendu/caméra/UI/sauvegarde, réactivité prioritaire C | O, P0/080–081 | Profilage mesures, cadence 60 i/s si matériel le permet, aucune perte sauvegarde |
+| QA-096 | Boucle physique/rendu/caméra/UI/sauvegarde, réactivité prioritaire C | P, cache/culling mesurés, cadence ouverte ; P0/080–081 | Profilage mesures, cadence 60 i/s si matériel le permet, aucune perte sauvegarde |
 | QA-097 | Latence visible <50 ms et adaptation qualité sur appareils compatibles C | O, 069/084/093–096 | Tests non-régression, distributions PC/téléphone/tablette simulées et matériel adulte séparé |
 
 Priorité absolue QA093–097 : ne pas accroître la charge d'effets sans mesurer la réaction du héros. Les 60 i/s et 50 ms sont cibles conditionnelles plutôt que garanties simulées. La clairière est l'unique étalon artistique avant extension, les autres salles/royaumes préservés. Les ressources et références Hollow Knight, Ori, Trine, Rayman Legends, Celeste servent uniquement d'inspiration fonctionnelle/qualitative ; aucun asset, code, musique ou identité copiés. 0 €, profils fictifs, aucune sollicitation enfant. Tests sur moteur WebKit Linux ou Chromebook/Chromium simulé ne prouvent pas iPhone, iPad, Joy-Con ou manette réels. Mesures/vidéo avant-après du jeu et matériel adulte lorsque disponible.

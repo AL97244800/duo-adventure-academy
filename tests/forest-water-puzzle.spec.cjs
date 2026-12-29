@@ -1,3 +1,4 @@
+const {tapExamine}=require('./hud-test-helpers.cjs');
 const {test,expect}=require('@playwright/test');
 // Normal browser controls, fresh profile, no mode dev or save injection.
 test('grottes : énigme de la goutte facultative, indices et gain unique',async({page})=>{
@@ -46,7 +47,7 @@ test('grottes : inscription facultative sur mobile paysage puis portrait',async(
  await hold('d',1600);await page.clock.runFor(900);await hold('a',1600);await page.clock.runFor(700);
  for(let i=0;i<40;i++){const s=await observe();if(Math.abs(s.world.hero.x+13-8110)<45&&Math.abs(s.world.hero.y+32-875)<28)break;await hold(s.world.hero.x+13<8110?'d':'a',100);await page.clock.runFor(80)}
  await expect(page.locator('#runeInteract')).toContainText('Écho des racines');const before=await observe();
- await page.locator('#runeInteract').tap();const panel=page.locator('#zonePanel'),feedback=page.locator('#zoneFeedback');await expect(panel).toBeVisible();
+ await tapExamine(page);const panel=page.locator('#zonePanel'),feedback=page.locator('#zoneFeedback');await expect(panel).toBeVisible();
  await panel.getByRole('button',{name:'Restaurer les mots (facultatif)'}).tap();const option=panel.getByRole('button',{name:'descend',exact:true});
  const size=await option.boundingBox();expect(size.height).toBeGreaterThanOrEqual(44);expect(size.width).toBeGreaterThanOrEqual(44);
  await panel.getByRole('button',{name:'descendent',exact:true}).tap();await expect(feedback).toContainText('Réessaie');await option.tap();
@@ -55,7 +56,7 @@ test('grottes : inscription facultative sur mobile paysage puis portrait',async(
  await panel.getByRole('button',{name:'Revenir aux trois signes'}).tap();await expect(feedback).toContainText('0/3 signes');const after=await observe();expect(after.money).toBe(before.money);expect(after.rewards).toEqual(before.rewards);expect(after.history).toEqual(before.history);
  await expect(panel.getByRole('button',{name:'Restaurer les mots (facultatif)'})).toHaveCount(0);
  await panel.getByRole('button',{name:'Rejouer les mots restaurés'}).tap();await panel.getByRole('button',{name:'Retour',exact:true}).tap();await expect(panel).toBeHidden();
- await page.clock.runFor(40);await page.locator('#runeInteract').tap();for(const title of [/Pluie/,/Racines/,/Feuilles/])await panel.getByRole('button',{name:title}).tap();
+ await page.clock.runFor(40);await tapExamine(page);for(const title of [/Pluie/,/Racines/,/Feuilles/])await panel.getByRole('button',{name:title}).tap();
  await expect(feedback).toContainText('+12 pièces');const won=await observe();expect(won.money).toBe(before.money+12);expect(won.rewards.filter(k=>k==='puzzle:forest:water')).toHaveLength(1);expect(errors).toEqual([]);
  }finally{await ctx.close()}
 });

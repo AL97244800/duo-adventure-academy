@@ -1,3 +1,4 @@
+const {available}=require('./hud-test-helpers.cjs');
 const {test,expect}=require('@playwright/test');
 test('joystick, B/Y simultanés, double saut, annulation et orientation sans touche bloquée',async({browser})=>{
  test.setTimeout(90000);
@@ -27,9 +28,9 @@ test('A interagit, X effectue la ruée, croix alternative et sources simultanée
  const center=async(sel,id=1,dx=.5,dy=.5)=>{const r=await page.locator(sel).boundingBox();return {id,x:r.x+r.width*dx,y:r.y+r.height*dy}};const ev=(type,touchPoints=[])=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints});
  const snap=()=>page.evaluate(()=>{window.dispatchEvent(new Event('pagehide'));return JSON.parse(localStorage.getItem('academy-game04')).world.hero});
  // Real input changes position; press A only when actual landmark is reachable.
- await ev('touchStart',[await center('#virtualJoystick',1,.85)]);for(let i=0;i<30&&!await page.locator('#runeInteract').isVisible();i++)await page.clock.runFor(50);await ev('touchEnd');await expect(page.locator('#runeInteract')).toBeVisible();
+ await ev('touchStart',[await center('#virtualJoystick',1,.85)]);for(let i=0;i<30&&(await available(page).count())===0;i++)await page.clock.runFor(50);await ev('touchEnd');await expect(available(page)).toHaveCount(1);
  await page.locator('.touch-action-a').tap();await expect(page.locator('#runeChoices')).toBeVisible();await page.locator('#runeClose').tap();await page.clock.runFor(200);
- await ev('touchStart',[await center('#virtualJoystick',1,.85)]);for(let i=0;i<60&&(await snap()).x+13<232;i++)await page.clock.runFor(25);await ev('touchEnd');await page.clock.runFor(50);await expect(page.locator('#runeInteract')).toBeHidden();await page.locator('.touch-action-a').tap();await page.clock.runFor(80);await expect(page.locator('#message')).toContainText('Lys');
+ await ev('touchStart',[await center('#virtualJoystick',1,.85)]);for(let i=0;i<60&&(await snap()).x+13<232;i++)await page.clock.runFor(25);await ev('touchEnd');await page.clock.runFor(50);await expect(available(page)).toHaveCount(0);await page.locator('.touch-action-a').tap();await page.clock.runFor(80);await expect(page.locator('#message')).toContainText('Lys');
  const before=await snap();await page.locator('.touch-action-x').tap();await page.clock.runFor(100);expect((await snap()).x).toBeGreaterThan(before.x+30);await page.clock.runFor(1000);
  // Fixture switches layout through the public preference event. Actual
  // settings controls/persistence are covered in the settings test suite.

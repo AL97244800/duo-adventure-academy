@@ -1,3 +1,4 @@
+const {available}=require('./hud-test-helpers.cjs');
 const {test,expect}=require('@playwright/test');
 const hint='#keyboardHint';
 test('Clairière interactive : actions réelles, stèle, aide facultative et reprise',async({page})=>{
@@ -7,7 +8,7 @@ test('Clairière interactive : actions réelles, stèle, aide facultative et rep
  await page.keyboard.down('ArrowUp');await page.clock.runFor(90);await page.keyboard.up('ArrowUp');await expect(page.locator(hint)).toHaveAttribute('data-step','move');
  // Avance réellement jusqu'à la stèle, sans laisser le CPU et les attentes DOM
  // prolonger indûment l'appui et dépasser la fenêtre de proximité.
- await page.keyboard.down('ArrowRight');try{for(let i=0;i<80&&(!await page.locator('#runeInteract').isVisible()||await page.locator(hint).getAttribute('data-step')!=='attack');i++)await page.clock.runFor(35);await expect(page.locator(hint)).toHaveAttribute('data-step','attack');await expect(page.locator('#runeInteract')).toBeVisible()}finally{await page.keyboard.up('ArrowRight')}
+ await page.keyboard.down('ArrowRight');try{for(let i=0;i<80&&(!await page.locator('#runeInteract').isVisible()||await page.locator(hint).getAttribute('data-step')!=='attack');i++)await page.clock.runFor(35);await expect(page.locator(hint)).toHaveAttribute('data-step','attack');await expect(available(page)).toHaveCount(1)}finally{await page.keyboard.up('ArrowRight')}
  await page.keyboard.down('f');await page.clock.runFor(80);await page.keyboard.up('f');await expect(page.locator(hint)).toHaveAttribute('data-step','interact');
  await expect(page.locator('#runeInteract')).toBeVisible();await page.keyboard.press('r');await page.clock.runFor(100);await expect(page.locator('#runeChoices')).toBeVisible();await page.locator('#runeClose').click();await page.clock.runFor(100);
  await expect(page.locator(hint)).toHaveAttribute('data-step','none');
@@ -22,7 +23,7 @@ test('tactile réel via CDP puis clavier : indices et surface stables',async({br
  await expect(page.locator(hint)).toHaveAttribute('data-device','touch');
  const cdp=await ctx.newCDPSession(page),right=await page.locator('#virtualJoystick').boundingBox();
  await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:right.x+right.width*.85,y:right.y+right.height/2}]});
- try{await expect(page.locator(hint)).toHaveAttribute('data-step','jump');await expect(page.locator('#runeInteract')).toBeVisible()}finally{await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]})}
+ try{await expect(page.locator(hint)).toHaveAttribute('data-step','jump');await expect(available(page)).toHaveCount(1)}finally{await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]})}
  await page.locator('[data-k=w]').tap();await expect(page.locator(hint)).toHaveAttribute('data-step','attack');
  await page.waitForTimeout(600);const canvas=await page.locator('#duo11 > canvas').boundingBox();await page.keyboard.press('f');await expect(page.locator(hint)).toHaveAttribute('data-device','keyboard');await expect(page.locator(hint)).toHaveAttribute('data-step','interact');
  expect(await page.locator('#duo11 > canvas').boundingBox()).toEqual(canvas);
@@ -60,7 +61,7 @@ test('indications réellement dessinées et aide selon périphérique, sans comm
   await page.goto('/');await page.locator('#homePlay').tap();
   const cdp=await ctx.newCDPSession(page),right=await page.locator('#virtualJoystick').boundingBox();
   await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:right.x+right.width*.85,y:right.y+right.height/2}]});
-  try{await expect(page.locator('#runeInteract')).toBeVisible()}finally{await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]})}
+  try{await expect(available(page)).toHaveCount(1)}finally{await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]})}
   const drawn=phrase=>expect.poll(()=>page.evaluate(p=>window.drawnHints.includes(p)||window.drawnHints.join(' ').includes(p),phrase)).toBe(true);
   await drawn('A · Examiner');
   await page.keyboard.press('f');await drawn('R · Examiner');

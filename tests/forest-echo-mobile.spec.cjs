@@ -1,3 +1,4 @@
+const {tapExamine}=require('./hud-test-helpers.cjs');
 const {test, expect}=require('@playwright/test');
 for(const [width,height] of [[667,375],[568,320]]){
  test('Écho : inscription et retour en '+width+'x'+height,async({browser})=>{
@@ -15,7 +16,7 @@ for(const [width,height] of [[667,375],[568,320]]){
    for(let i=0;i<40;i++){const s=await read();if(Math.abs(s.world.hero.x+13-8110)<45&&Math.abs(s.world.hero.y+32-875)<28)break;await hold(s.world.hero.x+13<8110?'d':'a',100);await p.clock.runFor(80)}
    await expect(p.locator('#runeInteract')).toContainText('Écho des racines');
    const start=await read();
-   await p.locator('#runeInteract').tap();
+   await tapExamine(p);
    const panel=p.locator('#zonePanel'), feedback=p.locator('#zoneFeedback'),section=panel.locator('section');
    const mesure=async(label)=>console.log(width,label,await section.evaluate(s=>({top:s.scrollTop,height:s.clientHeight,scroll:s.scrollHeight,question:document.querySelector('#zoneQuestion').getBoundingClientRect().toJSON(),feedback:document.querySelector('#zoneFeedback').getBoundingClientRect().toJSON(),close:document.querySelector('#zoneClose').getBoundingClientRect().toJSON()})));
    const visible=(sel)=>p.locator(sel).evaluate(e=>{const r=e.getBoundingClientRect(),s=e.closest('section').getBoundingClientRect();return r.top>=Math.max(s.top,0)-1&&r.bottom<=Math.min(s.bottom,innerHeight)+1});
@@ -37,7 +38,7 @@ for(const [width,height] of [[667,375],[568,320]]){
    for(const name of [/Racines/,/Feuilles/])await panel.getByRole('button',{name}).tap();
    await expect(feedback).toContainText('+12 pièces');await checkVisible();const won=await read();expect(won.money).toBe(start.money+12);
    await button('Retour').tap();await expect(panel).toBeHidden();await p.clock.runFor(30);
-   await p.locator('#runeInteract').tap();await tap('Restaurer les mots (facultatif)');await tap('descend');await tap('Revenir aux trois signes');await expect(feedback).toContainText('déjà');
+   await tapExamine(p);await tap('Restaurer les mots (facultatif)');await tap('descend');await tap('Revenir aux trois signes');await expect(feedback).toContainText('déjà');
    expect((await read()).money).toBe(won.money);
    await button('Retour').tap();await expect(panel).toBeHidden();expect(errors).toEqual([]);
   }finally{await c.close()}

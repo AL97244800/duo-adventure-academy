@@ -2,11 +2,15 @@ const {test,expect}=require('@playwright/test');
 test('Clairière : indication unique, proximité réelle, expiration et indice volontaire',async({page})=>{
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
  await page.addInitScript(()=>{
-   const old=CanvasRenderingContext2D.prototype.fillText;let frame=[];
+   const old=CanvasRenderingContext2D.prototype.fillText,paint=CanvasRenderingContext2D.prototype.fill;let frame=[];
    window.contextFrame=[];
+   CanvasRenderingContext2D.prototype.fill=function(...args){
+    if(this.canvas.width===800&&this.canvas.height===460&&this.fillStyle==='#254a71'){window.contextFrame=frame;frame=[]}
+    return paint.apply(this,args)
+   };
    CanvasRenderingContext2D.prototype.fillText=function(t,...args){
      if(this.canvas.width===800&&this.canvas.height===460&&typeof t==='string'){
-       if(t==='J1'){window.contextFrame=frame;frame=[]}frame.push(t)
+       frame.push(t)
      }return old.call(this,t,...args);
    };
  });

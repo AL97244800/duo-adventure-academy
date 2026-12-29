@@ -59,10 +59,10 @@ const key=ns?'academy-preview:'+ns+':play:academy-game04':'academy-game04';
  // Reach the stele through actual joystick commands, no injected location here.
  for(let i=0;i<8;i++){
   const state=await saved(),x=state.world.hero.x+13;
-  if(await page.locator('#runeInteract').isVisible())break;
+  if((await page.locator('#runeInteract:not([hidden])').count())===1)break;
   await act([x<116?'d':'a'],1,'Recherche de la stèle · approche réelle')
  }
- if(!await page.locator('#runeInteract').isVisible())throw Error('Approche réelle de la stèle non confirmée');
+ if((await page.locator('#runeInteract:not([hidden])').count())!==1)throw Error('Approche réelle de la stèle non confirmée');
  await act(['r'],1,'A · Examiner');
  if(!await page.locator('#runeChoices').isVisible())throw Error('Interaction réelle de la stèle non confirmée');
  await frames(5,'Interaction réelle · énigme de la stèle');await page.locator('#runeClose').tap();

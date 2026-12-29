@@ -18,10 +18,115 @@ const restoredThemes=Object.freeze({
  D:['#374846','#53675a','#4a5a50','#354c45']
 });
 const cache=new Map();
+// La Clairière des veilleurs : une planche peinte en Canvas, déterministe.
+// Toutes les couches sont composées une seule fois dans le raster existant.
+function random(seed){let s=seed>>>0;return ()=>{s=(Math.imul(s,1664525)+1013904223)>>>0;return s/4294967296};}
+function clearing(canvas,c){
+ const R=random(25382),between=(a,b)=>a+(b-a)*R();
+ function path(fill,draw){c.beginPath();draw(c);if(fill){c.fillStyle=fill;c.fill();}}
+ function stroke(col,w,draw){c.beginPath();draw(c);c.strokeStyle=col;c.lineWidth=w;c.lineCap='round';c.lineJoin='round';c.stroke();}
+ function oval(x,y,rx,ry,col,angle=0){if(rx<=0||ry<=0)return;c.fillStyle=col;c.beginPath();c.ellipse(x,y,rx,ry,angle,0,Math.PI*2);c.fill();}
+ function wash(a,b,x=0,y=0,X=0,Y=460){const g=c.createLinearGradient(x,y,X,Y);g.addColorStop(0,a);g.addColorStop(1,b);return g;}
+ // Atmospheric perspective: the luminous heart is deliberately quiet and pale.
+ const sky=c.createLinearGradient(0,0,0,460);sky.addColorStop(0,'#1d3d47');sky.addColorStop(.33,'#527777');sky.addColorStop(.65,'#52746a');sky.addColorStop(1,'#24453f');c.fillStyle=sky;c.fillRect(0,0,800,460);
+ const glow=c.createRadialGradient(326,67,0,346,146,295);glow.addColorStop(0,'#ffeac39e');glow.addColorStop(.28,'#b2d8ab65');glow.addColorStop(.58,'#b1d6ae20');glow.addColorStop(1,'#b2d8ab00');c.fillStyle=glow;c.fillRect(0,0,800,460);
+ function ridge(y,amp,fill){path(fill,q=>{q.moveTo(0,460);q.lineTo(0,y);for(let x=0;x<=820;x+=40){const yy=y+Math.sin(x*.012)*amp+Math.sin(x*.027)*amp*.35;q.quadraticCurveTo(x-20,yy-12,x,yy)}q.lineTo(800,460);q.closePath()});}
+ ridge(263,35,'#527a7370');ridge(305,23,'#42665f');ridge(346,20,'#36574f');
+ // The distant forest is thinner, desaturated and low in contrast. No straight
+ // rectilinear shelf edges that could be mistaken for physical platforms.
+ function trunk(x,y,h,w,col,lean=0,detail=false){
+  const top=x+lean;
+  path(col,q=>{q.moveTo(x-w*1.6,y);q.bezierCurveTo(x-w*.55,y-24,x-w*.62,y-h*.45,top-w*.35,y-h);q.lineTo(top+w*.35,y-h);q.bezierCurveTo(x+w*.6,y-h*.5,x+w*.44,y-23,x+w*1.8,y);q.quadraticCurveTo(x,y-8,x-w*1.6,y)});
+  for(const s of [-1,1]){
+   const yy=y-h*between(.60,.82),X=top+s*between(22,65),th=w*.26;
+   path(col,q=>{q.moveTo(x-s*th,yy+20);q.bezierCurveTo(x+s*8,yy-4,X-s*4,yy-14,X,yy-48);q.bezierCurveTo(X+s*2,yy-24,X+s*5,yy-4,x+s*th,yy+25);q.closePath()});
+   if(detail)stroke('#9bb09620',1,q=>{q.moveTo(x,yy+13);q.bezierCurveTo(x+s*12,yy-4,X,yy-11,X,yy-41)});
+  }
+  if(detail){
+   stroke('#9bb09617',Math.max(1,w*.15),q=>{q.moveTo(x-w*.61,y-5);q.bezierCurveTo(x-w*.15,y-68,x-lean*.2,y-h*.53,top-w*.1,y-h+5)});
+   for(let j=0;j<18;j++){const Y=y-between(15,h-12),X=x+(top-x)*(y-Y)/h+between(-.34,.34)*w;stroke(j%3?'#061e2947':'#9ab49821',between(.5,1.3),q=>{q.moveTo(X,Y);q.quadraticCurveTo(X+between(-5,5),Y-18,X+2,Y-between(24,62))})}
+   for(let j=0;j<4;j++){const Y=y-between(20,h*.7),X=x+(top-x)*(y-Y)/h+between(-.25,.25)*w;stroke('#102d355b',1.2,q=>{q.moveTo(X,Y-8);q.bezierCurveTo(X-6,Y-3,X-5,Y+6,X,Y+8);q.bezierCurveTo(X+4,Y+3,X+4,Y-5,X,Y-8)});}
+  }
+ }
+ for(let i=0;i<31;i++){const x=i*27+between(-13,10);trunk(x,330+between(-20,25),between(225,390),between(2.1,10),'#3f6b6a75',between(-27,27));}
+ // Wisps between distant trunks, softly layered but not animated and never in
+ // front of the player. The radial gradients avoid horizontal panel seams.
+ for(const [x,y,rx,ry] of [[255,234,225,57],[522,313,240,42],[365,151,192,42]]){
+  c.save();c.translate(x,y);c.scale(1,ry/rx);const m=c.createRadialGradient(0,0,0,0,0,rx);m.addColorStop(0,'#bfdbbc30');m.addColorStop(1,'#bfdbbc00');c.fillStyle=m;c.fillRect(-rx,-rx,rx*2,rx*2);c.restore();
+ }
+ // An ancient, distant aqueduct silhouette in the right half: ruination tells
+ // a story but its contrast is intentionally beneath artifacts and interactables.
+ c.save();c.globalAlpha=.52;
+ for(const [x,w,h] of [[548,70,165],[655,84,191],[765,67,153]]){
+  const y=390,col='#41615d';path(col,q=>{q.moveTo(x-w*.64,y);q.lineTo(x-w*.64,y-h+33);q.quadraticCurveTo(x-w*.46,y-h-8,x,y-h-14);q.quadraticCurveTo(x+w*.48,y-h-5,x+w*.63,y-h+33);q.lineTo(x+w*.63,y);q.lineTo(x+w*.36,y);q.lineTo(x+w*.36,y-h+34);q.quadraticCurveTo(x,y-h-5,x-w*.36,y-h+34);q.lineTo(x-w*.36,y);q.closePath()});
+  for(let j=0;j<6;j++){const Y=y-20-j*26;stroke('#73908760',1,q=>{q.moveTo(x-w*.6,Y);q.lineTo(x-w*.4,Y+2);q.moveTo(x+w*.4,Y+1);q.lineTo(x+w*.6,Y-1)})}
+ }
+ c.restore();
+ // Midground venerable trees: asymmetrical roots, layered trunks, silhouettes
+ // shaped by age, and irregular leaf masses (not circles or repeated stamps).
+ function leaf(x,y,l,w,a,col){c.save();c.translate(x,y);c.rotate(a);path(col,q=>{q.moveTo(-l,0);q.bezierCurveTo(-l*.55,-w*1.1,l*.4,-w,l,0);q.bezierCurveTo(l*.48,w,-l*.5,w*.9,-l,0);q.closePath()});c.restore();}
+ function canopy(x,y,r,col,accent){
+  // Irregular large masses, then pointed leaflets and occasionally a vein.
+  for(let i=0;i<35;i++){const a=between(0,Math.PI*2),d=Math.sqrt(R())*r;const xx=x+Math.cos(a)*d,yy=y+Math.sin(a)*d*.55;leaf(xx,yy,between(9,24),between(4,14),between(-1.3,1.3),col);}
+  for(let i=0;i<110;i++){const a=between(0,Math.PI*2),d=Math.sqrt(R())*r;const xx=x+Math.cos(a)*d,yy=y+Math.sin(a)*d*.56;leaf(xx,yy,between(2,7),between(1.0,3.8),between(-1.4,1.4),i%4===0?accent+'ae':col);}
+ }
+ for(const [x,y,h,w,lean] of [[58,424,379,28,-25],[173,412,307,18,14],[479,411,355,25,48],[736,420,408,31,-13]]){
+  trunk(x,y,h,w,'#28494a',lean,true);canopy(x+lean,y-h+13,w*3.2,'#294c49','#42665a');canopy(x+lean+27,y-h+38,w*2.7,'#31564f','#507063');
+  // Hanging tendrils catch the diffused light, still well behind gameplay.
+  for(let i=0;i<9;i++){const X=x+lean+between(-68,65),Y=y-h+between(23,60),l=between(12,65);stroke('#42635c96',between(.6,1.4),q=>{q.moveTo(X,Y);q.bezierCurveTo(X-9,Y+l*.3,X+5,Y+l*.7,X+2,Y+l)});if(i%2===0)oval(X+2,Y+l,3,7,'#65847870',-.45);}
+ }
+ // Ferns and natural leaf litter, set back from the collision plane.
+ function fern(x,y,s,col,light){const stemH=22*s;for(const sign of [-1,1])for(let k=0;k<4;k++){const a=sign*(.23+k*.3),L=(1-k*.13)*stemH,ex=x+Math.sin(a)*L,ey=y-Math.cos(a)*L;stroke(col,1.2*s,q=>{q.moveTo(x,y);q.quadraticCurveTo(x+Math.sin(a)*L*.5,y-L*.53,ex,ey)});for(let j=1;j<=6;j++){const t=j/7,xx=x+(ex-x)*t,yy=y+(ey-y)*t;for(const sg of [-1,1]){oval(xx+sg*(1-t)*5*s,yy-2*s,(1-t)*5*s+1,1.4*s,j%2?col:light,sg*.52-a);}}}}
+ for(let i=0;i<45;i++){const x=between(0,800),y=between(361,438),h=between(12,35);path('#2b504a80',q=>{q.moveTo(x-10,y);q.quadraticCurveTo(x-17,y-h,x-25,y-h*.9);q.quadraticCurveTo(x-2,y-h*.9,x,y);q.quadraticCurveTo(x+10,y-h*1.1,x+20,y-h);q.quadraticCurveTo(x+11,y-8,x+6,y);q.closePath()});if(i%3===0)fern(x,y,between(.7,1.6),'#315a50','#4b7461');}
+ // Foreground framing behind the action, not an occluding foreground plane.
+ for(const [x,y,h,w,lean] of [[-18,455,485,50,-8],[808,452,462,53,18]]){trunk(x,y,h,w,'#17383c',lean,true);canopy(x+lean,y-h+75,116,'#1b3b40','#35574d');}
+ // Dappled rays and specks of dust. All static in the background raster.
+ for(const [x,w,dx] of [[252,45,-112],[294,28,90],[339,58,136],[404,32,175]]){const beam=c.createLinearGradient(x,0,x+dx,365);beam.addColorStop(0,'#e4ddaa24');beam.addColorStop(.6,'#e4ddaa10');beam.addColorStop(1,'#e4ddaa00');path(beam,q=>{q.moveTo(x-w/2,0);q.lineTo(x+w/2,0);q.lineTo(x+dx+w*1.25,390);q.lineTo(x+dx-w*1.25,390);q.closePath()})}
+ for(let i=0;i<2200;i++){const x=R()*800,y=R()*460;oval(x,y,between(.25,1.15),between(.25,.7),R()>.55?'#dfdfb210':'#0a293316');}
+ return canvas;
+}
+// Static platform rasters, limited to four geometries from the Clairière. The
+// collision top is exactly y=0 of each canvas: roots and moss go downwards.
+const terrainCache=new Map();
+function terrain(ctx,a){
+ if(!a||a.x<0||a.x+a.w>620||![[620,40],[140,18],[150,18],[80,10]].some(([w,h])=>a.w===w&&a.h===h)||a.moving||a.fragile||a.restoredId)return false;
+ const key=a.w+'x'+a.h;if(!terrainCache.has(key)){
+  const cn=document.createElement('canvas');cn.width=a.w;cn.height=a.h;const g=cn.getContext('2d'),R=random(a.w*239+a.h),w=a.w,h=a.h;
+  const L=(a,b)=>a+(b-a)*R(),poly=(pts,col)=>{g.fillStyle=col;g.beginPath();pts.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.closePath();g.fill()};
+  const line=(x,y,X,Y,col,width=1)=>{g.strokeStyle=col;g.lineWidth=width;g.lineCap='round';g.beginPath();g.moveTo(x,y);g.lineTo(X,Y);g.stroke();};
+  const el=(x,y,rx,ry,col)=>{g.fillStyle=col;g.beginPath();g.ellipse(x,y,rx,ry,0,0,Math.PI*2);g.fill()};
+  // The actual step has a crisp moss ridge; the underside is chipped stone
+  // and bark with dark crevices instead of a generic green rectangle.
+  const base=g.createLinearGradient(0,0,0,h);base.addColorStop(0,'#53614a');base.addColorStop(.30,'#3b4b42');base.addColorStop(1,'#182c32');
+  const edge=[];for(let x=w;x>=0;x-=7)edge.push([x,Math.max(h*.58,h-L(0,h*.25))]);edge.push([0,h*.65]);
+  poly([[0,0],[w,0],...edge],base);
+  g.save();g.beginPath();g.moveTo(0,0);g.lineTo(w,0);edge.forEach(([x,y])=>g.lineTo(x,y));g.closePath();g.clip();
+  for(let y=5;y<h;y+=10){for(let x=-15+(y%3)*7;x<w;x+=L(13,25)){const d=L(12,30),b=L(5,11),colors=['#3c4f44','#46584a','#30483e','#56644c','#273e37'];poly([[x,y+L(-2,3)],[x+d*.55,y-L(1,4)],[x+d,y+L(0,4)],[x+d*.8,y+b],[x+d*.18,y+b+L(0,2)]],colors[Math.floor(R()*colors.length)]);line(x+2,y+2,x+d*.55,y,'#8e9b694c',.8);}}
+  for(let x=8;x<w;x+=L(13,45)){const u=L(5,10),y=L(5,h*.65);line(x,2,x-u*.5,y,'#243b33',2);line(x-u*.5,y,x+L(-5,7),y+3,'#718663',1.3);}
+  g.restore();
+  const moss=g.createLinearGradient(0,0,0,8);moss.addColorStop(0,'#b5cb83');moss.addColorStop(.30,'#86a45e');moss.addColorStop(1,'#506c47');
+  const grassy=[[0,0],[w,0]];for(let x=w;x>=0;x-=3)grassy.push([x,L(3,Math.min(7,h))]);grassy.push([0,5]);poly(grassy,moss);
+  // A continuous top contact line, no grass above the real collision edge.
+  g.fillStyle='#c1cb8d';g.fillRect(0,0,w,1);
+  for(let x=2;x<w-2;x+=L(3,8)){el(x,L(1,4),L(1,2.1),L(.4,1.2),R()>.5?'#b3c18a':'#5d8050');if(h>18&&R()>.91){line(x,4,x+2,L(8,12),'#739369',1.4);el(x+2,9,2,1.6,'#89a471')}}
+  terrainCache.set(key,cn);
+ }
+ ctx.drawImage(terrainCache.get(key),a.x,a.y);return true;
+}
+// A small ambient layer sits behind every actor. Never draw over the player,
+// never change simulation, and omit movement entirely in reduced-motion mode.
+function clearingAtmosphere(ctx,x,width,tick,reduce){
+ if(reduce||!Number.isFinite(tick))return;
+ ctx.save();ctx.translate(x,0);ctx.scale(width/800,1);ctx.beginPath();ctx.rect(0,0,800,460);ctx.clip();
+ for(let i=0;i<19;i++){const q=tick*.017+i*2.37,px=45+(i*137)%708+Math.sin(q*.67)*15,py=75+(i*61)%285+Math.cos(q*.4+i)*7,alpha=.12+.09*(1+Math.sin(q))/2;ctx.fillStyle='rgba(233,237,177,'+alpha+')';ctx.beginPath();ctx.ellipse(px,py,i%6===0?1.6:.8,i%6===0?1.6:.8,0,0,Math.PI*2);ctx.fill();}
+ ctx.restore();
+}
+
 function make(room,restored){
  const [sky,horizon,far,near]=(restored&&restoredThemes[room])||themes[room]||themes.A, h=room==='G'?920:460;
  const canvas=document.createElement('canvas');canvas.width=800;canvas.height=h;
  const c=canvas.getContext('2d');
+ if(room==='A')return clearing(canvas,c);
  function rect(x,y,w,h,col){c.fillStyle=col;c.fillRect(x,y,w,h);}
  function poly(points,col){c.fillStyle=col;c.beginPath();points.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath();c.fill();}
  function ellipse(x,y,rx,ry,col){c.fillStyle=col;c.beginPath();c.ellipse(x,y,rx,ry,0,0,Math.PI*2);c.fill();}
@@ -29,10 +134,6 @@ function make(room,restored){
  function arch(x,y,w,height,col){
   c.strokeStyle=col;c.lineWidth=15;c.beginPath();c.moveTo(x-w/2,y);c.lineTo(x-w/2,y-height+w/2);c.arc(x,y-height+w/2,w/2,Math.PI,0);c.lineTo(x+w/2,y);c.stroke();
   rect(x-w/2-13,y-12,26,12,col);rect(x+w/2-13,y-12,26,12,col);
- }
- function tree(x,y,s,col){
-  poly([[x-12*s,y],[x-8*s,y-135*s],[x-22*s,y-181*s],[x-5*s,y-159*s],[x+5*s,y-213*s],[x+12*s,y-159*s],[x+36*s,y-183*s],[x+13*s,y-133*s],[x+17*s,y]],col);
-  for(const [a,b,r] of [[-31,-181,33],[8,-210,45],[40,-184,40],[-8,-172,50]])ellipse(x+a*s,y+b*s,r*s,24*s,col);
  }
  function foliage(x,y,s,col){
   ellipse(x,y,42*s,24*s,col);ellipse(x-33*s,y+8*s,28*s,19*s,col);ellipse(x+34*s,y+5*s,29*s,19*s,col);
@@ -43,10 +144,7 @@ function make(room,restored){
  }
  // Une silhouette distante continue, distincte du sol physique.
  if(room!=='G')poly([[0,460],[0,275],[80,220],[170,270],[270,175],[385,258],[475,200],[600,248],[698,185],[800,250],[800,460]],far);
- if(room==='A'){
-  for(let i=0;i<7;i++)tree(35+i*125,430,.92+(i%3)*.17,near);
-  for(let i=0;i<8;i++)foliage(45+i*110,425,.78,near);
- }else if(room==='R'){
+ if(room==='R'){
   for(const [x,w,height] of [[115,126,185],[300,144,238],[515,158,213],[735,128,172]])arch(x,430,w,height,near);
   for(const x of [70,365,635])stroke([[x-36,430],[x,360],[x+21,313],[x+7,250],[x+43,205]],'#3a5146',13);
  }else if(room==='C'){
@@ -135,5 +233,5 @@ function seam(ctx,left,right,x,leftRestored,rightRestored){
  }
  ctx.drawImage(entry.canvas,x-48,0);
 }
-root.AcademyForestArt=Object.freeze({draw,seam});
+root.AcademyForestArt=Object.freeze({draw,seam,terrain,clearingAtmosphere});
 })(window);

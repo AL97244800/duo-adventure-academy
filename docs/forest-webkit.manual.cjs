@@ -28,23 +28,26 @@ const sentinels=ns?['academy-game04','academy-touch-preferences-v1:legacy','acad
     await p.clock.pauseAt(new Date(2026,11,29,12,0,1));
     await p.goto(base+'/');
     await p.locator('#homePlay').tap();await p.clock.runFor(300);
+    const compact=await p.locator('#duo11').getAttribute('data-compact-controls')==='true';
+    const available=p.locator('#runeInteract:not([hidden])');
+    const openJournal=async()=>{if(await p.locator('#journal').isVisible()){await p.locator('#journal').tap();return p.locator('#journalClose')}await p.locator('#inventory').tap();await p.locator('[data-grimoire-tab=journal]').tap();return p.locator('#collectionClose')};
     const snap=()=>p.evaluate(key=>{window.dispatchEvent(new Event('pagehide'));return JSON.parse(localStorage.getItem(key))},saveKey);
     const items=await p.evaluate(()=>[...document.querySelectorAll('#gameToolbar button,#controls button')].filter(el=>el.getClientRects().length&&!el.hidden).map(el=>{
      const r=el.getBoundingClientRect(),at=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);
      return {id:el.id||el.dataset.k,width:r.width,height:r.height,within:r.x>=-1&&r.y>=-1&&r.right<=innerWidth+1&&r.bottom<=innerHeight+1,hit:at===el||el.contains(at)};
     }));
-    expect(items.filter(i=>['virtualJoystick','r','g','w','f'].includes(i.id))).toHaveLength(5);
+    expect(items.filter(i=>['virtualJoystick','r','g','w','f'].includes(i.id))).toHaveLength(5);expect(items).toHaveLength(compact?8:10);
     for(const i of items){expect(i.width,i.id).toBeGreaterThanOrEqual(44);expect(i.height,i.id).toBeGreaterThanOrEqual(44);expect(i.within,i.id).toBe(true);expect(i.hit,i.id).toBe(true)}
     const stick=p.locator('#virtualJoystick'),a=p.locator('.touch-action-a'),b=p.locator('.touch-action-b');
     await expect(stick).toBeVisible();await expect(p.locator('#touchDpad')).toBeHidden();
     const rect=await stick.boundingBox(),before=(await snap()).world.hero;
     await p.mouse.move(rect.x+rect.width*.85,rect.y+rect.height*.5);await p.mouse.down();
     await expect(stick).toHaveClass(/held/);
-    for(let i=0;i<30&&!await p.locator('#runeInteract').isVisible();i++)await p.clock.runFor(50);
+    for(let i=0;i<30&&(await available.count())===0;i++)await p.clock.runFor(50);
     await p.mouse.up();await expect(stick).not.toHaveClass(/held/);
     const moved=(await snap()).world.hero;
     expect(moved.x).toBeGreaterThan(before.x+10);
-    await expect(p.locator('#runeInteract')).toBeVisible();
+    await expect(available).toHaveCount(1);if(compact){await expect(p.locator('#runeInteract')).toBeHidden();await expect(a).toHaveAttribute('data-context-ready','true')}else await expect(p.locator('#runeInteract')).toBeVisible();
     await a.tap();await expect(p.locator('#runeChoices')).toBeVisible();
     await p.locator('#runeClose').tap();await p.clock.runFor(200);
     const preJump=(await snap()).world.hero;
@@ -68,7 +71,7 @@ const sentinels=ns?['academy-game04','academy-touch-preferences-v1:legacy','acad
     await expect(preferences.locator('#touchLayout')).toHaveValue('dpad');
     await preferences.locator('#touchPreferencesReset').tap();
     await p.locator('#homePlay').tap();await expect(stick).toBeVisible();
-    await p.locator('#journal').tap();await expect(p.locator('#questText')).toContainText('20 pièces');await p.locator('#journalClose').tap();
+    let closeJournal=await openJournal();await expect(p.locator('#questText')).toContainText('20 pièces');await closeJournal.tap();
     await p.locator('#noki').tap();await p.locator('#schoolPlume').tap();
     const answer=await p.evaluate(()=>{
      const v=document.querySelector('#schoolQuestion .cueVerb strong')?.textContent,t=document.querySelector('#schoolQuestion .cueTense strong')?.textContent,person=document.querySelector('#schoolQuestion .cuePerson strong')?.textContent;
@@ -77,8 +80,8 @@ const sentinels=ns?['academy-game04','academy-touch-preferences-v1:legacy','acad
     expect(answer).toBeTruthy();await p.locator('#schoolAnswer').fill(answer);await p.locator('#schoolValidate').tap();
     await expect(p.locator('#masteryPoints')).toContainText('2/16');await p.locator('#schoolClose').tap();
     const afterSchool=(await snap()).money;
-    await p.reload();await p.locator('#homePlay').tap();await p.locator('#journal').tap();
-    await expect(p.locator('#questText')).toContainText('2/16');await expect(p.locator('#questText')).toContainText('Portefeuille : '+afterSchool+' pièces');await p.locator('#journalClose').tap();
+    await p.reload();await p.locator('#homePlay').tap();closeJournal=await openJournal();
+    await expect(p.locator('#questText')).toContainText('2/16');await expect(p.locator('#questText')).toContainText('Portefeuille : '+afterSchool+' pièces');await closeJournal.tap();
     await p.locator('#gameMenu').tap();await p.getByRole('button',{name:'✦ Grimoire des pouvoirs'}).tap();
     await expect(p.locator('#grimoirePlume')).toBeVisible();
     await p.locator('[data-grimoire-tab="map"]').tap();await expect(p.locator('[data-room="A"]')).toBeVisible();

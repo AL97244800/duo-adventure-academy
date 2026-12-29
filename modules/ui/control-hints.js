@@ -7,7 +7,7 @@
  const touch={move:'◀ / ▶',jump:'↑ Saut',attack:'⚔ Attaque',interact:'Examiner à l’écran',dash:'⚡ Ruée',doubleJump:'↑ Saut, puis à nouveau en vol'};
  const standard={'move':'Stick gauche / croix',jump:'Bouton du bas',attack:'Bouton de gauche',interact:'Bouton de droite',dash:'Bouton du haut / épaule droite',doubleJump:'Bouton du bas, puis à nouveau en vol'};
  Object.assign(keyboard,{down:'↓ ou S',school:'E',inventory:'I',journal:'J',map:'M',menu:'Tab jusqu’au bouton Menu, puis Entrée',shop:'B'});
- Object.assign(touch,{down:'↓ Bas',school:'Noki à l’écran',inventory:'Sac à l’écran',journal:'Journal à l’écran',map:'Carte à l’écran',menu:'Menu à l’écran',shop:'Menu → Boutique'});
+ Object.assign(touch,{down:'↓ Bas',school:'Noki à l’écran',inventory:'Grimoire → Inventaire',journal:'Grimoire → Journal',map:'Grimoire → Carte',menu:'Menu à l’écran',shop:'Menu → Boutique'});
  Object.assign(standard,{down:'Stick / croix vers le bas',school:'Clic du stick gauche',inventory:'Épaule gauche',journal:'Gâchette gauche',map:'Menu → Carte',menu:'Bouton de menu (Start)',shop:'Menu → Boutique'});
  const compact={
    keyboard:{down:'Bas',jump:'↑ / Z',attack:'F',interact:'R',dash:'G',doubleJump:'↑ / Z ×2'},

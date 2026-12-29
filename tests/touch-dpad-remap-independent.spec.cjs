@@ -1,3 +1,4 @@
+const {available}=require('./hud-test-helpers.cjs');
 const {test,expect}=require('@playwright/test');
 // Independent integration proof: choose the alternate real controls, exchange two
 // button assignments via the settings UI, then make the actual mapped gestures.
@@ -15,8 +16,8 @@ test('Croix tactile et boutons réassignés : vrai déplacement, vraie interacti
  const start=await hero();
  const right=page.locator('#touchDpad [data-k=d]'),r=await right.boundingBox();const cdp=await ctx.newCDPSession(page);
  await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:r.x+r.width/2,y:r.y+r.height/2}]});
- try{await expect(right).toHaveClass(/held/);for(let i=0;i<80&& !await page.locator('#runeInteract').isVisible();i++)await page.clock.runFor(50)}finally{await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]})}
- await expect(page.locator('#runeInteract')).toBeVisible();await page.clock.runFor(100);expect((await hero()).x).toBeGreaterThan(start.x+20);
+ try{await expect(right).toHaveClass(/held/);for(let i=0;i<80&& (await available(page).count())===0;i++)await page.clock.runFor(50)}finally{await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]})}
+ await expect(available(page)).toHaveCount(1);await page.clock.runFor(100);expect((await hero()).x).toBeGreaterThan(start.x+20);
  await expect(page.locator('#controls .touch-action-a')).toHaveAttribute('data-k','w');await expect(page.locator('#controls .touch-action-b')).toHaveAttribute('data-k','r');
  await page.locator('#controls .touch-action-b').tap();await page.clock.runFor(100);await expect(page.locator('#runeChoices')).toBeVisible();await page.locator('#runeClose').tap();await page.clock.runFor(500);
  const floor=await hero();

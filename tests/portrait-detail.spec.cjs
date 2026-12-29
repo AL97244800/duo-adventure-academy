@@ -1,13 +1,11 @@
 const {test,expect}=require('@playwright/test');
 async function observeNoki(p){
  await p.addInitScript(()=>{
-  const original=CanvasRenderingContext2D.prototype.fillText;
-  CanvasRenderingContext2D.prototype.fillText=function(t,x,y,...args){
-   if(t==='Noki'&&this.canvas.width===800&&this.canvas.height===460){
-    const m=this.getTransform();
-    window.drawnNoki={x:m.a*x+m.c*(y-27)+m.e,y:m.b*x+m.d*(y-27)+m.f};
-   }
-   return original.call(this,t,x,y,...args);
+  const original=CanvasRenderingContext2D.prototype.createRadialGradient;
+  // Real lantern halo anchor, no dependence on the removed nameplate.
+  CanvasRenderingContext2D.prototype.createRadialGradient=function(x,y,r,x2,y2,r2){
+   if(r===3&&(r2===19||r2===24)&&this.canvas.width===800&&this.canvas.height===460)window.drawnNoki={x,y};
+   return original.call(this,x,y,r,x2,y2,r2);
   };
  });
 }
@@ -31,10 +29,10 @@ for(const viewport of [{width:320,height:568},{width:667,height:375},{width:844,
   const hold=async(key,ms)=>{const r=await p.locator('#virtualJoystick').boundingBox();
    await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:r.x+r.width*(key==='a'?.15:key==='d'?.85:.5),y:r.y+r.height*(key==='s'?.85:.5)}]});
    try{await p.clock.runFor(ms)}finally{await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]})}};
-  const examiner=p.locator('#runeInteract');for(let i=0;i<60&&!await examiner.isVisible();i++)await hold('d',40);
-  await expect(examiner).toBeVisible();
-  const exam=await p.locator('#runeInteract').boundingBox();expect(exam.height).toBeGreaterThanOrEqual(44);expect(exam.width).toBeGreaterThanOrEqual(44);
-  expect(await p.locator('#runeInteract').evaluate(e=>{const r=e.getBoundingClientRect(),at=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return e.contains(at)})).toBe(true);
+  const examiner=p.locator('#runeInteract:not([hidden])'),action=p.locator('#controls .pad.action [data-k=r]');for(let i=0;i<60&&(await examiner.count())===0;i++)await hold('d',40);
+  await expect(examiner).toHaveCount(1);await expect(action).toHaveAttribute('data-context-ready','true');
+  const exam=await action.boundingBox();expect(exam.height).toBeGreaterThanOrEqual(44);expect(exam.width).toBeGreaterThanOrEqual(44);
+  expect(await action.evaluate(e=>{const r=e.getBoundingClientRect(),at=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return e.contains(at)})).toBe(true);
   // Les indications peuvent disparaître pendant l'approche, mais leur zone
   // réservée reste sous la barre et ne modifie pas le cadre.
   const gap=await p.evaluate(()=>document.querySelector('#message').getBoundingClientRect().top-document.querySelector('#gameToolbar').getBoundingClientRect().bottom);expect(gap).toBeGreaterThanOrEqual(0);

@@ -55,12 +55,19 @@ for(const [room,x,y,phrases] of [
   await page.addInitScript(()=>{
    const raw=sessionStorage.getItem('test-fixture-labels');
    if(raw){sessionStorage.removeItem('test-fixture-labels');localStorage.setItem('academy-game04',raw)}
-   const old=CanvasRenderingContext2D.prototype.fillText;let frame=[];
+   const old=CanvasRenderingContext2D.prototype.fillText,paint=CanvasRenderingContext2D.prototype.fill,gradient=CanvasRenderingContext2D.prototype.createRadialGradient;let frame=[];
    window.worldLabelFrame=[];
+   CanvasRenderingContext2D.prototype.fill=function(...args){
+    if(this.canvas.width===800&&this.canvas.height===460&&this.fillStyle==='#254a71'){const m=this.getTransform();window.worldLabelFrame=frame;frame=[{t:'heroAnchor',x:m.e,y:m.f-37}]}
+    return paint.apply(this,args)
+   };
+   CanvasRenderingContext2D.prototype.createRadialGradient=function(x,y,r,x2,y2,r2){
+    if(this.canvas.width===800&&this.canvas.height===460&&r===3&&(r2===19||r2===24))frame.push({t:'companionAnchor',x,y:y+27});
+    return gradient.call(this,x,y,r,x2,y2,r2)
+   };
    CanvasRenderingContext2D.prototype.fillText=function(t,x,y,...args){
     if(this.canvas.width===800&&this.canvas.height===460&&typeof t==='string'){
      const m=this.getTransform(),w=this.measureText(t).width,cx=m.a*x+m.c*y+m.e,cy=m.b*x+m.d*y+m.f;
-     if(t==='J1'){window.worldLabelFrame=frame;frame=[]}
      frame.push({t,x:cx,y:cy,left:cx-w/2,right:cx+w/2});
     }
     return old.call(this,t,x,y,...args)
@@ -79,10 +86,10 @@ for(const [room,x,y,phrases] of [
   const results=await statements(),frame=await page.evaluate(()=>window.worldLabelFrame);
   const rendered=frame.map(r=>r.t).join(' ');for(const remote of ['Pousse la caisse sur la plaque','F · Frappe le cristal','Bas · plaque de Noki','Dernière clairière avant la falaise'])expect(rendered).not.toContain(remote);
   for(const rows of results){for(const row of rows){expect(row.left).toBeGreaterThanOrEqual(8);expect(row.right).toBeLessThanOrEqual(792);expect(row.y).toBeGreaterThan(32);expect(row.y).toBeLessThan(444)}}
-  const actors=frame.filter(r=>r.t==='J1'||r.t==='Noki');
+  const actors=frame.filter(r=>r.t==='heroAnchor'||r.t==='companionAnchor');
   expect(actors.length).toBeGreaterThanOrEqual(2);
   for(const rows of results)for(const row of rows)for(const actor of actors){
-   const area=actor.t==='Noki'?{left:actor.x-33,right:actor.x+33,top:actor.y-60,bottom:actor.y+8}:{left:actor.x-29,right:actor.x+29,top:actor.y-9,bottom:actor.y+59};
+   const area=actor.t==='companionAnchor'?{left:actor.x-33,right:actor.x+33,top:actor.y-60,bottom:actor.y+8}:{left:actor.x-29,right:actor.x+29,top:actor.y-9,bottom:actor.y+59};
    expect(row.right<=area.left||row.left>=area.right||row.y<=area.top||row.y-13>=area.bottom).toBe(true);
   }
   await page.locator('#duo11>canvas').screenshot({path:info.outputPath(room+'.png')});

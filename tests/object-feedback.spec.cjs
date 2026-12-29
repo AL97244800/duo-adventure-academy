@@ -13,7 +13,7 @@ test('Essence identifiée à vie pleine, collecte réelle, gain exact et conserv
  if(process.env.ACADEMY_OBJECT_SCREENSHOTS)await page.screenshot({fullPage:true,path:process.env.ACADEMY_OBJECT_SCREENSHOTS+'/essence-vie-pleine.png'});
  expect((await observe(page)).world.loot.find(a=>a.j===heal.j&&a.kind==='heal').got).toBe(false);
  await place(page,heal,40);
- await expect(page.locator('#message')).toContainText('Essence absorbée : +35 PV');
+ await expect(page.locator('#pickupAnnouncement')).toContainText('Essence absorbée : +35 PV');await expect(page.locator('#pickupFeedback')).toBeVisible();await expect(page.locator('#pickupFeedback')).toHaveText('♥ +35 PV');
  if(process.env.ACADEMY_OBJECT_SCREENSHOTS)await page.screenshot({fullPage:true,path:process.env.ACADEMY_OBJECT_SCREENSHOTS+'/essence-collectee.png'});
  const collected=await observe(page);expect(collected.world.hero.hp).toBe(75);expect(collected.world.loot.find(a=>a.j===heal.j&&a.kind==='heal').got).toBe(true);
  await page.reload();await page.clock.runFor(250);
