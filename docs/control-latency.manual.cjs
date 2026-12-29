@@ -3,43 +3,48 @@
 // le compositing/écran, ni la manette réelle, et ne constitue pas un seuil CI.
 // Servir le répertoire du jeu : python3 -m http.server 8096 --bind 127.0.0.1
 // ACADEMY_LATENCY_BASELINE=/chemin/index-avant.html node docs/control-latency.manual.cjs
-// ACADEMY_LATENCY_AFTER=/chemin/index-candidat.html facultatif ; modules identiques.
+// ACADEMY_LATENCY_AFTER=/chemin/index-candidat.html facultatif ; modules identiques
+// sauf serveur distinct ACADEMY_LATENCY_AFTER_URL. ACADEMY_ABBA=1 pour A/B/B/A,
+// ACADEMY_LATENCY_FILTER=Téléphone, ACADEMY_TRIALS=2 facultatifs.
 // Observateur ajouté au HTML en mémoire, pas d'instrumentation du jeu publié.
 const {chromium}=require('playwright');
 const fs=require('node:fs');
-const base=process.env.ACADEMY_URL||'http://127.0.0.1:8096';
+const baseline=process.env.ACADEMY_URL||'http://127.0.0.1:8096',candidate=process.env.ACADEMY_LATENCY_AFTER_URL||baseline;
 if(!process.env.ACADEMY_LATENCY_BASELINE)throw Error('Indiquer ACADEMY_LATENCY_BASELINE (HTML avant correction)');
 const before=fs.readFileSync(process.env.ACADEMY_LATENCY_BASELINE,'utf8'),after=fs.readFileSync(process.env.ACADEMY_LATENCY_AFTER||require('path').join(__dirname,'../index.html'),'utf8');
 // Test-only observer appended inside the actual frame, after render; no new game state writes.
 const frame='function frame(t){pollPads();updateTutorialHint();';
 const end='draw();drawPortraitDetail();if(root.isConnected)requestAnimationFrame(frame)';
-const observe=`draw();drawPortraitDetail();window.__probe?.frame({x:P[0].x,y:P[0].y,vx:P[0].vx,vy:P[0].vy,face:P[0].face,slash:P[0].slash,ground:P[0].ground,tick,screenX:P[0].x-cam},t,performance.now()-probeBegin);if(root.isConnected)requestAnimationFrame(frame)`;
-function source(s){if(!s.includes(frame)||!s.includes(end))throw Error('instrumentation anchors');return s.replace(frame,'function frame(t){const probeBegin=performance.now();pollPads();updateTutorialHint();').replace(end,observe)}
+const observe=`const probeDraw=performance.now();draw();drawPortraitDetail();window.__probe?.frame({x:P[0].x,y:P[0].y,vx:P[0].vx,vy:P[0].vy,face:P[0].face,slash:P[0].slash,ground:P[0].ground,tick,screenX:P[0].x-cam},t,performance.now()-probeBegin,performance.now()-probeDraw);if(root.isConnected)requestAnimationFrame(frame)`;
+function source(s){if(!s.includes(frame)||!s.includes(end))throw Error('instrumentation anchors');return s.replace(frame,'function frame(t){const probeBegin=performance.now();pollPads();updateTutorialHint();').replace(end,observe).replace('function restoreAcademy(){','const probeSaveOrig=saveAcademy;saveAcademy=function(...args){const began=performance.now();try{return probeSaveOrig.apply(this,args)}finally{window.__probe?.save(performance.now()-began)}};function restoreAcademy(){')}
 const init=({pad})=>{
- let current=null,last=null,frames=[],pending=null,records=[],mutations={hud:0,rune:0,score:0},idle=null;
+ let current=null,last=null,frames=[],pending=null,records=[],mutations={hud:0,rune:0,score:0},saves=[],idle=null;
  function mark(){if(pending&&!pending.t){pending.t=performance.now();pending.base=last}}
  window.addEventListener('keydown',mark,true);window.addEventListener('pointerdown',mark,true);window.addEventListener('pointermove',e=>{if(pending?.action==='reverse'&&e.buttons)mark()},true);
  window.__probe={
   arm(action){pending={action,base:null,t:null,delays:{}}},mark,
-  frame(s,t,cpu){if(last&&idle)frames.push({gap:t-last.t,cpu});last={...s,t};if(!pending||pending.t===null||!pending.base)return;
+  save(ms){if(idle)saves.push(ms)},
+  frame(s,t,cpu,drawCpu){if(last&&idle)frames.push({gap:t-last.t,cpu,drawCpu});last={...s,t};if(!pending||pending.t===null||!pending.base)return;
    const p=pending,b=p.base,delay=performance.now()-p.t;
    const event={
     move:s.x>b.x+.8,reverse:s.face===-1,jump:s.y<b.y-2&&s.vy<0,attack:s.slash>0,
     simultaneous:s.y<b.y-2&&s.vy<0&&s.slash>0
    }[p.action];
-   if(event&&p.delays.first===undefined)p.delays.first=delay;
-   if(p.action==='reverse'&&s.vx<-.2&&p.delays.reverse===undefined)p.delays.reverse=delay;
+   if(delay<=500&&event&&p.delays.first===undefined)p.delays.first=delay;
+   if(delay<=500&&p.action==='reverse'&&s.vx<-.2&&p.delays.reverse===undefined)p.delays.reverse=delay;
    if(delay>500||p.delays.first!==undefined&&(p.action!=='reverse'||p.delays.reverse!==undefined)){records.push({action:p.action,...p.delays});pending=null}
   },
-  begin(){frames=[];records=[];mutations={hud:0,rune:0,score:0};idle=performance.now();for(const [id,key] of [['h0','hud'],['runeInteract','rune'],['score','score']]){const e=document.getElementById(id);if(e)new MutationObserver(ms=>{mutations[key]+=ms.length}).observe(e,{childList:true,subtree:true,attributes:true,characterData:true})}},
-  read(){return{last,frames,records,mutations,pending}}
+  begin(){frames=[];records=[];saves=[];mutations={hud:0,rune:0,score:0};idle=performance.now();for(const [id,key] of [['h0','hud'],['runeInteract','rune'],['score','score']]){const e=document.getElementById(id);if(e)new MutationObserver(ms=>{mutations[key]+=ms.length}).observe(e,{childList:true,subtree:true,attributes:true,characterData:true})}},
+  read(){return{last,frames,records,mutations,pending,saves}}
  };
  if(pad){const state={axis:0,jump:false,attack:false};window.__pad=(axis,jump=false,attack=false)=>{state.axis=axis;state.jump=jump;state.attack=attack;window.__probe.mark()};Object.defineProperty(navigator,'getGamepads',{configurable:true,value:()=>[{index:0,id:'Simulation manette standard',mapping:'standard',connected:true,axes:[state.axis,0,0,0],buttons:Array.from({length:17},(_,i)=>({pressed:i===0&&state.jump||i===2&&state.attack,value:i===0&&state.jump||i===2&&state.attack?1:0,touched:false}))}]}) }
 };
 const q=(xs,f)=>{if(!xs.length)return null;xs=[...xs].sort((a,b)=>a-b);return Math.round(xs[Math.min(xs.length-1,Math.floor(xs.length*f))]*10)/10};
 (async()=>{const browser=await chromium.launch();try{
  for(const config of [{name:'PC clavier',w:1366,h:768,touch:false,throttle:1},{name:'Téléphone paysage tactile',w:844,h:390,touch:true,throttle:1},{name:'Tablette paysage tactile',w:1024,h:768,touch:true,throttle:1},{name:'Manette standard simulée',w:1366,h:768,pad:true,touch:false,throttle:1},{name:'Téléphone CPU x4 simulé',w:844,h:390,touch:true,throttle:4}]){
- for (const [label,html] of [['avant',before],['après',after]]){
+ if(process.env.ACADEMY_LATENCY_FILTER&&!config.name.includes(process.env.ACADEMY_LATENCY_FILTER))continue;
+ for (const [label,html] of (process.env.ACADEMY_ABBA==='1'?[['avant A1',before],['après B1',after],['après B2',after],['avant A2',before]]:[['avant',before],['après',after]])){
+ const base=label.startsWith('avant')?baseline:candidate;
  const context=await browser.newContext({viewport:{width:config.w,height:config.h},isMobile:config.touch,hasTouch:config.touch,deviceScaleFactor:config.touch?2:1});
  try{
  const p=await context.newPage();await p.addInitScript(init,{pad:config.pad});await p.route('**/*',r=>{if(r.request().url()===base+'/?autoplay=1')return r.fulfill({contentType:'text/html; charset=utf-8',body:source(html)});if(!r.request().url().startsWith(base+'/'))return r.abort();return r.continue()});
@@ -64,7 +69,7 @@ const q=(xs,f)=>{if(!xs.length)return null;xs=[...xs].sort((a,b)=>a-b);return Ma
  };
  const release=async(action)=>{if(config.touch){points=[];await touch('touchEnd',[])}else if(config.pad){await pad(0)}else{for(const k of ['a','d','w','f'])await p.keyboard.up(k)}};
  await p.evaluate(()=>window.__probe.begin());await pause(600);
- for(let i=0;i<3;i++){
+ for(let i=0;i<Math.max(1,Math.min(10,Number(process.env.ACADEMY_TRIALS)||3));i++){
   await perform('move');await pause(220);await perform('reverse');await pause(140);await release('reverse');await pause(170);
   await perform('jump');await pause(80);await release('jump');await pause(1000);
   await perform('attack');await pause(80);await release('attack');await pause(430);
@@ -72,8 +77,8 @@ const q=(xs,f)=>{if(!xs.length)return null;xs=[...xs].sort((a,b)=>a-b);return Ma
  }
  const r=await read(),gaps=r.frames.map(x=>x.gap).filter(x=>x>0),cpu=r.frames.map(x=>x.cpu),stats={};
  for(const a of ['move','reverse','jump','attack','simultaneous']){const values=r.records.filter(x=>x.action===a&&x.first!==undefined).map(x=>x.first);stats[a]={n:values.length,p50:q(values,.5),p95:q(values,.95),max:q(values,1)}}
- const reverse=r.records.filter(x=>x.action==='reverse'&&x.reverse!==undefined).map(x=>x.reverse);
- console.log(JSON.stringify({config:config.name,label,throttle:config.throttle,frames:gaps.length,fps:Math.round(1000*gaps.length/gaps.reduce((s,x)=>s+x,0)*10)/10,gap95:q(gaps,.95),cpu50:q(cpu,.5),cpu95:q(cpu,.95),mutations:r.mutations,latence:stats,inversionPhysique95:q(reverse,.95),errors}));
+ const draw=r.frames.map(x=>x.drawCpu);const reverse=r.records.filter(x=>x.action==='reverse'&&x.reverse!==undefined).map(x=>x.reverse);
+ console.log(JSON.stringify({config:config.name,label,throttle:config.throttle,frames:gaps.length,fps:Math.round(1000*gaps.length/gaps.reduce((s,x)=>s+x,0)*10)/10,gap95:q(gaps,.95),cpu50:q(cpu,.5),cpu95:q(cpu,.95),draw50:q(draw,.5),draw95:q(draw,.95),saves:{n:r.saves.length,p50:q(r.saves,.5),max:q(r.saves,1)},mutations:r.mutations,latence:stats,inversionPhysique95:q(reverse,.95),errors}));
  }catch(e){console.error(config.name,label,e.message);process.exitCode=1}finally{await context.close()}
  }
  }

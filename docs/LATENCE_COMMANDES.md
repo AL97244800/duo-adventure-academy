@@ -66,3 +66,37 @@ Réduction fill PC ~19,6 %, stroke ~17,7 %, translate ~70,6 % ; sur téléphone 
 - Horloge réelle, viewport mobile 844×390, événements CDP `isTrusted` : 10/10 taps avant entièrement entre deux ticks (durées reçues 1–7ms), **0/10 mouvements**. Après correctif 10/10 taps entre deux ticks (0,9–30,4 ms sous contention), **10/10 mouvements**, déplacement observé 4,21–4,29 unités incluant le freinage historique. Observation après attente 130 ms, donc ces valeurs ne mesurent pas la latence de la première image. Script `docs/control-short-tap.manual.cjs`. Aucun vrai doigt ou manette.
 
 Cibles 60 FPS et <50 ms conditionnelles, **non validées matériellement**. Un vrai test adulte avec iPhone/tablette/manette et une répétition calme de la mesure instrumentée restent nécessaires, ainsi qu'une estimation de la durée sauvegarde et un profil de qualité graphique légère avant d'activer des effets lourds. 0 €, aucune donnée enfant.
+
+### Vérification version intégrée directive25–26 (0.8p candidat) en concurrence
+
+Comparaison **0.8o contre version intégrée** (rendu Clairière, HUD, caméra et latence modifiés), deux serveurs servant chacun ses modules, 844×390 CDP, ordre A/B/B/A, deux essais par action. Ne permet pas d'isoler le cache et le culling. Plusieurs agents/captures Chromium simultanés : les deux références A sont elles-mêmes très différentes. Ne pas utiliser comme preuve de seuil.
+
+| Série | FPS | rAF q95 | CPU callback q50 / q95 | Max move / retour face / vx | Max saut / attaque / simultané | Mutations HUD / score / Examiner |
+|---|---:|---:|---:|---:|---:|---:|
+| avant A1 | 12.4 | 200.1 | 13.9 / 88 | 23.1 / 10.4 / 10.4 | 63.1 / 32.5 / 164.5 | 236 / 236 / 372 |
+| après B1 | 6.2 | 583.4 | 25.2 / 242.7 | 471.2 / 26.7 / 26.7 | 89.3 / 172.3 / 225.3 | 15 / 1 / 12 |
+| après B2 | 14.1 | 216.6 | 13.7 / 79.2 | 32.4 / 17.5 / 51.9 | 88.7 / 397.4 / 36.7 | 2 / 1 / 2 |
+| avant A2 | 7.7 | 400 | 13.8 / 174.2 | 112.6 / 23.9 / 23.9 | 19.3 / 66.9 / 139.5 | 255 / 255 / 288 |
+
+3/3 tests ciblés sur copie intégrée en deux exécutions. Premier passage : PC HUD/inversion/B-Y et tactile B-Y verts, 3e test timeout strict 30s durant fermeture navigateur ; retest 3e avec délai d'exécution de 90s sous charge (33,6s effectifs, assertions inchangées) vert. Test deterministe ne valide pas 60FPS ou <50ms réels. Le candidat ne doit pas être annoncé validé pour le confort ni publié à ce stade uniquement sur ces mesures.
+
+## Prochaine tranche performance (pas activée automatiquement)
+
+Proposer d'abord une option locale « Effets graphiques : standard / légers » (persistante séparément du profil pédagogique), puis mesurer les effets optionnels un par un. En léger : réduire densité d'ornements animés et particules, désactiver halos/ombres décoratifs coûteux, conserver textures statiques mises en cache et **toutes** télégraphies/indices/états d'objets, collisions, échelle et dimensions du champ. Le mode « mouvement réduit » garde son intention d'accessibilité distincte. Un mode automatique adaptatif ne doit être envisagé qu'après un choix manuel éprouvé : mesurer une fenêtre de plusieurs secondes, seuils/hystérésis pour ne pas osciller, aucune variation intempestive de zoom, pas de dégradation silencieuse du rendu essentiel ; toujours possibilité de verrouiller un niveau. Le travail de rendu ne doit jamais augmenter le temps entre lecture des entrées et intégration du tick. Vérifier également l'impact du stockage synchrone sur gros profils fictifs et sur appareils propriétaires, avant toute modification d'architecture de sauvegarde.
+
+### Retest séquentiel sans les autres navigateurs Noki, A/B/B/A 844×390 (soir même)
+
+Après fermeture des navigateurs de tous les autres agents, mesurer de nouveau en horloge réelle (hôte cloud potentiellement partagé avec infrastructure externe). Même navigateur Chromium headless, deux essais par action et condition, versions A 0.8o et B intégrée 0.8p (index du candidat identique hors deux caractères du titre de version, module forest-art identique). Mesure du CPU du callback rAF complet et du dessin seul ; appel `saveAcademy` enveloppé uniquement dans le HTML d'observation, temps synchrone complet (pas la durée du stockage seul). Aucune correction de sauvegarde mise en jeu.
+
+| Série | FPS | rAF q95 | CPU callback q50/q95 | Dessin q50/q95 | Nb saves ; médiane/max ms | Max move/face/vx | Max saut/attaque/simultané |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| avant A1 | 38.8 | 50.1 | 5.1/17.7 | 4.4/15.4 | 6 ; 6.4/22.7 | 14.6/6/18.7 | 15.1/12.7/10.8 |
+| après B1 | 46 | 33.4 | 5.1/14.4 | 4.1/11.9 | 5 ; 4.5/32.6 | 11/11/11 | 13.9/12.4/11.7 |
+| après B2 | 48.6 | 33.3 | 4.2/12.3 | 3.4/10.9 | 5 ; 4.7/44.8 | 39.2/10.6/27.4 | 44.6/11.1/17.7 |
+| avant A2 | 47.3 | 49.9 | 5.5/14.4 | 4.8/12.6 | 5 ; 3.6/8.1 | 7.3/4.5/21 | 15.5/18.9/25.4 |
+
+Résultats indicatifs : les séries B ont des cadences 46–48,6 fps vs A 38,8–47,3 fps, intervalles q95 ~33 ms vs ~50 ms ; pas de dégradation temporelle mise en évidence dans ce petit test local. Le callback CPU q95 candidat 12,3–14,4 ms respecte ici le budget **CPU** de 16,7 ms, mais ce n'est pas le budget complet navigateur/écran. La cadence cible 60 FPS n'est pas atteinte. Les 20 actions de B échantillonnées ont toutes une réaction dessinée <50 ms (max 44,6 ms), comme celles de A max 25,4 ms ; petit échantillon de deux essais par action et série, aucune amélioration de latence générale revendiquée, aucune mesure physique doigt→écran. Correction objectivée spécifique : tap directionnel bref auparavant perdu (0/10→10/10) et travail de rendu/DOM éliminé.
+
+Les sauvegardes médianes de profils fictifs courts sont de 3,6 à 6,4 ms, quelques appels dépassent ponctuellement un budget 16,7 ms et jusqu'à 44,8 ms. Cela démontre qu'une sauvegarde synchrone peut occuper le thread principal assez longtemps pour retarder un frame, sans prouver qu'elle explique la latence perçue par Anthony ou les pics d'une action particulière. Ne pas réduire fréquence ni protections : mesurer la corrélation frame/sauvegarde et de vrais profils fictifs plus lourds sur les appareils adultes.
+
+Aucun P0/P1 de commande démontré dans le clone corrigé par tests fonctionnels ; validation physique indispensable. Pas de test enfant ni donnée réelle ni nouvelle dépense.
