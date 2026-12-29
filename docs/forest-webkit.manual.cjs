@@ -11,7 +11,7 @@ const ns=process.env.ACADEMY_BUNDLE_NAMESPACE||'';
 const storagePrefix=ns?'academy-preview:'+ns+':play:':'';
 const saveKey=storagePrefix+'academy-game04';
 const prefKey=storagePrefix+'academy-touch-preferences-v1:legacy';
-const sentinels=ns?['academy-game04','academy-touch-preferences-v1:legacy','academy-preview:foret-adulte-07:play:academy-game04','academy-preview:foret-adulte-08:play:academy-game04','academy-preview:foret-adulte-09:play:academy-game04','academy-preview:'+ns+':dev:academy-game04','academy-preview:'+ns+':dev:academy-touch-preferences-v1:legacy','academy-nal-fiction-v1:legacy']:[];
+const sentinels=ns?['academy-game04','academy-touch-preferences-v1:legacy','academy-preview:foret-adulte-07:play:academy-game04','academy-preview:foret-adulte-08:play:academy-game04','academy-preview:foret-adulte-09:play:academy-game04','academy-preview:foret-adulte-10:play:academy-game04','academy-preview:'+ns+':dev:academy-game04','academy-preview:'+ns+':dev:academy-touch-preferences-v1:legacy','academy-nal-fiction-v1:legacy']:[];
 (async()=>{
  const browser=await webkit.launch();
  try{
@@ -27,6 +27,7 @@ const sentinels=ns?['academy-game04','academy-touch-preferences-v1:legacy','acad
     await p.clock.install({time:new Date(2026,11,29,12)});
     await p.clock.pauseAt(new Date(2026,11,29,12,0,1));
     await p.goto(base+'/');
+    await p.locator('#homePrologue').tap();await expect(p.locator('#prologuePanel')).toBeVisible();await expect(p.locator('#prTitle')).toHaveText('La Bibliothèque des anciens');await p.locator('#prNext').tap();await expect(p.locator('#prTitle')).toHaveText('La nuit de l’encre');await p.locator('#prSkip').tap();await expect(p.locator('#prologuePanel')).toBeHidden();await expect(p.locator('#academyHome')).toBeVisible();
     await p.locator('#homePlay').tap();await p.clock.runFor(300);
     const compact=await p.locator('#duo11').getAttribute('data-compact-controls')==='true';
     const available=p.locator('#runeInteract:not([hidden])');
@@ -88,6 +89,12 @@ const sentinels=ns?['academy-game04','academy-touch-preferences-v1:legacy','acad
     const afterSchool=(await snap()).money;
     await p.reload();await p.locator('#homePlay').tap();closeJournal=await openJournal();
     await expect(p.locator('#questText')).toContainText('2/16');await expect(p.locator('#questText')).toContainText('Portefeuille : '+afterSchool+' pièces');await closeJournal.tap();
+    if(viewport.width>viewport.height){
+      for(let i=0;i<30;i++){const h=(await snap()).world.hero;if(Math.abs(h.x+13-540)<30)break;const rect=await stick.boundingBox();await p.mouse.move(rect.x+rect.width*(h.x+13<540?.85:.15),rect.y+rect.height*.5);await p.mouse.down();await p.clock.runFor(220);await p.mouse.up();await p.clock.runFor(120)}
+      await expect(p.locator('#runeInteract')).toContainText('Atelier de Merlin');const beforeShop=await snap();expect(beforeShop.rewards).not.toContain('shop:merlin:seen:0');
+      await a.tap();await expect(p.locator('#merlinBanner')).toBeVisible();const shop=await snap();expect(shop.rewards).toContain('shop:merlin:seen:0');expect(shop.money).toBe(beforeShop.money);expect(shop.world.hero.x).toBe(beforeShop.world.hero.x);
+      await p.locator('#leave').tap();expect((await snap()).world.hero.x).toBe(shop.world.hero.x);console.log('SHOP real visit/return PASS',viewport);
+    }
     await p.locator('#inventory').tap();await p.locator('[data-grimoire-tab=powers]').tap();
     await expect(p.locator('#grimoirePlume')).toBeVisible();
     await p.locator('[data-grimoire-tab="map"]').tap();await expect(p.locator('[data-room="A"]')).toBeVisible();
@@ -97,7 +104,7 @@ const sentinels=ns?['academy-game04','academy-touch-preferences-v1:legacy','acad
     if(ns){await expect(p.locator('#qrSend')).toBeDisabled();await expect(p.locator('#qrReceive')).toBeDisabled();
      expect(await p.evaluate(keys=>keys.every(k=>localStorage.getItem(k)==='FAUX'),sentinels)).toBe(true);expect(external).toEqual([])}
     expect(errors).toEqual([]);
-    console.log(JSON.stringify({viewport,controls:items.length,minimum:Math.min(...items.flatMap(i=>[i.width,i.height])),joystickMouseHoldPx:moved.x-before.x,aTap:true,bTapJumpPx:preJump.y-jumped.y,preferencesReload:true,remappedBA:true,plumePartial:true,grimoireParentReturn:true,compact,sentinels:sentinels.length,external,errors}));
+    console.log(JSON.stringify({viewport,controls:items.length,minimum:Math.min(...items.flatMap(i=>[i.width,i.height])),joystickMouseHoldPx:moved.x-before.x,aTap:true,bTapJumpPx:preJump.y-jumped.y,prologueSkip:true,shopVisit:viewport.width>viewport.height,preferencesReload:true,remappedBA:true,plumePartial:true,grimoireParentReturn:true,compact,sentinels:sentinels.length,external,errors}));
    }finally{await ctx.close()}
   }
  }finally{await browser.close()}
