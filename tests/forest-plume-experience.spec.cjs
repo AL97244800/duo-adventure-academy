@@ -25,8 +25,12 @@ test('Académie : mission incarnée, aide explicite, Plume et coût inchangés',
  }
  await expect(page.locator('#masteryStatus')).toContainText('Objectif d’entraînement atteint');await expect(page.locator('#plumeGoMerchant')).toBeVisible();
  const before=(await save(page)).money;expect(before).toBeGreaterThanOrEqual(20);
+ // Enchaîne réellement sortie de l’école, achat et essai dans la même seconde
+ // du jeu : les encouragements scolaires encore actifs ne doivent pas masquer
+ // l’invitation volontaire. La pause de l’horloge évite de laisser expirer le message.
+ await page.clock.pauseAt(new Date(Date.now()+1500));
  await page.locator('#plumeGoMerchant').click();await expect(page.locator('[data-buy="jump"]')).toBeEnabled();await page.locator('[data-buy="jump"]').click();
- await expect(page.locator('#plumeAcquiredNotice')).toContainText('en plein vol');await page.clock.pauseAt(new Date(Date.now()+1500));await page.locator('#plumePractice').click();await page.clock.runFor(600);
+ await expect(page.locator('#plumeAcquiredNotice')).toContainText('en plein vol');await page.locator('#plumePractice').click();await page.clock.runFor(600);
  const tip=page.locator('#keyboardHint'),msg=page.locator('#message');
  await expect(tip).toHaveAttribute('data-step','plume');
  await expect(tip).toHaveAttribute('data-context-visible','true');
