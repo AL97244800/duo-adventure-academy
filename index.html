@@ -1,4 +1,4 @@
-<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no"><title>Duo Adventure Academy V0.8n — Forêt des ruines</title></head><body style="background:#101827;color:white;max-width:1000px;margin:12px auto;font-family:system-ui"><h2>Duo Adventure Academy V0.8n — Forêt des ruines</h2><div id="duo11" style="background:#172033;color:white;border-radius:12px;overflow:hidden;font:13px system-ui;touch-action:none">
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no"><title>Duo Adventure Academy V0.8o — Forêt des ruines</title></head><body style="background:#101827;color:white;max-width:1000px;margin:12px auto;font-family:system-ui"><h2>Duo Adventure Academy V0.8o — Forêt des ruines</h2><div id="duo11" style="background:#172033;color:white;border-radius:12px;overflow:hidden;font:13px system-ui;touch-action:none">
 <style>
 #duo11 button,#duo11 select{background:#2c3b53;color:white;border:1px solid #53647d;border-radius:7px;padding:8px;cursor:pointer;touch-action:none}#duo11 button:disabled{opacity:.35}#profilePanel input{font-size:16px} @media(pointer:coarse){#duo11>.row{flex-wrap:wrap!important}#duo11>.row button{min-height:32px}}#duo11 .row{display:flex;align-items:center;justify-content:space-between;gap:7px;padding:8px;flex-wrap:wrap}#duo11 .hud{flex:1;background:#243149;border-radius:8px;padding:8px;min-width:0}#duo11 canvas{width:100%;display:block;outline:none}#duo11 .track{height:7px;background:#414b60;border-radius:6px;overflow:hidden;margin:5px 0}#duo11 .item{display:flex;align-items:center;gap:7px;padding:8px;border-bottom:1px solid #ffffff20}
 #duo11 [data-k]{min-width:44px;min-height:44px;user-select:none}#duo11 select{max-width:100%}body{padding:0 8px;box-sizing:border-box}
@@ -291,6 +291,23 @@ body>h2,#keyboardHint{display:none}
  #duo11:not([data-developer])>#message{max-height:none;overflow:visible} /* essential long feedback must remain readable, not trapped in a non-interactive scroller */
  #duo11:not([data-developer])[data-context-edge="bottom"]>:is(#message,#keyboardHint){top:auto;bottom:calc(env(safe-area-inset-bottom) + 8px)}
 }
+/* Compact landscape layout, only for the optional forest Echo. */
+ @media (pointer:coarse) and (orientation:landscape) and (max-height:430px){
+  #duo11 #zonePanel[data-echo-view]>section{width:min(620px,100%);padding:10px!important}
+  #duo11 #zonePanel[data-echo-view] :is(#zoneTitle,#zoneQuestion,#zoneFeedback){margin:4px 0}
+  #duo11 #zonePanel[data-echo-view] #zoneTitle{font-size:20px;line-height:1.1}
+  #duo11 #zonePanel[data-echo-view] #zoneQuestion{font-size:15px;line-height:1.2}
+  #duo11 #zonePanel[data-echo-view] #zoneFeedback{font-size:14px;line-height:1.2;min-height:34px}
+  #duo11 #zonePanel[data-echo-view] #zoneChoices{gap:4px!important;grid-auto-flow:row}
+  #duo11 #zonePanel[data-echo-view="signs"] #zoneChoices{grid-template-columns:repeat(6,minmax(0,1fr))}
+  #duo11 #zonePanel[data-echo-view="signs"] #zoneChoices>button:nth-child(-n+3){grid-column:span 2}
+  #duo11 #zonePanel[data-echo-view="signs"] #zoneChoices>button:nth-child(n+4):nth-child(-n+5){grid-column:span 3}
+  #duo11 #zonePanel[data-echo-view="signs"] #zoneChoices>button:nth-child(6){grid-column:1/-1}
+  #duo11 #zonePanel[data-echo-view="words"] #zoneChoices{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #duo11 #zonePanel[data-echo-view="words"] #zoneChoices>:nth-child(-n+2){grid-column:1/-1}
+  #duo11 #zonePanel[data-echo-view] #zoneChoices button{white-space:normal;min-width:44px}
+ }
+
 /* Directive 24 : surfaces de dialogue mobiles indépendantes du jeu.
    VisualViewport ne s'applique qu'aux panneaux, jamais au Canvas ou au HUD. */
 @media (pointer:coarse){
@@ -520,6 +537,10 @@ root.addEventListener('keydown',e=>{if(homeOpen||schoolOpen||profileOpen||runeOp
 window.addEventListener('keyup',e=>{const id=e.code||e.key,k=keyboardHeld.get(id);keyboardHeld.delete(id);if(k)syncKey(k)});
 c.addEventListener('pointerdown',()=>c.focus());c.addEventListener('blur',clear);
 function gameTouchAvailable(){return !homeOpen&&!schoolOpen&&!profileOpen&&!runeOpen&&!switchingProfile&&!L.shop&&root.dataset.touchControls!=='hidden'}
+// WebKit can still blur the focused canvas after a touch tap even though
+// pointerdown was canceled. Prevent only the compatibility default of accepted
+// gameplay touches; leave all interruption/focus reset handlers intact.
+$('#controls').addEventListener('touchstart',e=>{if(e.cancelable&&gameTouchAvailable()&&[...heldPointers.values()].some(p=>p.el.contains(e.target)))e.preventDefault()},{passive:false});
 function captureTouch(e,el,keys){if(!gameTouchAvailable()||heldPointers.has(e.pointerId))return false;e.preventDefault();controlHints.note('touch');heldPointers.set(e.pointerId,{el,keys});el.classList.add('held');try{el.setPointerCapture(e.pointerId)}catch{}for(const k of keys)syncKey(k);return true}
 function touchInteract(){if(!$('#runeInteract').hidden)$('#runeInteract').click()}
 function contextAction(){return !$('#runeInteract').hidden?'r':n===0&&!L.shop?'s':'r'}
@@ -1056,6 +1077,82 @@ function drawWingsChest(x,y,opened,ready){
  }
  g.restore();
 }
+// Bestiaire des ruines : illustrations originales, strictement décoratives.
+// Le corps dangereux reste ancré sur la boîte historique 24 × 24. Les ailes
+// et les pattes dépassent légèrement, comme avant, sans modifier la collision.
+function drawForestFoe(e){
+ const p=P[0],phase=tick+e.phase,ground=!!e.on&&!e.on.down;
+ const aim=e.type==='archer'&&ground&&!p.dead&&Math.abs(p.x-e.x)<300&&Math.abs(p.y-e.y)<180;
+ const volley=aim&&phase%105>=81, crouch=e.type==='hopper'&&ground&&phase%100>=82;
+ const face=aim?(Math.sign(p.x-e.x)||1):(e.dir||1);
+ const stride=reduceMotion?0:Math.sin(phase*.23),ink='#202c31',eye='#ffeeae',lit='#edaa63';
+ const outline=e.hit?'#fff5dc':ink;
+ const path=(points,color,border=outline,w=1.5)=>{g.beginPath();g.moveTo(...points[0]);for(const pt of points.slice(1))g.lineTo(...pt);g.closePath();g.fillStyle=color;g.fill();if(border){g.strokeStyle=border;g.lineWidth=w;g.lineJoin='round';g.stroke()}};
+ const ellipse=(x,y,w,h,color,border=outline)=>{g.beginPath();g.ellipse(x,y,w,h,0,0,Math.PI*2);g.fillStyle=color;g.fill();if(border){g.strokeStyle=border;g.lineWidth=1.5;g.stroke()}};
+ const eyes=(x,y)=>{ellipse(x,y,2,2.4,eye,ink);circle(x+.8,y,.8,ink)};
+ g.save();g.translate(e.x+12,e.y+12);g.scale(face,1);
+ if(e.type==='slime'){
+  // Goutte de sève corrompue, distincte de l'essence de vitalité en croix.
+  const ripple=reduceMotion?0:Math.sin(phase*.14)*.9;
+  g.beginPath();g.moveTo(-11,10);g.bezierCurveTo(-14,4,-8,-5,-4,-7);g.quadraticCurveTo(0,-12-ripple,4,-8);g.bezierCurveTo(10,-6,15,4,11,10);g.quadraticCurveTo(0,14,-11,10);
+  g.fillStyle=e.hit?'#cfebaf':'#7da64f';g.fill();g.strokeStyle=outline;g.lineWidth=1.5;g.stroke();
+  path([[-7,-1],[-5,-5],[-1,-6],[-1,-2]],'#d5d98b',null);
+  path([[-10,9],[-6,4],[0,8],[6,5],[11,10]],'#456346',null);
+  eyes(2,0);eyes(7,1);line(3,5,7,5,1.3,ink);
+ }else if(e.type==='hopper'){
+  // Le scarabée à ressort fléchit juste avant le vrai bond périodique.
+  const bodyY=crouch?4:e.vy<0?-2:0;
+  line(-7,8,-11,11,3,outline);line(4,8,7+stride*2,11,3,outline);
+  path([[-9,8],[-12,0],[-7,-4+bodyY],[-2,5],[5,7],[9,0+bodyY],[11,5],[8,11],[1,11]],crouch?'#ffd27a':'#ae733d');
+  ellipse(-1,bodyY,9,7,e.hit?'#ffe5b6':'#bf8648');
+  path([[-8,bodyY],[-8,-5+bodyY],[-3,-10+bodyY],[5,-7+bodyY],[6,bodyY]],crouch?'#ffcf68':'#e5ad60');
+  ellipse(7,bodyY+1,4,5,'#925636');eyes(8,bodyY);
+  line(-5,-5+bodyY,-1,-1+bodyY,1.2,'#774632');
+ }else if(e.type==='archer'){
+  // Petit veilleur ligneux, arc bandé et flèche visible pendant l'approche du tir.
+  line(-6,6,-6+stride,11,3,outline);line(3,6,3-stride,11,3,outline);
+  path([[-8,8],[-10,-2],[-7,-7],[2,-7],[7,2],[8,9],[0,7]],e.hit?'#d9b8a2':'#9e654c');
+  ellipse(-1,-5,7,6,'#77503d');
+  path([[-8,-6],[-4,-12],[4,-9],[7,-5],[1,-3]],'#b59057');
+  eyes(2,-4);line(-5,5,6,5,2,'#e1af68');
+  line(1,1,volley?6:9,volley?-3:3,2,'#ab7961');
+  g.beginPath();g.moveTo(9,-9);g.quadraticCurveTo(16,0,9,9);g.strokeStyle=volley?'#ffd36f':'#dac18a';g.lineWidth=2;g.stroke();
+  line(9,-9,volley?5:9,0,1.15,'#f3d9ae');line(volley?5:9,0,9,9,1.15,'#f3d9ae');
+  if(volley){line(4,0,14,0,2,'#ffce67');path([[17,0],[12,-3],[12,3]],'#ffce67',ink,1);
+   // A rune of warning above the bow stays visible even against spikes.
+   path([[9,-17],[17,-13],[9,-9],[3,-13]],'#ffce67',ink,1.5);}
+
+ }else if(e.type==='spider'){
+  // Araignée de ronces : abdomen violet, pattes articulées et yeux groupés.
+  for(let i=0;i<4;i++){const y=-5+i*4,step=(i%2?stride:-stride)*1.5;
+   for(const d of [-1,1]){line(d*5,y,d*(11+i%2),y-3+step,3,outline);line(d*(11+i%2),y-3+step,d*(13+i%2),y+5-step,2.5,outline);line(d*6,y,d*11,y-3+step,1,'#c68f9d')}}
+  ellipse(-4,-2,7.5,9,e.hit?'#ead0d0':'#914e69');
+  path([[-8,-5],[-4,-8],[0,-4],[-4,3]],'#d392a1',null);
+  ellipse(5,3,6,6,'#654050');
+  eyes(6,0);circle(9,3,1.3,eye);line(4,8,4,11,1.4,'#ecd9b2');line(8,8,8,11,1.4,'#ecd9b2');
+ }else if(e.type==='turtle'){
+  // Carapace de pierre et mousse : aucune nouvelle invulnérabilité physique.
+  line(-7,7,-9+stride,11,4,outline);line(4,7,5-stride,11,4,outline);
+  ellipse(8,5,5,4,'#a1a66b');eyes(10,4);
+  ellipse(-2,1,10.5,10,e.hit?'#dddcb4':'#567448');
+  path([[-12,0],[-8,-7],[-2,-10],[5,-6],[8,0],[4,7],[-7,7]],'#71875a');
+  path([[-8,-3],[-3,-8],[2,-5],[3,1],[-3,4],[-8,1]],'#9ba66b','#435c47',1.2);
+  line(-9,-5,-4,-9,2.5,'#c3c78c');line(2,4,5,5,1.4,'#c3c78c');
+ }else if(e.type==='bat'){
+  // Ailes de feuille nocturne, membrane non dangereuse en dehors du corps.
+  const flap=reduceMotion?0:Math.sin(phase*.24)*5;
+  for(const d of [-1,1]){
+   path([[d*5,-3],[d*12,-8+flap],[d*21,-10+flap],[d*25,-2+flap],[d*16,2+flap/2],[d*13,8],[d*8,5]],e.hit?'#e7d0df':'#896889');
+   line(d*7,1,d*20,-8+flap,1.25,'#d0a6bc');line(d*8,0,d*16,2+flap/2,1.1,'#d0a6bc');
+  }
+  path([[-8,-3],[-8,-11],[-3,-6],[2,-6],[7,-11],[8,-3],[10,2],[5,10],[0,12],[-5,10],[-10,2]],e.hit?'#d8c6df':'#594b72');
+  ellipse(0,2,6,7,'#886889',null);eyes(-4,-2);eyes(4,-2);
+  line(-2,6,0,8,1.1,eye);line(0,8,2,6,1.1,eye);
+ }
+ g.restore();
+ const ratio=cl(e.hp/(e.max||types[e.type][0]),0,1);
+ rr(e.x-1,e.y-8,26,4,1.4,'#27313a');rr(e.x,e.y-7,24*ratio,2,1,'#ff9b88');
+}
 function world(view){g.save();g.translate(-view,-camY);drawQuestNPC();const deep=L.branches?.find(b=>b.depth&&P[0].x>=b.base&&P[0].x<b.base+800);if(deep&&n!==0){const shade=g.createLinearGradient(0,350,0,920);shade.addColorStop(0,L.sky[1]);shade.addColorStop(1,L.rock);g.fillStyle=shade;g.fillRect(deep.base,350,800,580);for(let j=0;j<20;j++){const x=deep.base+40+j*41,y=480+(j*97)%390;triangle(x,y,40,65,L.top+'44')}}if(n===1){rr(268,365,44,55,6,'#a47b4d');label('☀',290,390,25,'#ffe5a0');label('Temple des miroirs',290,350,14,'#fff0ae');label('Ravin du vent',2100,300,15,'#fff0ae')}
 if(zonePuzzles[n]){const z=zonePuzzles[n];rr(z.x-18,370,36,50,5,'#786c99');label('✧',z.x,395,24,'#ffe5a0');label(z.title,z.x,355,13,'#fff0ae')}const tx=zoneTrials[n]?.x;if(tx&&!rewards.has('trial:'+n)){const colors={2:'#a9eaff',4:'#c6a9ff',6:'#bc8460',7:'#a7c7ff',8:'#9ce3ae'};if(n!==2)rr(tx,0,18,420,4,colors[n]+'88');if(n!==2)label(({2:'Tempête de glace',4:'Voile obscur',6:'Roche runique',7:'Cristal scellé',8:'Sceau de soin'})[n],tx,110,15,'#fff0ae');}
 for(let x=0;x<L.w;x+=180){if((L.theme==='forest'&&n!==0)||L.theme==='jungle'){rr(x+25,0,26,420,5,'#294c3d');circle(x+40,40,75,'#285b43');circle(x+90,55,45,'#3b7050')}if(L.theme==='desert'){triangle(x,420,170,230,'#b47a5344');rr(x+20,300,30,120,4,'#b48b65')}if(L.theme==='ice'){triangle(x,420,90,170,'#b9e8ff55');triangle(x+70,65,35,65,'#c5f4ff88')}if(L.theme==='cloud'){circle(x,380+Math.sin(x)*30,65,'#ffffff25');line(x,90,x+65,90,2,'#ffffff44')}if(L.theme==='dark')rr(x+20,30,35,390,5,'#2b1d3d88')}
@@ -1072,7 +1169,7 @@ for(let [i,s] of L.saws.entries()){let [x,y,r]=sawpos(s,i);g.save();g.translate(
 if(L.switch)rr(L.switch[0]-14,L.switch[1]-8,28,8,3,'#6cff9b');if(L.gate&&!gate)rr(...L.gate,2,'#ff5577');
 for(const b of L.branches||[]){const key='branch:'+n+':'+b.id;if(b.id===0&&regionRestored()){const [x,y]=forestEntry(b);for(let j=0;j<7;j++){const xx=x-75+j*25,yy=y-12-Math.sin(j+tick*.03)*8;circle(xx,yy,3,'#a5f4b8')}forestLabel(rewards.has('lore:'+n)?'Mémoire retrouvée':'Bas · mémoire à découvrir',x,y-80,12,'#b8ffd4')}if(b.id===0&&!rewards.has(key+':guardian')){const [name,col]=secretGuardians[n],q=guardianPose(b,P[0],key),{gx,gy}=q;circle(gx,gy,25,col);ring(gx,gy,30,q.active?'#ff6655':q.warn?'#ffd27a':'#ffffff88',3);if(q.warn||q.active){const c=q.active?'#ff665577':'#ffd27a44';if(q.kind===0||q.kind===4)rr(gx-145,385,290,35,3,c);else if(q.kind===2)rr(gx-175,gy-35,350,70,3,c);else if(q.kind===3)circle(gx,gy,110,c);else if(q.kind===6){rr(gx-55,0,110,420,3,c);rr(b.base,gy-24,800,48,3,c)}else rr(gx-75,gy-55,150,110,5,c);label(q.name,gx,gy-60,12,'#ffd9a0')}circle(gx-8,gy-5,3,'#182337');circle(gx+8,gy-5,3,'#182337');label(name,gx,gy-42,12,'#fff0ce');if(P[0].secretFight===key){rr(gx-32,gy-34,64,5,2,'#303345');rr(gx-32,gy-34,64*Math.max(0,P[0].secretHP)/Math.round(12*difficultyModes[difficulty][0]),5,2,'#f28a85')}}if(b.id===2){const weighted=rewards.has(key+':weight'),cx=weighted?b.base+260:P[0].crateRoom===key?P[0].crateX:b.base+95;if(n===0){drawForestPlate(b.base+260,420,50,weighted);drawForestCrate(cx,420)}else{rr(b.base+235,414,50,6,3,weighted?'#8ff5b1':'#d5a35b');rr(cx-15,390,30,30,3,'#9d7248');line(cx-12,393,cx+12,417,3,'#d7ad71');line(cx+12,393,cx-12,417,3,'#d7ad71');}forestLabel(weighted?'Contrepoids activé':'Pousse la caisse sur la plaque',weighted?b.base+260:cx,375,12,'#fff0ae',weighted?1:3);if(n===0)drawForestCounterPlatform(b.base+275,weighted?365:310,weighted);else rr(b.base+275,weighted?365:310,90,10,3,weighted?'#86bda0':'#657586');if(n===0)drawForestPlate(b.base+175,330,60,rewards.has(key+':plate'));else rr(b.base+145,324,60,6,3,rewards.has(key+':plate')?'#8ff5b1':'#e4b85e');forestLabel(controlHints.shortLabel('down')+' · plaque de Noki',b.base+175,305,12,'#fff0ae',weighted&&!rewards.has(key+':plate')?3:1);if(n===0)drawForestCrystal(b.base+345,220,rewards.has(key+':mechanism')||forestGateOpen());else circle(b.base+345,220,12,(rewards.has(key+':mechanism')||n===0&&forestGateOpen())?'#8ff5b1':'#b4a1ff');if(n!==0)label(sanctuaryRules[n].name,b.base+345,182,13,'#fff0ae');forestLabel(n===0?(forestGateOpen()?'Porte ouverte ✓':controlHints.shortLabel('attack')+' · Frappe le cristal'):sanctuaryRules[n].action,b.base+345,198,11,'#fff0ae',rewards.has(key+':plate')&&!forestGateOpen()?3:1);if(!rewards.has(key+':mechanism')&&!(n===0&&forestGateOpen()))forestLabel('Relique scellée',b.relic[0],b.relic[1]-80,13,'#ffb8a0')}for(const [x,y,t] of (n===0?(!rewards.has(key+':relic')&&(b.id!==2||rewards.has(key+':mechanism')||forestGateOpen())?[[...b.relic,'✦ Relique']]:[]):[[...b.entry,has(0,b.power)?'Bas · '+b.name:'🔒 '+powerName(b.power)],[b.base+48,420,'Bas · Retour'],...(b.depth?[[b.base+48,875,'Bas · Sortie de secours']]:[]),[...b.relic,rewards.has(key+':relic')?'Bas · Raccourci':'✦ Relique'],[...b.link,rewards.has(key+':relic')?'Bas · '+L.branches[b.next].name:'Connexion scellée']])){rr(x-18,y-48,36,48,12,'#273b50');ring(x,y-25,17,'#b4d7b4',2);forestLabel(t,x,y-55,12,'#ffe4a0')}}if(n===0){for(const e of forest.edges){if(e.kind!=='portal'||e.hiddenUntilReward&&!rewards.has(e.requiredReward))continue;const [x,y]=e.at;if(x+100<view||x-100>view+800||y+16<camY||y-80>camY+460)continue;const open=forest.canTraverse(e,forestState()),title=forestDoorTitle(e);drawForestArch(x,y,open,{emergency:!!e.emergency});forestLabel(title,x,y-68,11,'#ffe4a0',4)}drawForestGate(forestGateOpen());if(!forestGateOpen()){forestLabel('🔒 Porte du donjon · Restaure le sanctuaire',3752,82,13,'#ffe4a0',4)}}if(L.exit){let [x,y]=L.exit,open=canExit();if(n===0)drawForestArch(x,y,open,{scale:1.15});else{rr(x-23,y-62,46,62,20,open?'#7affbc':'#74768c');rr(x-17,y-56,34,56,16,'#343e59');}if(n===0)forestLabel(open?'FIN DE LA FORÊT':'🔒',x,y-70,12,'#ffe4a0',4);else label(open?'SORTIE':'🔒',x,y-70)}
 for(let a of loot){if(a.got)continue;if(a.kind==='ore'){rr(a.x,a.y+10,26,14,5,'#526579');for(let j=0;j<3;j++)triangle(a.x+j*8,a.y+18,10,16+j%2*6,({forest:'#b8c5d0',desert:'#df955e',ice:'#a6efff',jungle:'#79dc9a',lava:'#9c78be',cloud:'#f0f3ff',dark:'#a58ac9'})[L.theme]||'#fff')}else if(a.kind==='chest'){rr(a.x,a.y+2,28,22,4,'#71452c');rr(a.x,a.y,28,10,5,'#bd8246');rr(a.x+3,a.y+1,3,22,1,'#e7b85a');rr(a.x+22,a.y+1,3,22,1,'#e7b85a');rr(a.x,a.y+9,28,3,1,'#e7b85a');rr(a.x+11,a.y+8,6,9,2,'#ffe0a0');circle(a.x+14,a.y+12,1.5,'#513821')}else{if(n===0){g.save();g.translate(a.x+12,a.y+12);g.beginPath();g.moveTo(0,-14);g.bezierCurveTo(10,-6,15,4,8,11);g.quadraticCurveTo(0,17,-8,11);g.bezierCurveTo(-15,4,-10,-6,0,-14);g.fillStyle='#267b68';g.fill();g.strokeStyle='#a8f4cd';g.lineWidth=2;g.stroke();circle(0,4,8,'#65e9ad');line(-5,4,5,4,3,'white');line(0,-1,0,9,3,'white');g.restore()}else{circle(a.x+12,a.y+12,10,'#65e9ad');line(a.x+6,a.y+12,a.x+18,a.y+12,3,'white');line(a.x+12,a.y+6,a.x+12,a.y+18,3,'white')}}}for(let a of G){if(a.got)continue;g.save();g.translate(a.x,a.y+Math.sin(tick*.07+a.x)*3);const spent=credited.has(n+':'+a.j);g.shadowColor=spent?'transparent':'#42dfff';g.shadowBlur=spent?0:9;g.fillStyle=spent?'#8797a8':'#39b9e8';g.beginPath();g.moveTo(-5,-10);g.lineTo(5,-10);g.lineTo(10,-3);g.lineTo(0,11);g.lineTo(-10,-3);g.closePath();g.fill();g.shadowBlur=0;g.strokeStyle=spent?'#b4bec9':'#c6faff';g.lineWidth=1;g.stroke();g.beginPath();g.moveTo(-10,-3);g.lineTo(10,-3);g.moveTo(-5,-10);g.lineTo(0,11);g.lineTo(5,-10);g.stroke();g.restore()}
-for(let e of E){if(!e.alive)continue;let x=e.x,y=e.y,col=e.hit?'white':types[e.type][1];if(e.type==='chameleon'&&tick%180<100&&!e.hit)g.globalAlpha=.3;if(e.flying){for(let d of[-1,1]){g.fillStyle='#b7a4e7';g.beginPath();g.moveTo(x+12,y+12);g.lineTo(x+12+d*27,y+Math.sin(tick*.3)*12);g.lineTo(x+12+d*18,y+23);g.fill()}}rr(x,y,24,24,['golem','knight'].includes(e.type)?3:9,col);if(e.type==='turtle'){rr(x-2,y-2,28,17,8,'#416c45');ring(x+12,y+6,7,'#a5cb76',2)}if(e.type==='spider')for(let j=0;j<3;j++){line(x+4,y+12+j*3,x-7,y+6+j*8,3,col);line(x+20,y+12+j*3,x+31,y+6+j*8,3,col)}if(e.type==='electric')ring(x+12,y+12,17,'#b5faff',2);if(e.type==='mage')triangle(x-4,y+4,32,20,'#674b99');if(e.type==='plant')triangle(x,y+5,24,18,'#b6e97a');if(e.type==='scorpion'){line(x+22,y+15,x+32,y-8,6,col);circle(x+32,y-8,5,'#aa6542')}if(e.type==='golem')for(let k=0;k<3;k++)triangle(x+k*8,y+3,8,10,'#b6efff');if(e.type==='magma')triangle(x,y+5,24,18,'#ffbf57');if(e.type==='sentinel')ring(x+12,y+12,16,'#c597ee');if(e.type==='wasp')rr(x+8,y,6,24,2,'#493b2b');rr(x+4,y+8,5,5,2,'#242638');rr(x+15,y+8,5,5,2,'#242638');rr(x,y-8,24*Math.max(0,e.hp)/(e.max||types[e.type][0]),3,1,'#ff8383');g.globalAlpha=1}
+for(let e of E){if(!e.alive)continue;let x=e.x,y=e.y;if(n===0&&!L.shop&&['slime','hopper','archer','spider','turtle','bat'].includes(e.type)){if(x+40>view&&x-20<view+800&&y+24>camY&&y-14<camY+460)drawForestFoe(e);continue}let col=e.hit?'white':types[e.type][1];if(e.type==='chameleon'&&tick%180<100&&!e.hit)g.globalAlpha=.3;if(e.flying){for(let d of[-1,1]){g.fillStyle='#b7a4e7';g.beginPath();g.moveTo(x+12,y+12);g.lineTo(x+12+d*27,y+Math.sin(tick*.3)*12);g.lineTo(x+12+d*18,y+23);g.fill()}}rr(x,y,24,24,['golem','knight'].includes(e.type)?3:9,col);if(e.type==='turtle'){rr(x-2,y-2,28,17,8,'#416c45');ring(x+12,y+6,7,'#a5cb76',2)}if(e.type==='spider')for(let j=0;j<3;j++){line(x+4,y+12+j*3,x-7,y+6+j*8,3,col);line(x+20,y+12+j*3,x+31,y+6+j*8,3,col)}if(e.type==='electric')ring(x+12,y+12,17,'#b5faff',2);if(e.type==='mage')triangle(x-4,y+4,32,20,'#674b99');if(e.type==='plant')triangle(x,y+5,24,18,'#b6e97a');if(e.type==='scorpion'){line(x+22,y+15,x+32,y-8,6,col);circle(x+32,y-8,5,'#aa6542')}if(e.type==='golem')for(let k=0;k<3;k++)triangle(x+k*8,y+3,8,10,'#b6efff');if(e.type==='magma')triangle(x,y+5,24,18,'#ffbf57');if(e.type==='sentinel')ring(x+12,y+12,16,'#c597ee');if(e.type==='wasp')rr(x+8,y,6,24,2,'#493b2b');rr(x+4,y+8,5,5,2,'#242638');rr(x+15,y+8,5,5,2,'#242638');rr(x,y-8,24*Math.max(0,e.hp)/(e.max||types[e.type][0]),3,1,'#ff8383');g.globalAlpha=1}
 drawForestGuardian();
 if(n===0&&!L.shop){
  for(const b of canopyBeacons){
@@ -1424,23 +1521,66 @@ function openPrismPuzzle(){
  add('Recommencer',()=>{orientations=[...initial];hints=0;solved=false;render();feedback.textContent='À toi de jouer, sans minuterie.'});
  render();feedback.textContent=rewards.has(key)?'Prisme déjà restauré, rejoue librement.':'À toi de jouer, sans minuterie.';
 }
+// Lecture facultative de la même énigme : l'accord du sujet rend leur voix aux inscriptions.
+const rootEchoInscriptions=Object.freeze([
+ {subject:'La pluie',end:'.',forms:['descendent','descend'],correct:1,glyph:'◇',hint:'La pluie peut être remplacée par « elle » (un sujet au singulier).',rule:'La pluie descend. Elle descend : le sujet commande le verbe au singulier.'},
+ {subject:'Les racines',end:' l’eau.',forms:['boivent','boit'],correct:0,glyph:'〰',hint:'Les racines peuvent être remplacées par « elles » (un sujet au pluriel).',rule:'Les racines boivent l’eau. Elles boivent : le verbe s’accorde avec le sujet au pluriel.'},
+ {subject:'Les feuilles',end:'.',forms:['grandit','grandissent'],correct:1,glyph:'♧',hint:'Les feuilles : « elles », au pluriel. Observe les deux formes du verbe.',rule:'Les feuilles grandissent. Elles grandissent : le verbe s’accorde avec le sujet au pluriel.'}
+]);
 function openWaterPuzzle(){
  if(!nearWaterPuzzle(P[0]))return;
  clear();runeOpen=true;zonePanel.style.display='grid';
- $('#zoneTitle').textContent='Écho des racines';$('#zoneQuestion').textContent='Dans quel ordre une goutte de pluie nourrit-elle la forêt ? Choisis les trois signes.';
- const feedback=$('#zoneFeedback'),choice=$('#zoneChoices'),key='puzzle:forest:water';choice.replaceChildren();let sequence=[],hints=0,solved=false;
+ const question=$('#zoneQuestion'),feedback=$('#zoneFeedback'),choice=$('#zoneChoices'),key='puzzle:forest:water';let sequence=[],hints=0,solved=false,restoredWords=false;
+ const puzzleQuestion='Dans quel ordre une goutte de pluie nourrit-elle la forêt ? Choisis les trois signes.';
+ $('#zoneTitle').textContent='Écho des racines';
  feedback.setAttribute('aria-live','polite');
- const progress=()=>{feedback.textContent=sequence.length+'/3 signes · '+(rewards.has(key)?'Écho déjà restauré, rejoue librement.':'Aucune perte en cas d’erreur.')};progress();
- const add=(text,action)=>{const b=document.createElement('button');b.type='button';b.textContent=text;b.onclick=action;choice.append(b);return b};
- for(const [id,title] of [['leaf','♧ Feuilles'],['rain','◇ Pluie'],['root','〰 Racines']])add(title,()=>{
-  if(solved)return;const result=AcademyPuzzles.waterStep(sequence,id);sequence=result.sequence;
-  if(result.wrong){feedback.textContent='La goutte se perd. Recommence : aucun objet ni pièce perdu.';return}
-  if(result.solved){solved=true;if(!rewards.has(key)){rewards.add(key);team.money+=12;saveAcademy();feedback.textContent='Écho restauré ! +12 pièces. La pluie nourrit les racines qui alimentent les feuilles.'}else feedback.textContent='Écho restauré ! Déjà récompensé.';return}progress();
- });
- add('Indice',()=>{if(solved)return;hints=Math.min(2,hints+1);feedback.textContent=hints===1?'Indice 1 : la goutte vient du ciel et descend sous terre.':'Indice 2 : la pluie nourrit les racines, puis l’eau monte vers les feuilles.'});
- add('Recommencer',()=>{sequence=[];hints=0;solved=false;progress()});
+ const progress=()=>{feedback.textContent=sequence.length+'/3 signes · '+(rewards.has(key)?'Écho déjà restauré, rejoue librement.':'Aucune perte en cas d’erreur.')};
+ const add=(text,action,host=choice)=>{const b=document.createElement('button');b.type='button';b.style.minHeight='44px';b.textContent=text;b.onclick=action;host.append(b);return b};
+ function renderEcho(previous){
+  zonePanel.dataset.echoView='signs';
+  question.textContent=puzzleQuestion;choice.replaceChildren();
+  for(const [id,title] of [['leaf','♧ Feuilles'],['rain','◇ Pluie'],['root','〰 Racines']])add(title,()=>{
+   if(solved)return;const result=AcademyPuzzles.waterStep(sequence,id);sequence=result.sequence;
+   if(result.wrong){feedback.textContent='La goutte se perd. Recommence : aucun objet ni pièce perdu.';return}
+   if(result.solved){solved=true;if(!rewards.has(key)){rewards.add(key);team.money+=12;saveAcademy();feedback.textContent='Écho restauré ! +12 pièces. La pluie nourrit les racines qui alimentent les feuilles.'}else feedback.textContent='Écho restauré ! Déjà récompensé.';return}progress();
+  });
+  add('Indice',()=>{if(solved)return;hints=Math.min(2,hints+1);feedback.textContent=hints===1?'Indice 1 : la goutte vient du ciel et descend sous terre.':'Indice 2 : la pluie nourrit les racines, puis l’eau monte vers les feuilles.'});
+  add('Recommencer',()=>{sequence=[];hints=0;solved=false;progress()});
+  add(restoredWords?'Rejouer les mots restaurés':'Restaurer les mots (facultatif)',openWords);
+  if(previous)feedback.textContent=previous;else progress();
+ }
+ function openWords(){
+  const previous=feedback.textContent;let step=0;
+  function show(){
+   choice.replaceChildren();
+   const done=step===rootEchoInscriptions.length,entry=rootEchoInscriptions[step];
+   zonePanel.dataset.echoView=done?'complete':'words';
+   question.textContent=done?'Les trois inscriptions résonnent à nouveau.':entry.subject+' ___'+entry.end;
+   const path=document.createElement('p');path.setAttribute('aria-label',step+' inscriptions restaurées sur 3');path.style.cssText='display:flex;justify-content:center;align-items:center;gap:12px;margin:2px 0;padding:5px;border:1px solid #9fa486;border-radius:8px;background:#1a3038;font-size:21px';
+   rootEchoInscriptions.forEach((v,i)=>{const glyph=document.createElement('span');glyph.textContent=i<step?v.glyph:'·';glyph.setAttribute('aria-hidden','true');glyph.style.color=i<step?'#f5cc65':'#91a7a4';path.append(glyph);if(i<2){const arrow=document.createElement('span');arrow.textContent='→';arrow.setAttribute('aria-hidden','true');arrow.style.fontSize='14px';path.append(arrow)}});
+   choice.append(path);
+   if(done){
+    restoredWords=true;
+    const inscription=document.createElement('p');inscription.style.margin='0';inscription.textContent=rootEchoInscriptions.map(v=>v.subject+' '+v.forms[v.correct]+v.end).join(' ');choice.append(inscription);
+    feedback.textContent='Tu as rendu leur sens aux inscriptions ! Le verbe s’accorde avec son sujet. Tu peux reprendre les trois signes de l’Écho.';
+   }else{
+    const options=document.createElement('div');options.style.cssText='display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px';options.setAttribute('role','group');options.setAttribute('aria-label',question.textContent);choice.append(options);
+    entry.forms.forEach((form,i)=>add(form,()=>{
+     if(i!==entry.correct){feedback.textContent='Écoute le sujet : une seule chose ou plusieurs ? Réessaie, rien n’est perdu.';return}
+     step++;show();
+     if(step<rootEchoInscriptions.length)feedback.textContent=entry.rule;
+    },options).dataset.echoWord=form);
+    add('Indice de Noki',()=>{feedback.textContent=entry.hint});
+   }
+   const back=add('Revenir aux trois signes',()=>{renderEcho(previous);const reread=choice.lastElementChild;reread.focus()});
+   if(done)back.focus();else optionsFocus();
+  }
+  function optionsFocus(){choice.querySelector('[data-echo-word]')?.focus()}
+  show();feedback.textContent='Choisis le verbe qui donne sa voix à l’inscription. Ce détour reste facultatif, sans pièce ni score supplémentaire.';
+ }
+ renderEcho();choice.querySelector('button').focus();
 }
-const zonePanel=document.createElement('div');zonePanel.id='zonePanel';zonePanel.style.cssText='display:none;position:fixed;inset:0;z-index:111;background:#101b2aee;place-items:center;padding:12px';zonePanel.innerHTML='<section style="max-width:440px;background:#25364b;padding:18px;border-radius:12px"><h2 id="zoneTitle"></h2><p id="zoneQuestion"></p><div id="zoneChoices" style="display:grid;gap:8px"></div><p id="zoneFeedback"></p><button id="zoneClose">Retour</button></section>';root.append(zonePanel);function closeZone(){zonePanel.style.display='none';runeOpen=false;clear();c.focus()}$('#zoneClose').onclick=closeZone;function openZone(){const z=zonePuzzles[n];if(!z)return;clear();runeOpen=true;zonePanel.style.display='grid';$('#zoneTitle').textContent=z.title;$('#zoneQuestion').textContent=z.question;$('#zoneFeedback').textContent='';$('#zoneChoices').replaceChildren();z.choices.forEach((v,i)=>{const b=document.createElement('button');b.textContent=v;b.onclick=()=>{if(i!==z.answer){$('#zoneFeedback').textContent='Observe les indices et réessaie.';return}const key='puzzle:zone:'+n;if(!rewards.has(key)){rewards.add(key);team.money+=12;rumble(150,.3,.5);saveAcademy();$('#zoneFeedback').textContent='Énigme résolue ! +12 pièces.'}else $('#zoneFeedback').textContent='Énigme résolue !'};$('#zoneChoices').append(b)})}
+const zonePanel=document.createElement('div');zonePanel.id='zonePanel';zonePanel.style.cssText='display:none;position:fixed;inset:0;z-index:111;background:#101b2aee;place-items:center;padding:12px';zonePanel.innerHTML='<section style="max-width:440px;background:#25364b;padding:18px;border-radius:12px"><h2 id="zoneTitle"></h2><p id="zoneQuestion"></p><div id="zoneChoices" style="display:grid;gap:8px"></div><p id="zoneFeedback"></p><button id="zoneClose">Retour</button></section>';root.append(zonePanel);function closeZone(){zonePanel.style.display='none';delete zonePanel.dataset.echoView;runeOpen=false;clear();c.focus()}$('#zoneClose').onclick=closeZone;function openZone(){const z=zonePuzzles[n];if(!z)return;clear();runeOpen=true;zonePanel.style.display='grid';$('#zoneTitle').textContent=z.title;$('#zoneQuestion').textContent=z.question;$('#zoneFeedback').textContent='';$('#zoneChoices').replaceChildren();z.choices.forEach((v,i)=>{const b=document.createElement('button');b.textContent=v;b.onclick=()=>{if(i!==z.answer){$('#zoneFeedback').textContent='Observe les indices et réessaie.';return}const key='puzzle:zone:'+n;if(!rewards.has(key)){rewards.add(key);team.money+=12;rumble(150,.3,.5);saveAcademy();$('#zoneFeedback').textContent='Énigme résolue ! +12 pièces.'}else $('#zoneFeedback').textContent='Énigme résolue !'};$('#zoneChoices').append(b)})}
 const mirrorPanel=document.createElement('div');mirrorPanel.id='mirrorPanel';mirrorPanel.style.cssText='display:none;position:fixed;inset:0;z-index:111;background:#101b2aee;place-items:center;padding:8px;overflow:auto';mirrorPanel.innerHTML='<section style="max-width:440px;background:#25364b;padding:18px;border-radius:12px"><h2>Temple des miroirs</h2><p>Oriente les deux miroirs pour conduire le rayon du soleil vers le cristal.</p><div id="mirrorDiagram"></div><p style="font-size:13px;color:#ffe4a8">Touche un miroir dans le dessin ou utilise les boutons pour le tourner.</p><button id="mirrorA">Tourner miroir 1</button><button id="mirrorB">Tourner miroir 2</button><p id="mirrorFeedback"></p><button id="mirrorClose">Retour</button></section>';root.append(mirrorPanel);let mirrorA=0,mirrorB=0;function mirrorDraw(){const a=mirrorA===1,b=mirrorB===1;$('#mirrorDiagram').innerHTML='<svg viewBox="0 0 360 205" width="100%" style="display:block;max-height:42dvh;background:#142236;border-radius:10px" aria-label="Rayon du soleil et deux miroirs"><defs><pattern id="mirrorGrid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="#30455b" stroke-width="1"/></pattern></defs><rect width="360" height="205" fill="url(#mirrorGrid)"/><circle cx="40" cy="55" r="19" fill="#ffda75"/><text x="40" y="23" text-anchor="middle" fill="#ffe5a0" font-size="12">Soleil</text><path d="M59 55 H145 '+(a?'V150 '+(b?'H305':'H12'):'V8')+'" fill="none" stroke="#ffce55" stroke-width="12" opacity=".18"/><path d="M59 55 H145 '+(a?'V150 '+(b?'H305':'H12'):'V8')+'" fill="none" stroke="#ffe47a" stroke-width="4" stroke-linecap="round"/><g data-mirror="1" style="cursor:pointer"><circle cx="145" cy="55" r="25" fill="#314e67" stroke="#9bd4ef" stroke-width="2"/><path d="'+(a?'M129 39L161 71':'M129 71L161 39')+'" stroke="#e0faff" stroke-width="8" stroke-linecap="round"/><text x="184" y="59" fill="white" font-size="13">Miroir 1</text></g><g data-mirror="2" style="cursor:pointer"><circle cx="145" cy="150" r="25" fill="#314e67" stroke="#9bd4ef" stroke-width="2"/><path d="'+(b?'M129 134L161 166':'M129 166L161 134')+'" stroke="#e0faff" stroke-width="8" stroke-linecap="round"/><text x="145" y="190" text-anchor="middle" fill="white" font-size="13">Miroir 2</text></g><path d="M305 125L324 150L305 175L286 150Z" fill="'+(a&&b?'#9fffe0':'#46657c')+'" stroke="#a9e5ff" stroke-width="3"/><text x="305" y="190" text-anchor="middle" fill="#c6f5ff" font-size="13">Cristal</text></svg>';$('#mirrorDiagram').querySelectorAll('[data-mirror]').forEach(el=>el.addEventListener('click',()=>{if(el.getAttribute('data-mirror')==='1')mirrorA=1-mirrorA;else mirrorB=1-mirrorB;mirrorDraw()}));if(a&&b){if(!rewards.has('puzzle:desert')){rewards.add('puzzle:desert');team.money+=12;rumble(150,.3,.5);saveAcademy();$('#mirrorFeedback').textContent='Cristal illuminé ! +12 pièces.'}else $('#mirrorFeedback').textContent='Cristal illuminé !'}else $('#mirrorFeedback').textContent='Le rayon ne touche pas encore le cristal.'}function openMirrors(){clear();runeOpen=true;mirrorA=mirrorB=rewards.has('puzzle:desert')?1:0;mirrorPanel.style.display='grid';mirrorDraw()}function closeMirrors(){mirrorPanel.style.display='none';runeOpen=false;clear();c.focus()}$('#mirrorA').onclick=()=>{mirrorA=1-mirrorA;mirrorDraw()};$('#mirrorB').onclick=()=>{mirrorB=1-mirrorB;mirrorDraw()};$('#mirrorClose').onclick=closeMirrors;
 // Only update the descriptive text nodes when the active input changes. Do not
 // rebuild panels: the revealed hint, current tab and focused control stay put.

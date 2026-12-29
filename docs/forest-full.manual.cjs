@@ -9,7 +9,7 @@ const engine=process.env.ACADEMY_BROWSER||'chromium';if(!['chromium','webkit'].i
 (async()=>{const browser=await (engine==='webkit'?webkit:chromium).launch();try{
  const page=await browser.newPage(),errors=[];page.on('pageerror',e=>{errors.push(e.message);console.log('ERR',e.message)});
  const namespace=process.env.ACADEMY_BUNDLE_NAMESPACE||'', saveKey=namespace?'academy-preview:'+namespace+':play:academy-game04':'academy-game04';
- const sentinels=namespace?['academy-game04',...['foret-adulte-01','foret-adulte-02','foret-adulte-03','foret-adulte-04','foret-adulte-05','foret-adulte-06','foret-adulte-07'].filter(x=>x!==namespace).map(x=>'academy-preview:'+x+':play:academy-game04'),'academy-preview:'+namespace+':dev:academy-game04']:[];
+ const sentinels=namespace?['academy-game04',...['foret-adulte-01','foret-adulte-02','foret-adulte-03','foret-adulte-04','foret-adulte-05','foret-adulte-06','foret-adulte-07','foret-adulte-08'].filter(x=>x!==namespace).map(x=>'academy-preview:'+x+':play:academy-game04'),'academy-preview:'+namespace+':dev:academy-game04']:[];
  const external=[];if(namespace){const origin=new URL(process.env.ACADEMY_URL||'http://127.0.0.1:8091').origin;await page.route('**/*',r=>{if(r.request().url().startsWith(origin+'/'))return r.continue();external.push(r.request().url());return r.abort()});await page.addInitScript(keys=>{for(const k of keys)if(localStorage.getItem(k)===null)localStorage.setItem(k,'FAUX')},sentinels)}
 
  await page.clock.install({time:new Date('2026-12-24T12:00:00Z')});await page.clock.pauseAt(new Date('2026-12-24T12:00:01Z'));await page.goto((process.env.ACADEMY_URL||'http://127.0.0.1:8091')+'/?autoplay=1');await page.clock.runFor(2000);await page.locator('canvas').first().focus();
@@ -21,7 +21,8 @@ const engine=process.env.ACADEMY_BROWSER||'chromium';if(!['chromium','webkit'].i
  await page.clock.resume();await page.locator('#journal').click();await page.locator('#questAction').click();
  let count=0;for(;count<12;count++){const card=await page.evaluate(()=>{const v=document.querySelector('#schoolQuestion .cueVerb strong')?.textContent,t=document.querySelector('#schoolQuestion .cueTense strong')?.textContent,p=document.querySelector('#schoolQuestion .cuePerson strong')?.textContent;return AcademySchool.cards.find(c=>{const [a,b,d]=c.prompt.split(' · ');return a===v&&b===t&&d?.replace(/\s*\(.*\)$/,'')===p})});await page.locator('#schoolAnswer').fill(card.a);await page.locator('#schoolValidate').click();if((await page.locator('#masteryStatus').innerText()).includes('Objectif d’entraînement atteint'))break;await page.locator('#schoolValidate').click();}
  await page.locator('#schoolClose').click();await page.locator('#journal').click();await page.locator('#questAction').click();await page.locator('[data-buy="jump"]').click();await page.locator('#leave').click();console.log('learned',count+1);
- await page.clock.pauseAt(await page.evaluate(()=>Date.now()+100));await state('R Plume');
+ // Leave time for the test driver under shared CPU load; no game input is held.
+ await page.clock.pauseAt(await page.evaluate(()=>Date.now()+1200));await state('R Plume');
  await jump(850);await state('x950');await jump(950);await state('second gap');await hold('d',600);await state('x1400');await jump(900);await state('x1600');await hold('d',800);await state('x1860');await hold('d',1300);await run(500);await state('pied falaise');
  await page.keyboard.down('d');await tap('w');await run(390);await tap('w');await run(1150);await page.keyboard.up('d');await state('C sommet');
  await page.keyboard.down('d');await tap('w');await run(220);await page.keyboard.up('d');await run(1000);await state('C entrée H');await hold('s',100);await state('H');
