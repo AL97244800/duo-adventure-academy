@@ -1,0 +1,21 @@
+# Directive 27 — organisation qualité du jeu
+
+**Registre de travail 135 IDs, pas validation de 135 libellés historiques exacts.** QA-001–050 issus des demandes reçues ; QA-051–064 et ventilations depuis les directives ultérieures, notamment QA-098–135, sont provisoires tant que la liste numérotée source de ChatGPT n'est pas transmise. Les nouveaux IDs complètent la directive reçue ; ne pas assimiler nombre de lignes, statut automatisé et réussite humaine. Le registre détaille les preuves attendues, ce fichier définit la responsabilité principale de chaque ID, les dépendances traversent plusieurs lots.
+
+| Chantier prioritaire | ID principaux (chaque ID attribué une seule fois) | Étape testable et règle de sortie |
+|---|---|---|
+| 1 Réactivité + stabilité (critique) | 031, 076, 093–098 | Entrée courte conservée, inversion/jump/attaque, cache, mesures comparables, rollback/CI réels ; matériel et 60 FPS/50 ms à vérifier séparément |
+| 2 Caméra et ergonomie commune | 001–006, 024–030, 055–059, 063, 065–075, 077–087, 088–090, 099–104 | Réutiliser mécanismes génériques, paramètres plutôt que branches par salle ; vraie zone, menus/interaction et fallback ; forêt + désert, PC/tactile/manette sim, aucune perte |
+| 3 Direction artistique de référence | 011–018 (sauf 017), 019–023, 032–037, 091–092, 124–125 | Clairière d'abord, textures originales et silhouettes/collisions fidèles, avant/après, mesure rendu, validation esthétique adulte |
+| 4 Introduction et didacticiel | 051–054, 060–062, 064, 107–116 | Introduction originale 45–90 s, skip/revoir, rôle héros/Noki, accès réel, pas de score/pouvoir forcé, focus/pause/mouvement réduit. Version opt-in pour essai avant démarrage imposé |
+| 5 Bestiaire et cohérence des salles | 117–123, 126–128 | Inventaire visuel/physique des 7 salles ; corriger défauts isolés, attaquabilité et vrais dangers ; créatures d'écosystème, animations identifiable et équilibrage testé |
+| 6 Boss de référence (Gardien des racines) | 017, 129–134 | Entrée, arène digne, phase/télégraphie, caméra, refuge, échec/reload/victoire +25 unique et conséquence narrative ; pas d'édition arbitraire des salles/flags |
+| 7 Apprentissage immersif Parent–Enfant | 007–010, 038–050 | Tranche Plume et énigmes, calendrier et aide/autonomie, exemple fictif Parent→mission→vérif; aucune donnée réelle tant que sécurité insuffisante |
+| 8 Transposition au désert, preuve de réutilisation | 105–106, 135 | Désert premier niveau de validation et non refonte mondiale immédiate. Comparer socle commun, compatibilité historique, CI/replay et retour humain ; ne généraliser au-delà qu'après critères clairs |
+
+## Méthode et ordre
+1. Préserver tous les correctifs 0.8p, la réactivité et les protections P0. Appliqués en premier aux mécanismes communs avec régressions forêt + désert ; isoler graph/collision fixes spécifiques. Continuer les mesures et étudier « Effets graphiques légers », pas de changement arbitraire de physique/Coyote/Jump Buffer. Les cibles 60 i/s et 50 ms ne sont pas prouvées sur appareil.
+2. Rechercher une configuration réutilisable (monde, caméra, rendu, capacités de guidage et HUD) plutôt que `if (royaume...)` multipliés. Ne réutiliser le graphe unique de la forêt dans le désert que si les transitions/portails existants l'exigent ; ne pas changer les IDs historiques pour faire joli.
+3. Chantiers indépendants en espaces séparés : audit commun, audit cohérence de la forêt, intro narrative originale, design du boss. Integrer les petites tranches testées selon priorité, relecture inter-chantiers. Désert comme environnement de validation seulement, autres royaumes après preuve utile. Toute modification artistique doit être chiffrée et ne pas introduire de charge compromettant la réactivité. Pas d'animation de boss qui immobilise le joueur sans choix/fermeture claire.
+4. Comparatifs mêmes scènes/dimensions, animation réelle simulée, différencier simulation et matériel iPhone/Switch/PC. Validation adulte de la durée, du plaisir, de la maîtrise et de la qualité avant enfant. Une CI verte ne les démontre pas.
+5. Budget 0 €. Ne pas reproduire de ressources, musique, code ou signes distinctifs des références ; créations originales et licences documentées. Racine stable, anciens aperçus et sauvegardes/profils intacts, test fictif isolé. Ne jamais publier de données enfant, aucun service facturé.

@@ -1,4 +1,4 @@
-# Aperçu adulte 10 — clairière de référence & réactivité 0.8p (candidat avant lien confirmé)
+# Aperçu adulte 10 — clairière de référence & réactivité 0.8p (publié et vérifié le 29 décembre à 16h02)
 
 **Profil fictif, adulte seulement.** Ne pas importer de vraie sauvegarde ni de document scolaire. La version stable et les aperçus 01–09 restent intacts. Nouveau namespace `foret-adulte-10`, QR désactivé. Budget 0 €.
 

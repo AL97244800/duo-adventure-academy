@@ -173,3 +173,49 @@ Exigences de travail supplémentaires, **ventilation interne provisoire** (pas d
 | QA-097 | Latence visible <50 ms et adaptation qualité sur appareils compatibles C | O, 069/084/093–096 | Tests non-régression, distributions PC/téléphone/tablette simulées et matériel adulte séparé |
 
 Priorité absolue QA093–097 : ne pas accroître la charge d'effets sans mesurer la réaction du héros. Les 60 i/s et 50 ms sont cibles conditionnelles plutôt que garanties simulées. La clairière est l'unique étalon artistique avant extension, les autres salles/royaumes préservés. Les ressources et références Hollow Knight, Ori, Trine, Rayman Legends, Celeste servent uniquement d'inspiration fonctionnelle/qualitative ; aucun asset, code, musique ou identité copiés. 0 €, profils fictifs, aucune sollicitation enfant. Tests sur moteur WebKit Linux ou Chromebook/Chromium simulé ne prouvent pas iPhone, iPad, Joy-Con ou manette réels. Mesures/vidéo avant-après du jeu et matériel adulte lorsque disponible.
+
+## Directive 27 — qualité homogène (29 décembre, 15h59)
+Anthony indique 135 exigences recensées. Le registre accessible contenait 97 identifiants ; les formulations exactes externes de QA051–064 et QA098–135 restent non fournies. **Ventilation de travail provisoire des 38 exigences nouvelles**, déduites de la directive reçue ici et distinctes d'une vérification mot à mot des 135 formulations originales. Tous les IDs sont uniques ; leur état ne constitue pas une validation. Rapprocher les intitulés sources s'ils sont transmis, sans dupliquer les développements.
+
+| ID | Exigence / priorité | État, dépendances | Preuve attendue |
+|---|---|---|---|
+| QA-098 | Généraliser réactivité et stabilité via mécanisme commun C | O, 093–097/076 | Mesures forêt et désert, mêmes actions et sauvegardes, sans régression |
+| QA-099 | Caméra commune, configuration salle plutôt que corrections dupliquées H | O, 001–002/069–087 | Réutilisation, limites/transition/suivi et cas atypiques explicites |
+| QA-100 | Affichage immersif et HUD commun à tous royaumes H | O, 005–006/065–072/088–090 | Même mécanisme, vérification désert puis autres royaumes |
+| QA-101 | Entrées/clavier/tactile/manette et repli communs H | P, fondation 055–059/074–079/094–095 | Tests de chaque action et changement d'entrée, aucun blocage |
+| QA-102 | Menus et Grimoire communs, navigation sans souris H | P, 027–031/063/082–083/088 | Désert, retour et pause, Parent/acquis conservés |
+| QA-103 | Gestion d'indications et bulles contextuelles commune H | O, 003–004/030/068/090 | Une indication principale, alertes essentielles et journal, non perte d'information |
+| QA-104 | Accessibilité, taille cible, réduction mouvement, alternatives H | P, 058–059/072–084 | PC, tactile, manette simulée et matériel adulte séparé |
+| QA-105 | Forêt étalon puis désert premier validateur de réutilisation H | O, 085–092/098–104 | Tranche commune démontrée dans deux niveaux, pas de nouveau royaume |
+| QA-106 | Éviter les correctifs spécifiques répétitifs, architecture réutilisable H | O, 098–105 | Revue des points communs, tests génériques/configuration, aucun doublon |
+| QA-107 | Intro narrative originale 45–90s, univers savoirs anciens H | O, 007/040–043 | Scénario relu selon lore, storyboard et durée, version opt-in |
+| QA-108 | Expliquer disparition des savoirs et histoire de la bibliothèque H | O, 107 | Cohérence histoire existante, compréhension humaine |
+| QA-109 | Présenter héros et rôle d'aventurier H | O, 032–037/107 | Illustration originale, personnalité et rôle clairs |
+| QA-110 | Rencontre naturelle avec Noki H | O, 037/051/107 | Scène narrative et découverte en situation |
+| QA-111 | Mission principale : restaurer les savoirs et avancer H | O, 040–041/107 | Lien clair avec objectif jeu réel |
+| QA-112 | Connaissances → pouvoirs : exemple concret sans fausse maîtrise H | O, 041/049/060–064/107 | Narration Plume et vrai usage, acquis non modifiés |
+| QA-113 | Cinématique : illustrations/animation/caméra originales, son/musique cohérents H | O, 014/018/091/107 | Licences et provenance, animation fluide, qualité sonore distincte |
+| QA-114 | Passer/revoir l'intro et retour sûr, sans bloquer H | O, 031/054/107 | Clavier/tactile/manette sim, pause, mouvement réduit, aucune modification save |
+| QA-115 | Présenter Noki dans didacticiel, assistance utile et volontaire H | P, 051–054/068/110 | Interaction réelle et indice volontaire, sans surcharge |
+| QA-116 | Noki reconnaissable sans nom permanent et suppression J1 solo H | P, 037/089 | Design/anims, rôle et accès, aucun libellé superflu dans les royaumes |
+| QA-117 | Audit visuel et collision des sept salles forêt H | O, 001–002/015–018/091 | Inventaire par salle, captures et hit-tests, correction des incohérences |
+| QA-118 | Pièges/pics cohérents, aucun collider invisible/artificiel H | O, 053/117 | Reproduire pics mur falaise, obstacle visible/accessible, conserver dangers réels |
+| QA-119 | Correspondance exacte collision/terrain visible H | O, 091/117 | Aucun piège fictif, plateformes, mur et rebords, tests saut |
+| QA-120 | Plateformes naturelles intégrées à géométrie H | P, 091/117 | Textures originales, tests collisions et accès Plume |
+| QA-121 | Continuité décor, lisibilité passages/coins et transitions H | P, 001–002/025/086–087/117 | Vérification scènes, bords et portes, exploration normale |
+| QA-122 | Portes/mécanismes cohérents architecturalement H | P, 012/015–017/117 | États reconnaissables, interactions et récompenses historiques |
+| QA-123 | Supprimer éléments flottants/artificiels injustifiés après audit H | O, 016/018/117 | Justification ou remplacement décoratif, ne pas retirer butin/quête utile |
+| QA-124 | Charte graphique forêt homogène héros/Noki/PNJ/objets H | P, 018–023/032–037/091–092 | Étalon clairière, comparative et validation adulte avant généralisation |
+| QA-125 | Textures, lumière, plans, éléments naturels, animation discrète H | P, 091/124 | Diff comparatif, cache et budget de rendu, effets légers/reduced motion |
+| QA-126 | Bestiaire original de chaque écosystème, silhouettes distinctes H | P, 092/124 | Pas de simple recoloration, design et comportement propres |
+| QA-127 | Animations déplacement/attaque/défaite et comportement identifiable H | O, 053/126 | Scènes réelles, lisibilité/performances, télégraphie et hitbox fidèle |
+| QA-128 | Attaques anticipables et cohérence bestiaire/monde/héros H | P, 053/092/126–127 | Évitement et réactivité, aucun changement non testé de dégâts/économie |
+| QA-129 | Boss principaux en véritables salles-arènes spécifiques H | O, 017/117 | Gardien référence puis architecture réutilisable, accès/sortie et sauvegarde |
+| QA-130 | Entrée monumentale, ambiance unique et présentation animée H | O, 014/017/129 | Illustration originale, nom/présentation, skip/reduced motion, reprise rapide |
+| QA-131 | Nom, barre de vie, caméra d'arène et action lisible H | P, 080–081/129–130 | Cadrage gameplay stable, pas de doublon HUD, manette/tactile/PC |
+| QA-132 | Phases distinctes, attaques variées et évitables H | P, Gardien phase2 ; 128–131 | 2 phases réellement testées, difficulté et fenêtres d'esquive, aucun faux blocage |
+| QA-133 | Sauvegarde près boss, reprise rapide après échec H | P, refuge historique ; 017/129 | Mort, recharge, retour, HP de reset et conservation progression |
+| QA-134 | Victoire mise en scène, récompense unique et conséquence narrative H | P, +25 historique ; 010/129–133 | Victoire réelle, unique/reload, monde et journal lisibles, aucune nouvelle économie prématurée |
+| QA-135 | Validation transversale et humaine, comparatifs animés, perf/saves/pédagogie H | O, toutes | CI et mesures avant/après, retours adulte, matériel séparé ; forêt jamais déclarée finie seule sur simulations |
+
+Le regroupement opérationnel des 135 IDs est dans `CHANTIERS_QUALITE_27.md`. La directive 27 autorise la transposition au désert comme premier test de réutilisation, pas la refonte simultanée de tous les royaumes. Les risques critiques et la validation de la forêt restent prioritaires.
