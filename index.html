@@ -288,6 +288,7 @@ body>h2,#keyboardHint{display:none}
  #duo11:not([data-developer])>#gameToolbar+.row{top:calc(env(safe-area-inset-top) + 3px);left:calc(env(safe-area-inset-left) + 6px);width:132px;padding:0}
  #duo11:not([data-developer]) #h0{font-size:10px;background:#172033a8}
  #duo11:not([data-developer])>:is(#message,#keyboardHint){left:50%;right:auto;transform:translateX(-50%);width:min(380px,calc(100% - 2*var(--touch-panel) - var(--touch-left-offset) - var(--touch-right-offset) - 36px));max-width:380px;top:calc(env(safe-area-inset-top) + 49px);bottom:auto;height:auto;min-height:0;max-height:50px;overflow:auto;padding:3px 7px!important;font-size:11px;line-height:1.2;background:#172033b8;pointer-events:none;border-radius:6px;box-sizing:border-box}
+ #duo11:not([data-developer])>#message{max-height:none;overflow:visible} /* essential long feedback must remain readable, not trapped in a non-interactive scroller */
  #duo11:not([data-developer])[data-context-edge="bottom"]>:is(#message,#keyboardHint){top:auto;bottom:calc(env(safe-area-inset-bottom) + 8px)}
 }
 /* Directive 24 : surfaces de dialogue mobiles indépendantes du jeu.
