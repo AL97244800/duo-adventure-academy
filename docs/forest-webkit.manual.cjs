@@ -11,7 +11,7 @@ const ns=process.env.ACADEMY_BUNDLE_NAMESPACE||'';
 const storagePrefix=ns?'academy-preview:'+ns+':play:':'';
 const saveKey=storagePrefix+'academy-game04';
 const prefKey=storagePrefix+'academy-touch-preferences-v1:legacy';
-const sentinels=ns?['academy-game04','academy-touch-preferences-v1:legacy','academy-preview:foret-adulte-07:play:academy-game04','academy-preview:'+ns+':dev:academy-game04','academy-preview:'+ns+':dev:academy-touch-preferences-v1:legacy','academy-nal-fiction-v1:legacy']:[];
+const sentinels=ns?['academy-game04','academy-touch-preferences-v1:legacy','academy-preview:foret-adulte-07:play:academy-game04','academy-preview:foret-adulte-08:play:academy-game04','academy-preview:foret-adulte-09:play:academy-game04','academy-preview:'+ns+':dev:academy-game04','academy-preview:'+ns+':dev:academy-touch-preferences-v1:legacy','academy-nal-fiction-v1:legacy']:[];
 (async()=>{
  const browser=await webkit.launch();
  try{
@@ -62,13 +62,19 @@ const sentinels=ns?['academy-game04','academy-touch-preferences-v1:legacy','acad
     await expect(preferences.locator('#touchPref-joystickOpacity')).toHaveValue('90');
     await preferences.locator('#touchPref-actionsOpacity').fill('40');
     await preferences.locator('#touchLayout').selectOption('dpad');
+    await preferences.locator('#touchAction-A').selectOption('w');await expect(preferences.locator('#touchAction-B')).toHaveValue('r');
     await p.locator('#homePlay').tap();
     await expect(p.locator('#touchDpad')).toBeVisible();await expect(stick).toBeHidden();
+    await expect(a).toHaveAttribute('data-k','w');await expect(b).toHaveAttribute('data-k','r');
+    await p.clock.runFor(250);await expect(available).toHaveCount(1);if(compact)await expect(b).toHaveAttribute('data-context-ready','true');
+    await b.tap();await expect(p.locator('#runeChoices')).toBeVisible();await p.locator('#runeClose').tap();await p.clock.runFor(400);
+    const floor=(await snap()).world.hero;expect(floor.ground).toBe(true);await a.tap();await p.clock.runFor(120);expect((await snap()).world.hero.y).toBeLessThan(floor.y-20);
+    await p.clock.runFor(1200);console.log('REMAP OK',viewport);
     const prefs=await p.evaluate(key=>JSON.parse(localStorage.getItem(key)),prefKey);
-    expect(prefs.joystickOpacity).toBe(90);expect(prefs.actionsOpacity).toBe(40);expect(prefs.layout).toBe('dpad');
+    expect(prefs.joystickOpacity).toBe(90);expect(prefs.actionsOpacity).toBe(40);expect(prefs.layout).toBe('dpad');expect(prefs.actionMap.A).toBe('w');expect(prefs.actionMap.B).toBe('r');
     await p.reload();await expect(preferences.locator('#touchPref-joystickOpacity')).toHaveValue('90');
     await expect(preferences.locator('#touchPref-actionsOpacity')).toHaveValue('40');
-    await expect(preferences.locator('#touchLayout')).toHaveValue('dpad');
+    await expect(preferences.locator('#touchLayout')).toHaveValue('dpad');await expect(preferences.locator('#touchAction-B')).toHaveValue('r');
     await preferences.locator('#touchPreferencesReset').tap();
     await p.locator('#homePlay').tap();await expect(stick).toBeVisible();
     let closeJournal=await openJournal();await expect(p.locator('#questText')).toContainText('20 pièces');await closeJournal.tap();
@@ -82,16 +88,16 @@ const sentinels=ns?['academy-game04','academy-touch-preferences-v1:legacy','acad
     const afterSchool=(await snap()).money;
     await p.reload();await p.locator('#homePlay').tap();closeJournal=await openJournal();
     await expect(p.locator('#questText')).toContainText('2/16');await expect(p.locator('#questText')).toContainText('Portefeuille : '+afterSchool+' pièces');await closeJournal.tap();
-    await p.locator('#gameMenu').tap();await p.getByRole('button',{name:'✦ Grimoire des pouvoirs'}).tap();
+    await p.locator('#inventory').tap();await p.locator('[data-grimoire-tab=powers]').tap();
     await expect(p.locator('#grimoirePlume')).toBeVisible();
     await p.locator('[data-grimoire-tab="map"]').tap();await expect(p.locator('[data-room="A"]')).toBeVisible();
     await p.locator('[data-grimoire-tab="school"]').tap();await expect(p.locator('#collectionContent #schoolTree')).toBeVisible();
     await p.locator('[data-grimoire-tab="settings"]').tap();await expect(p.locator('#collectionContent #touchPreferences')).toBeVisible();
-    await p.locator('#homeProfiles').tap();
+    await p.locator('#collectionContent').getByRole('button',{name:'Espace Parent · démonstration'}).tap();await expect(p.locator('#nalDemoPanel')).toBeVisible();await p.locator('#nalDemoClose').tap();await expect(p.locator('#academyHome')).toBeVisible();await p.locator('#homePlay').tap();await p.clock.runFor(100);await expect(stick).toBeVisible();await p.locator('#gameMenu').tap();await p.locator('#homeProfiles').tap();
     if(ns){await expect(p.locator('#qrSend')).toBeDisabled();await expect(p.locator('#qrReceive')).toBeDisabled();
      expect(await p.evaluate(keys=>keys.every(k=>localStorage.getItem(k)==='FAUX'),sentinels)).toBe(true);expect(external).toEqual([])}
     expect(errors).toEqual([]);
-    console.log(JSON.stringify({viewport,controls:items.length,minimum:Math.min(...items.flatMap(i=>[i.width,i.height])),joystickMouseHoldPx:moved.x-before.x,aTap:true,bTapJumpPx:preJump.y-jumped.y,preferencesReload:true,plumePartial:true,grimoire:true,sentinels:sentinels.length,external,errors}));
+    console.log(JSON.stringify({viewport,controls:items.length,minimum:Math.min(...items.flatMap(i=>[i.width,i.height])),joystickMouseHoldPx:moved.x-before.x,aTap:true,bTapJumpPx:preJump.y-jumped.y,preferencesReload:true,remappedBA:true,plumePartial:true,grimoireParentReturn:true,compact,sentinels:sentinels.length,external,errors}));
    }finally{await ctx.close()}
   }
  }finally{await browser.close()}

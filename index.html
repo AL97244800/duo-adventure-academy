@@ -562,10 +562,11 @@ root.addEventListener('keydown',e=>{if(homeOpen||schoolOpen||profileOpen||runeOp
 window.addEventListener('keyup',e=>{const id=e.code||e.key,k=keyboardHeld.get(id);keyboardHeld.delete(id);if(k)syncKey(k)});
 c.addEventListener('pointerdown',()=>c.focus());c.addEventListener('blur',clear);
 function gameTouchAvailable(){return !homeOpen&&!schoolOpen&&!profileOpen&&!runeOpen&&!switchingProfile&&!L.shop&&root.dataset.touchControls!=='hidden'}
-// WebKit can still blur the focused canvas after a touch tap even though
-// pointerdown was canceled. Prevent only the compatibility default of accepted
-// gameplay touches; leave all interruption/focus reset handlers intact.
-$('#controls').addEventListener('touchstart',e=>{if(e.cancelable&&gameTouchAvailable()&&[...heldPointers.values()].some(p=>p.el.contains(e.target)))e.preventDefault()},{passive:false});
+// The dedicated gameplay buttons handle pointer events themselves. WebKit
+// may still synthesize a click after pointerdown opened a dialog and clear()
+// released the capture. Suppress that touch's compatibility click even then;
+// a fresh touch in the dialog/menu never bubbles through #controls.
+$('#controls').addEventListener('touchstart',e=>{if(e.cancelable&&e.target.closest?.('button'))e.preventDefault()},{passive:false});
 function captureTouch(e,el,keys){if(!gameTouchAvailable()||heldPointers.has(e.pointerId))return false;e.preventDefault();controlHints.note('touch');heldPointers.set(e.pointerId,{el,keys});el.classList.add('held');try{el.setPointerCapture(e.pointerId)}catch{}for(const k of keys)syncKey(k);return true}
 function touchInteract(){if(!$('#runeInteract').hidden)$('#runeInteract').click()}
 function contextAction(){return !$('#runeInteract').hidden?'r':n===0&&!L.shop?'s':'r'}
