@@ -1,4 +1,4 @@
-# Aperçu adulte 09 — V0.8o (candidat, ne tester qu'après confirmation de publication)
+# Aperçu adulte 09 — V0.8o (publié et vérifié le 29 décembre à 15h18)
 
 **Profil fictif et adulte uniquement.** Ne pas importer de vraie sauvegarde ni de copie scolaire. Les aperçus 01–08 et la racine stable restent inchangés. Les profils et préférences sont séparés par aperçu et appareil. QR désactivé ; ne pas essayer de déplacer la progression réelle. Budget supplémentaire : 0 €.
 
