@@ -179,28 +179,28 @@ Anthony indique 135 exigences recensées. Le registre accessible contenait 97 id
 
 | ID | Exigence / priorité | État, dépendances | Preuve attendue |
 |---|---|---|---|
-| QA-098 | Généraliser réactivité et stabilité via mécanisme commun C | O, 093–097/076 | Mesures forêt et désert, mêmes actions et sauvegardes, sans régression |
-| QA-099 | Caméra commune, configuration salle plutôt que corrections dupliquées H | O, 001–002/069–087 | Réutilisation, limites/transition/suivi et cas atypiques explicites |
-| QA-100 | Affichage immersif et HUD commun à tous royaumes H | O, 005–006/065–072/088–090 | Même mécanisme, vérification désert puis autres royaumes |
+| QA-098 | Généraliser réactivité et stabilité via mécanisme commun C | P, socle solo/latch et A bref Désert ; 093–097/076 | Mesures forêt et désert, mêmes actions et sauvegardes, sans régression |
+| QA-099 | Caméra commune, configuration salle plutôt que corrections dupliquées H | P, caméra pilote Désert ; 001–002/069–087 | Réutilisation, limites/transition/suivi et cas atypiques explicites |
+| QA-100 | Affichage immersif et HUD commun à tous royaumes H | P, HUD et contexte commun solo ; 005–006/065–072/088–090 | Même mécanisme, vérification désert puis autres royaumes |
 | QA-101 | Entrées/clavier/tactile/manette et repli communs H | P, fondation 055–059/074–079/094–095 | Tests de chaque action et changement d'entrée, aucun blocage |
 | QA-102 | Menus et Grimoire communs, navigation sans souris H | P, 027–031/063/082–083/088 | Désert, retour et pause, Parent/acquis conservés |
-| QA-103 | Gestion d'indications et bulles contextuelles commune H | O, 003–004/030/068/090 | Une indication principale, alertes essentielles et journal, non perte d'information |
+| QA-103 | Gestion d'indications et bulles contextuelles commune H | P, canal expirant commun ; 003–004/030/068/090 | Une indication principale, alertes essentielles et journal, non perte d'information |
 | QA-104 | Accessibilité, taille cible, réduction mouvement, alternatives H | P, 058–059/072–084 | PC, tactile, manette simulée et matériel adulte séparé |
-| QA-105 | Forêt étalon puis désert premier validateur de réutilisation H | O, 085–092/098–104 | Tranche commune démontrée dans deux niveaux, pas de nouveau royaume |
-| QA-106 | Éviter les correctifs spécifiques répétitifs, architecture réutilisable H | O, 098–105 | Revue des points communs, tests génériques/configuration, aucun doublon |
-| QA-107 | Intro narrative originale 45–90s, univers savoirs anciens H | O, 007/040–043 | Scénario relu selon lore, storyboard et durée, version opt-in |
-| QA-108 | Expliquer disparition des savoirs et histoire de la bibliothèque H | O, 107 | Cohérence histoire existante, compréhension humaine |
-| QA-109 | Présenter héros et rôle d'aventurier H | O, 032–037/107 | Illustration originale, personnalité et rôle clairs |
-| QA-110 | Rencontre naturelle avec Noki H | O, 037/051/107 | Scène narrative et découverte en situation |
-| QA-111 | Mission principale : restaurer les savoirs et avancer H | O, 040–041/107 | Lien clair avec objectif jeu réel |
-| QA-112 | Connaissances → pouvoirs : exemple concret sans fausse maîtrise H | O, 041/049/060–064/107 | Narration Plume et vrai usage, acquis non modifiés |
-| QA-113 | Cinématique : illustrations/animation/caméra originales, son/musique cohérents H | O, 014/018/091/107 | Licences et provenance, animation fluide, qualité sonore distincte |
-| QA-114 | Passer/revoir l'intro et retour sûr, sans bloquer H | O, 031/054/107 | Clavier/tactile/manette sim, pause, mouvement réduit, aucune modification save |
+| QA-105 | Forêt étalon puis désert premier validateur de réutilisation H | P, premier pilote Désert ; 085–092/098–104 | Tranche commune démontrée dans deux niveaux, pas de nouveau royaume |
+| QA-106 | Éviter les correctifs spécifiques répétitifs, architecture réutilisable H | P, socle commun et bounds configurés ; 098–105 | Revue des points communs, tests génériques/configuration, aucun doublon |
+| QA-107 | Intro narrative originale 45–90s, univers savoirs anciens H | P, prototype opt-in 60s silencieux ; 007/040–043 | Scénario relu selon lore, storyboard et durée, version opt-in |
+| QA-108 | Expliquer disparition des savoirs et histoire de la bibliothèque H | P, prototype prologue ; 107 | Cohérence histoire existante, compréhension humaine |
+| QA-109 | Présenter héros et rôle d'aventurier H | P, illustration prototype ; 032–037/107 | Illustration originale, personnalité et rôle clairs |
+| QA-110 | Rencontre naturelle avec Noki H | P, tableau Noki et guide initial ; 037/051/107 | Scène narrative et découverte en situation |
+| QA-111 | Mission principale : restaurer les savoirs et avancer H | P, prologue explique mission ; 040–041/107 | Lien clair avec objectif jeu réel |
+| QA-112 | Connaissances → pouvoirs : exemple concret sans fausse maîtrise H | P, Plume évoquée sans déblocage ; 041/049/060–064/107 | Narration Plume et vrai usage, acquis non modifiés |
+| QA-113 | Cinématique : illustrations/animation/caméra originales, son/musique cohérents H | P, SVG original/animation légère, audio futur ; 014/018/091/107 | Licences et provenance, animation fluide, qualité sonore distincte |
+| QA-114 | Passer/revoir l'intro et retour sûr, sans bloquer H | P, passer/revoir/retour, tests simulés ; 031/054/107 | Clavier/tactile/manette sim, pause, mouvement réduit, aucune modification save |
 | QA-115 | Présenter Noki dans didacticiel, assistance utile et volontaire H | P, 051–054/068/110 | Interaction réelle et indice volontaire, sans surcharge |
 | QA-116 | Noki reconnaissable sans nom permanent et suppression J1 solo H | P, 037/089 | Design/anims, rôle et accès, aucun libellé superflu dans les royaumes |
-| QA-117 | Audit visuel et collision des sept salles forêt H | O, 001–002/015–018/091 | Inventaire par salle, captures et hit-tests, correction des incohérences |
-| QA-118 | Pièges/pics cohérents, aucun collider invisible/artificiel H | O, 053/117 | Reproduire pics mur falaise, obstacle visible/accessible, conserver dangers réels |
-| QA-119 | Correspondance exacte collision/terrain visible H | O, 091/117 | Aucun piège fictif, plateformes, mur et rebords, tests saut |
+| QA-117 | Audit visuel et collision des sept salles forêt H | P, audit sept salles effectué ; 001–002/015–018/091 | Inventaire par salle, captures et hit-tests, correction des incohérences |
+| QA-118 | Pièges/pics cohérents, aucun collider invisible/artificiel H | P, pic enfoui supprimé, trois vrais pièges ; 053/117 | Reproduire pics mur falaise, obstacle visible/accessible, conserver dangers réels |
+| QA-119 | Correspondance exacte collision/terrain visible H | P, audit collisions sans refonte, matériel ouvert ; 091/117 | Aucun piège fictif, plateformes, mur et rebords, tests saut |
 | QA-120 | Plateformes naturelles intégrées à géométrie H | P, 091/117 | Textures originales, tests collisions et accès Plume |
 | QA-121 | Continuité décor, lisibilité passages/coins et transitions H | P, 001–002/025/086–087/117 | Vérification scènes, bords et portes, exploration normale |
 | QA-122 | Portes/mécanismes cohérents architecturalement H | P, 012/015–017/117 | États reconnaissables, interactions et récompenses historiques |
@@ -210,8 +210,8 @@ Anthony indique 135 exigences recensées. Le registre accessible contenait 97 id
 | QA-126 | Bestiaire original de chaque écosystème, silhouettes distinctes H | P, 092/124 | Pas de simple recoloration, design et comportement propres |
 | QA-127 | Animations déplacement/attaque/défaite et comportement identifiable H | O, 053/126 | Scènes réelles, lisibilité/performances, télégraphie et hitbox fidèle |
 | QA-128 | Attaques anticipables et cohérence bestiaire/monde/héros H | P, 053/092/126–127 | Évitement et réactivité, aucun changement non testé de dégâts/économie |
-| QA-129 | Boss principaux en véritables salles-arènes spécifiques H | O, 017/117 | Gardien référence puis architecture réutilisable, accès/sortie et sauvegarde |
-| QA-130 | Entrée monumentale, ambiance unique et présentation animée H | O, 014/017/129 | Illustration originale, nom/présentation, skip/reduced motion, reprise rapide |
+| QA-129 | Boss principaux en véritables salles-arènes spécifiques H | P, Chambre visuelle dans D, salle réelle à faire ; 017/117 | Gardien référence puis architecture réutilisable, accès/sortie et sauvegarde |
+| QA-130 | Entrée monumentale, ambiance unique et présentation animée H | P, arche et HUD, ambiance audio future ; 014/017/129 | Illustration originale, nom/présentation, skip/reduced motion, reprise rapide |
 | QA-131 | Nom, barre de vie, caméra d'arène et action lisible H | P, 080–081/129–130 | Cadrage gameplay stable, pas de doublon HUD, manette/tactile/PC |
 | QA-132 | Phases distinctes, attaques variées et évitables H | P, Gardien phase2 ; 128–131 | 2 phases réellement testées, difficulté et fenêtres d'esquive, aucun faux blocage |
 | QA-133 | Sauvegarde près boss, reprise rapide après échec H | P, refuge historique ; 017/129 | Mort, recharge, retour, HP de reset et conservation progression |
@@ -219,3 +219,24 @@ Anthony indique 135 exigences recensées. Le registre accessible contenait 97 id
 | QA-135 | Validation transversale et humaine, comparatifs animés, perf/saves/pédagogie H | O, toutes | CI et mesures avant/après, retours adulte, matériel séparé ; forêt jamais déclarée finie seule sur simulations |
 
 Le regroupement opérationnel des 135 IDs est dans `CHANTIERS_QUALITE_27.md`. La directive 27 autorise la transposition au désert comme premier test de réutilisation, pas la refonte simultanée de tous les royaumes. Les risques critiques et la validation de la forêt restent prioritaires.
+
+## Directive 28 — accès à la boutique après la Plume (29 décembre, 16h04)
+Retour d'essai adulte réel : l'accès à la boutique après obtention de la Plume n'est pas intuitif. Ne pas présumer que la séquence réelle décrit forcément l'achat plutôt que le déverrouillage scolaire ; tester les deux moments et le retour. Exigences réutilisées : QA040–050/060–064 (besoin du pouvoir, apprentissage et usage effectif, prix et progression), QA015–017/024–026/117–123 (passages, enseigne, carte/carnet et architecture), QA003–004/030/068/103/115 (une aide contextuelle et volontaire, pas de pollution). Trois critères spécifiques complémentaires ajoutés comme **IDs de travail**, sans renuméroter ni prétendre que les 135 précédents étaient des formulations sources exactes :
+
+| ID | Exigence / priorité | État, dépendances | Preuve attendue |
+|---|---|---|---|
+| QA-136 | Parcours intuitif depuis verrouillage scolaire/obtention Plume jusqu'à Merlin, puis accès et retour H | P, parcours Plume→Merlin réel ; 040–050/060–064/098 | Parcours neuf normal, double saut réel, retour boutique, recharge, aucune impasse liée aux pièces/maîtrise/pouvoir |
+| QA-137 | Boutique : identité architecturale et enseigne visuelle sans texte permanent, découverte carte/journal et aide ponctuelle H | P, enseigne et découverte/Journal ; 015–017/024–026/068/103/117–123 | Captures et vrais accès, carte après découverte, jamais fuite des passages inconnus, aucune multiplication de bulles |
+| QA-138 | Revue de toutes les acquisitions et destinations importantes niveaux 1 et 2 H | P, audit niveaux1/2, preuves partielles ; 049–050/060–064/105–106/136–137 | Matrice réelle forêt/désert des prérequis, route et retour, risques de blocage et preuves ; première tranche seulement après contrôle |
+
+Priorité haute après réactivité/stabilité : faire vivre les indices (architecture, enseigne et parcours, carte/journal, Noki volontaire) et utiliser le didacticiel double saut existant sans doublon. Les trois critères relèvent des chantiers 7 (136), 5 (137) et 8 (138), avec dépendances réutilisées. 135 IDs antérieurs + 3 nouveaux critères de travail = 138, aucun doublon. 0 €, profils fictifs et version stable/aperçus préservés.
+
+## Directive 29 — cycle d'acquisition commun (29 décembre, 16h07)
+Le propriétaire souhaite généraliser la valeur ludique/narrative/pédagogique de l'obtention de la Plume à tous les pouvoirs/compétences/équipements majeurs **après** validation de cette référence. Tous les critères antérieurs restent applicables : QA040–050, 060–064 (savoir, acquisition, pratique, grimoire et consolidation), QA025–026/117–123/136–138 (occasions de retour, destinations identifiables, aucun verrou arbitraire), QA055–059/075 (indications périphérique), QA048/NAL (parent valide, données fictives uniquement), P0 (acquis/saves). Deux critères spécifiques complémentaires de travail :
+
+| ID | Exigence / priorité | État, dépendances | Preuve attendue |
+|---|---|---|---|
+| QA-139 | Cycle commun réutilisable en neuf étapes découverte→motivation→défi→acquisition→commandes→pratique→nouvelles possibilités→grimoire→consolidation H | P, parcours Plume→Merlin réel ; 040–050/060–064/098/106/136–138 | Définition par capacité/équipement (illustration/défi/commandes/utilité et preuve adaptée), Plume étalon réelle, aucune condition/pouvoir ni acquis retiré |
+| QA-140 | Extension progressive aux acquisitions pertinentes des niveaux 1 et 2, obstacle anticipé et usage réel H | P, ruée aérienne acceptée, trajet complet désert ouvert ; 025–026/040–050/055–064/105/136–139 | Tranche verticale suivante, pratique réelle et retour exploratoire, relation savoir/travail effectif, test prix/seuils/reload, aucune maîtrise fausse ni stigmatisation |
+
+Les deux critères relèvent des chantiers 7 et 8 en réutilisant les autres responsabilités existantes. 140 IDs internes (135 +3 directive 28 +2 directive 29), libellés historiques externes non confirmés. Inspirations Hollow Knight/Ori/Zelda de progression uniquement, illustrations/audio originaux et vérification licence/des coûts. Aucun achat ou API facturée. Aucun réel écrit, aucun test enfant ; 0 €. Ne pas activer automatiquement un système partiellement abouti.

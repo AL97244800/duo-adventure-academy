@@ -103,3 +103,16 @@ test('gems forêt : 56 identifiants historiques préservés après modification 
  assert.deepEqual(gems[5],{id:5,x:2260,y:91});assert.deepEqual(gems[6],{id:6,x:2700,y:91});assert.deepEqual(gems[7],{id:7,x:2940,y:386});assert.deepEqual(gems[20],{id:20,x:1620,y:276});assert.deepEqual(gems[55],{id:55,x:9850,y:211});
  for(const g of gems)assert.ok(Number.isFinite(g.x)&&Number.isFinite(g.y)&&forest.locate(g.x));
 });
+
+test('forêt : les trois pièges conservés reposent sur le sol, aucun pic ne traverse un mur plein',()=>{
+ const spikes=JSON.parse(JSON.stringify(level.spikes));
+ assert.deepEqual(spikes,[[1120,420,48],[1640,420,48],[4540,420,64]]);
+ const intersects=(a,b)=>a[0]<b[0]+b[2]&&a[0]+a[2]>b[0]&&a[1]<b[1]+b[3]&&a[1]+a[3]>b[1];
+ for(const [x,y,w] of spikes){
+  assert.ok(level.p.some(([px,py,pw])=>py===y&&px<=x&&px+pw>=x+w));
+  assert.ok(!level.walls.some(b=>intersects([x,y-18,w,18],b)));
+ }
+ assert.deepEqual(JSON.parse(JSON.stringify(level.walls)),[[2200,125,560,335],[3370,185,400,275]]);
+ for(const wall of level.walls)assert.ok(level.p.some(p=>JSON.stringify(p)===JSON.stringify(wall)));
+ assert.equal(level.revision,7);
+});
