@@ -1,17 +1,17 @@
 const {test,expect}=require('@playwright/test');
 // Inspect only the visible game canvas (not private engine state or debug mode).
 // Deep blue tunic palette is purposefully unique; restrict to the ground segment.
-async function tunic(page){
- return page.locator('canvas').first().evaluate(c=>{
+async function tunic(page,central=false){
+ return page.locator('canvas').first().evaluate((c,central)=>{
   const {data}=c.getContext('2d').getImageData(0,0,c.width,c.height);let pixels=[];
-  for(let y=28;y<430;y++)for(let x=0;x<420;x++){
+  for(let y=28;y<430;y++)for(let x=central?160:0;x<(central?640:420);x++){
    const k=(y*c.width+x)*4;
    if(Math.abs(data[k]-37)<10&&Math.abs(data[k+1]-74)<10&&Math.abs(data[k+2]-113)<10)pixels.push([x,y]);
   }
   if(!pixels.length)return null;
   let x=Math.min(...pixels.map(p=>p[0])),y=Math.min(...pixels.map(p=>p[1]));
   return {x,y,n:pixels.length,shape:pixels.map(p=>[p[0]-x,p[1]-y].join(',')).join(';')};
- });
+ },central);
 }
 const snapshot=page=>page.evaluate(()=>JSON.parse(localStorage.getItem('academy-game04')));
 test('apprenti visible dans le jeu, déplacements, saut, attaque et dash sur profil neuf',async({page})=>{
@@ -51,16 +51,17 @@ test('Plume visible sur profil fictif et double saut; loupe tactile sans changem
   await p.clock.install();await p.goto('/?autoplay=1');await p.clock.runFor(1700);
   const c=p.locator('canvas').first(),box=await c.boundingBox();
   await p.locator('#portraitDetailToggle').tap();await expect(p.locator('#portraitDetailCanvas')).toBeVisible();expect(await c.boundingBox()).toEqual(box);
-  const start=await tunic(p);expect(start?.n).toBeGreaterThan(8);
+  const worldHero=()=>p.evaluate(()=>{window.dispatchEvent(new Event('pagehide'));return JSON.parse(localStorage.getItem('academy-game04')).world.hero});
+  const start=await tunic(p,true),worldStart=await worldHero();expect(start?.n).toBeGreaterThan(8);
   // Jouer d'abord un déplacement, puis vérifier les deux sauts en tactile.
   // Auto mode hides the touch controls after a keyboard action. This is a
   // touch test: move with a real captured finger gesture instead.
-  const cdp=await ctx.newCDPSession(p),right=await p.locator('[data-k="d"]').boundingBox();
-  await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:right.x+right.width/2,y:right.y+right.height/2}]});
+  const cdp=await ctx.newCDPSession(p),right=await p.locator('#virtualJoystick').boundingBox();
+  await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:right.x+right.width*.85,y:right.y+right.height/2}]});
   await p.clock.runFor(450);await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await p.clock.runFor(250);
-  const onGround=await tunic(p);expect(onGround?.x).toBeGreaterThan(start.x+40);
-  await p.locator('[data-k="w"]').tap();await p.clock.runFor(120);const first=await tunic(p);expect(first?.y).toBeLessThan(onGround.y-25);
-  await p.locator('[data-k="w"]').tap();await p.clock.runFor(120);const double=await tunic(p);expect(double?.y).toBeLessThan(first.y-30);
+  const onGround=await tunic(p,true);expect(onGround?.n).toBeGreaterThan(8);expect((await worldHero()).x).toBeGreaterThan(worldStart.x+40);
+  await p.locator('[data-k="w"]').tap();await p.clock.runFor(120);const first=await tunic(p,true);expect(first?.n).toBeGreaterThan(8);expect(first?.y).toBeLessThan(onGround.y-25);
+  await p.locator('[data-k="w"]').tap();await p.clock.runFor(120);const double=await tunic(p,true);expect(double?.n).toBeGreaterThan(8);expect(double?.y).toBeLessThan(first.y-30);
   await p.clock.runFor(2200);const s=await snapshot(p);expect(s.owned).toEqual(['jump']);expect(s.money).toBeGreaterThanOrEqual(41);expect(errors).toEqual([]);
  }finally{await ctx.close()}
 });

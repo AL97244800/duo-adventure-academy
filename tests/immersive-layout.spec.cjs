@@ -23,8 +23,8 @@ test('bascule tactile, clavier, réglage manuel, redimensionnement sans perte',a
 });
 test('ne pas retirer une commande pendant un geste capturé',async({browser})=>{
  const ctx=await browser.newContext({viewport:{width:844,height:390},isMobile:true,hasTouch:true});try{
- const page=await ctx.newPage();await page.goto('/?autoplay=1');const button=page.locator('[data-k=d]'),r=await button.boundingBox();
- const cdp=await ctx.newCDPSession(page);await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:r.x+r.width/2,y:r.y+r.height/2}]});
+ const page=await ctx.newPage();await page.goto('/?autoplay=1');const button=page.locator('#virtualJoystick'),r=await button.boundingBox();
+ const cdp=await ctx.newCDPSession(page);await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:r.x+r.width*.85,y:r.y+r.height/2}]});
  await expect(button).toHaveClass(/held/);await page.keyboard.press('f');await expect(button).toBeVisible();await expect(button).toHaveClass(/held/);
  await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await expect(button).toBeHidden();await expect(button).not.toHaveClass(/held/);
  }finally{await ctx.close()}

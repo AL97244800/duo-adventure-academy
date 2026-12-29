@@ -69,7 +69,7 @@ test('Essai volontaire Plume : changement de périphérique et abandon sans bloq
   await page.clock.pauseAt(new Date(Date.now()+1500));await page.locator('#plumePractice').tap();await page.clock.runFor(600);
   const tip=page.locator('#keyboardHint');await expect(tip).toHaveAttribute('data-step','plume');
   await expect(tip).toHaveAttribute('data-device','touch');
-  await expect(tip).toContainText('↑ Saut');
+  await expect(tip).toContainText('B · Saut');
   await page.keyboard.press('Tab');await page.clock.runFor(100);await expect(tip).toHaveAttribute('data-device','keyboard');
   await expect(tip).toHaveAttribute('data-step','plume');await expect(tip).toContainText('Z (W)');
   await page.locator('#gameMenu').tap();await page.clock.runFor(100);const toggle=page.locator('#homeTutorial');await expect(toggle).toHaveText('Ignorer l’essai de la Plume');

@@ -28,8 +28,8 @@ for(const viewport of [{width:320,height:568},{width:667,height:375},{width:844,
    expect(result.nonOverlap).toBe(true);expect(result.passive).toBe(true)};
   await clear(cue);
   const cdp=await ctx.newCDPSession(p);
-  const hold=async(key,ms)=>{const r=await p.locator('[data-k="'+key+'"]').boundingBox();
-   await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:r.x+r.width/2,y:r.y+r.height/2}]});
+  const hold=async(key,ms)=>{const r=await p.locator('#virtualJoystick').boundingBox();
+   await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:r.x+r.width*(key==='a'?.15:key==='d'?.85:.5),y:r.y+r.height*(key==='s'?.85:.5)}]});
    try{await p.clock.runFor(ms)}finally{await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]})}};
   const examiner=p.locator('#runeInteract');for(let i=0;i<60&&!await examiner.isVisible();i++)await hold('d',40);
   await expect(examiner).toBeVisible();

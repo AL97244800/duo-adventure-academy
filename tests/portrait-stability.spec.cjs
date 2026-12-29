@@ -5,7 +5,7 @@ for(const viewport of [{width:390,height:844},{width:320,height:568},{width:844,
  try{
  const page=await ctx.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));await page.clock.install({time:new Date(2026,11,28,12)});await page.clock.pauseAt(new Date(2026,11,28,12,0,1));await page.goto('/');await page.locator('#homePlay').tap();await page.clock.runFor(300);
  const exam=page.locator('#runeInteract');await expect(exam).toBeHidden();await exam.evaluate(e=>e.focus());expect(await exam.evaluate(e=>document.activeElement===e)).toBe(false);
- const before=await geometry(page),cdp=await ctx.newCDPSession(page),hold = async(key,visible)=>{const r=await page.locator('[data-k='+key+']').boundingBox();await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:r.x+r.width/2,y:r.y+r.height/2}]});try{
+ const before=await geometry(page),cdp=await ctx.newCDPSession(page),hold = async(key,visible)=>{const r=await page.locator('#virtualJoystick').boundingBox();await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:r.x+r.width*(key==='a'?.15:key==='d'?.85:.5),y:r.y+r.height*(key==='s'?.85:.5)}]});try{
    // Keep the genuine pointer captured while advancing physics deterministically
    // so slow CPU cannot turn a 5s wall timeout into a false regression.
    for(let i=0;i<80&&(await exam.isVisible())!==visible;i++)await page.clock.runFor(50);
