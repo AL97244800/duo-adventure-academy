@@ -1,16 +1,16 @@
 // Voluntary browser compatibility proof: no network request or real profile.
 // Fetch the public main ref beforehand (read-only), npm install, then:
 // PLAYWRIGHT_BROWSERS_PATH=... node --test tests/preview-rollback.manual.cjs
-// ACADEMY_PREVIEW_MODE=adult02 : ancien aperçu 02 et drapeaux fictifs 0.8b ; adult03 : aperçu 03 et prisme fictif 0.8d ; adult04 : aperçu QA 04 ; adult05 : aperçu PC corrigé 05 ; adult06 : apprenti et Plume.
+// ACADEMY_PREVIEW_MODE=adult02 : ancien aperçu 02 et drapeaux fictifs 0.8b ; adult03 : aperçu 03 et prisme fictif 0.8d ; adult04 : aperçu QA 04 ; adult05 : aperçu PC corrigé 05 ; adult06 : apprenti et Plume ; adult07 : HUD immersif.
 const {test}=require('node:test');const assert=require('node:assert/strict');
 const fs=require('node:fs/promises');const os=require('node:os');const path=require('node:path');const http=require('node:http');const {execFileSync}=require('node:child_process');
 const {chromium}=require('playwright');const {buildPreview}=require('../tools/build-preview.cjs');
 const root=path.resolve(__dirname,'..');
 const previousRef=process.env.ACADEMY_PREVIEW_BASE||'origin/main';
 const mode=process.env.ACADEMY_PREVIEW_MODE||'legacy07';
-if(!['legacy07','adult02','adult03','adult04','adult05','adult06'].includes(mode))throw Error('Mode de preuve inconnu');
+if(!['legacy07','adult02','adult03','adult04','adult05','adult06','adult07'].includes(mode))throw Error('Mode de preuve inconnu');
 const previousPath=mode==='legacy07'?'test-metroidvania-07/index.html':'test-foret-adulte-'+mode.slice(-2)+'/index.html';
-const bonusFlags=mode!=='legacy07'?['puzzle:forest:water','forest:donjon:guardian','cleared:0','forest:beacon:aube','forest:beacon:vent','forest:beacon:ciel','puzzle:forest:beacons',...(['adult03','adult04','adult05','adult06'].includes(mode)?['puzzle:forest:prism']:[])]:[];
+const bonusFlags=mode!=='legacy07'?['puzzle:forest:water','forest:donjon:guardian','cleared:0','forest:beacon:aube','forest:beacon:vent','forest:beacon:ciel','puzzle:forest:beacons',...(['adult03','adult04','adult05','adult06','adult07'].includes(mode)?['puzzle:forest:prism']:[])]:[];
 const gitBlob=relative=>execFileSync('git',['show',`${previousRef}:${relative}`],{cwd:root,maxBuffer:4*1024*1024});
 async function serve(directory){
  const server=http.createServer(async(req,res)=>{

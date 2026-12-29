@@ -41,3 +41,14 @@ test('réservation avant affichage bloque répétition après reload et journal 
  await expect(page.locator('#nalEvidence')).toContainText('1 réussite(s) autonome(s)');await expect(page.locator('#nalEvidence')).toContainText('1 non évalué(s)');
  await page.locator('#nalDemoClose').click();await page.locator('#homeProfiles').click();await page.locator('#profileList button').filter({hasText:'Mon aventure'}).click();await page.locator('#nalParentButton').click();await expect(page.locator('#nalPersist')).toHaveCount(0);await expect(page.locator('#nalEvidence')).toContainText('0 réussite(s) autonome(s)');
 });
+test('après difficultés, consolidation à échéance sans faux rappel de réussite ; détail effaçable',async({page})=>{
+ await page.clock.setFixedTime(new Date(2026,11,27,12));const id=await profile(page),key='academy-nal-fiction-v1:'+id;
+ await activate(page);await openMission(page);
+ for(let i=0;i<2;i++){const q=await page.locator('#nalQuestion').innerText();await page.locator(q.includes('renard')?'#nalChoiceA':'#nalChoiceAccent').click();await expect(page.locator('#nalMissionFeedback')).not.toContainText('Bien joué');await page.locator('#nalNext').click()}
+ await parent(page);await expect(page.locator('#nalEvidence')).toContainText('2 erreur(s)');await expect(page.locator('#nalEvidenceDetail li')).toHaveCount(2);await expect(page.locator('#nalEvidenceDetail li').first()).toContainText('Réponse à retravailler');await expect(page.locator('#nalNextPlan')).toContainText('à partir du 2026-12-28');
+ await page.reload();await page.locator('#nalParentButton').click();await expect(page.locator('#nalNextPlan')).toContainText('à partir du 2026-12-28');
+ await page.clock.setFixedTime(new Date(2026,11,28,12));await page.reload();await page.locator('#nalParentButton').click();await expect(page.locator('#nalNextPlan')).toContainText('disponible');await openMission(page);
+ await expect(page.locator('#nalDemoPanel')).toContainText('Consolidation fictive à échéance');await expect(page.locator('#nalQuestion')).toContainText('hibou');await answer(page);await parent(page);
+ await expect(page.locator('#nalEvidence')).toContainText('1 réussite(s) autonome(s)');await expect(page.locator('#nalEvidence')).toContainText('Rappels à échéance observés en démonstration : 0');await expect(page.locator('#nalEvidenceDetail li')).toHaveCount(3);await expect(page.locator('#nalEvidenceDetail li').last()).toContainText('Réussite autonome au premier essai');await expect(page.locator('#nalNextPlan')).toContainText('exemples réservés sont épuisés');
+ page.once('dialog',d=>d.accept());await page.locator('#nalErase').click();expect(await page.evaluate(k=>localStorage.getItem(k),key)).toBeNull();await expect(page.locator('#nalEvidenceDetail')).toContainText('Aucun exercice enregistré');
+});
