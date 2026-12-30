@@ -45,3 +45,5 @@ Les armements et capacités ultérieures gardent leurs effets, destinations, co�
 6. Essai adulte humain nécessaire pour juger motivation, mise en scène, intuitivité et plaisir; ensuite seulement reproduction sur d'autres pouvoirs. Le fils ne sert pas de testeur technique.
 
 Tests locaux ciblés : scénario de la Plume depuis entraînement réel (existant), et Cristal acheté après reprise d'un historique fictif. Le test du Cristal valide le geste accepté, pas encore l'itinéraire intégral du désert.
+
+**30 décembre :** preuve supplémentaire du premier courant du désert x2320, clavier et tactile CDP (2/2). Reprise fictive à la rive gauche, sans Cristal repoussé, achat réel 18 puis traversée et retour par sauts/ruées sans secours, flag unique, historique/reload préservés. Voir [CRISTAL_RAVIN_30.md](CRISTAL_RAVIN_30.md). Le second courant, l'itinéraire intégral et le jugement adulte restent ouverts ; pas de généralisation de pouvoirs à ce stade.

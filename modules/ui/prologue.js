@@ -1,5 +1,5 @@
 /* Prologue original. Illustrations vectorielles internes, aucun fichier externe,
-   aucun son ajouté, aucune donnée personnelle ni écriture de progression. */
+   ambiance WebAudio originale facultative, aucune donnée personnelle ni écriture de progression. */
 (function(global){
  'use strict';
  const scenes=Object.freeze([
@@ -11,6 +11,60 @@
   {title:'Le premier pas',text:'Explore la forêt, retrouve la mémoire des racines et rassemble les pages perdues. Prends ton temps : les erreurs sont des occasions d’apprendre. L’aventure commence ici.'}
  ]);
  const DURATION=10000,TOTAL=scenes.length*DURATION;
+ // Six miniatures originales, composées ici pour les tableaux (MIDI → Hz).
+ // La note la plus aiguë et le bourdon restent doux; aucun fichier sonore,
+ // aucune imitation de thème existant et aucune connexion réseau.
+ const score=[
+  {pad:[50,57,64,69],bells:[74,76,81,69]},
+  {pad:[46,53,60,63],bells:[65,60,63,58]},
+  {pad:[48,55,62,67],bells:[72,67,74,79]},
+  {pad:[53,60,67,69],bells:[77,81,79,72]},
+  {pad:[55,62,66,71],bells:[78,83,86,81]},
+  {pad:[50,57,62,66],bells:[69,74,76,78]}
+ ];
+ function makeScore(getAudio){
+  let bus=null,voices=[],epoch=0;
+  function stop(){
+   ++epoch;
+   // Disconnect first, including notes not yet started; no residual tail.
+   if(bus){try{bus.disconnect()}catch(_){}bus=null}
+   for(const {osc,gain} of voices){try{osc.stop()}catch(_){}try{osc.disconnect();gain.disconnect()}catch(_){}}
+   voices=[];
+  }
+  function start(index,offset){
+   stop();
+   const audio=getAudio(),version=epoch;
+   if(!audio||audio.state==='closed')return;
+   const begin=()=>{
+    if(version!==epoch||audio.state!=='running')return;
+    try{
+     const cursor=Math.min(10,Math.max(0,offset())),origin=audio.currentTime;
+     if(cursor>=10)return;
+     bus=audio.createGain();bus.gain.value=.5;bus.connect(audio.destination);
+     function tone(midi,at,len,amp,type='sine'){
+      const end=Math.min(at+len,10);
+      if(end<=cursor+.04)return;
+      const t=origin+Math.max(0,at-cursor),e=origin+end-cursor;
+      const o=audio.createOscillator(),gain=audio.createGain();
+      voices.push({osc:o,gain});
+      o.type=type;o.frequency.value=440*2**((midi-69)/12);
+      const rise=Math.min(.35,(e-t)*.24),fall=Math.min(.8,(e-t)*.36);
+      gain.gain.setValueAtTime(0,t);
+      gain.gain.linearRampToValueAtTime(amp,t+rise);
+      gain.gain.setValueAtTime(amp,e-fall);
+      gain.gain.linearRampToValueAtTime(0,e);
+      o.connect(gain);gain.connect(bus);o.start(t);o.stop(e);
+     }
+     const cue=score[index];
+     cue.pad.forEach((m,j)=>tone(m,j*.34,9.6-j*.34,.019));
+     cue.bells.forEach((m,j)=>tone(m,.7+j*2.13,1.65,.026,'triangle'));
+    }catch(_){stop()} // l'audio ne bloque jamais le prologue
+   };
+   if(audio.state==='running')begin();
+   else try{Promise.resolve(audio.resume()).then(begin,()=>{})}catch(_){}
+  }
+  return {start,stop};
+ }
  const defs=`<defs>
  <linearGradient id="prSky" x2="0" y2="1"><stop stop-color="#142d42"/><stop offset="1" stop-color="#536c57"/></linearGradient>
  <radialGradient id="prLight"><stop stop-color="#fff3ba" stop-opacity=".85"/><stop offset="1" stop-color="#ffe4a0" stop-opacity="0"/></radialGradient>
@@ -61,7 +115,7 @@
   if(i===5)image=forest(true)+`<g transform="translate(400 40)"><path d="M-105 255V115Q-105 32 0 0Q105 32 105 115V255H67V121Q67 65 0 40Q-67 65 -67 121V255Z" fill="#6e8580" stroke="#314e53" stroke-width="4"/><path d="M-66 253V123Q-66 67 0 40Q66 67 66 123V253Z" fill="#213f47"/><path d="M-107 173H-68M-100 87L-68 108M105 173H68M100 87L68 108" stroke="#405e5e" stroke-width="5"/><circle cy="25" r="53" fill="url(#prLight)"/>${star(0,27,13)}</g>${hero(280,273,1.3)}${noki(338,130,.85)}<g class="prShimmer">${star(457,117,6)}${star(481,149,4)}${star(311,83,4)}</g>`;
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 360" aria-hidden="true">${defs}<g class="prCamera">${image}</g></svg>`;
  }
- function mount({host,onOpen,onClose,getReducedMotion=()=>false}){
+ function mount({host,onOpen,onClose,getReducedMotion=()=>false,getAudio=()=>null}){
   const style=document.createElement('style');style.textContent=`
  #prologuePanel{position:fixed;inset:0;z-index:113;background:#0d202b;color:#f8edd6;padding:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));overflow:auto;box-sizing:border-box;place-items:center}
  #prologuePanel:not([hidden]){display:grid}#prologuePanel[hidden]{display:none}
@@ -92,24 +146,28 @@
  `;host.append(style);
   const panel=document.createElement('div');panel.id='prologuePanel';panel.hidden=true;panel.setAttribute('role','dialog');panel.setAttribute('aria-modal','true');panel.setAttribute('aria-labelledby','prTitle');panel.innerHTML='<section class="prBox"><div class="prArt"></div><h2 class="prHeading" id="prTitle"></h2><p class="prCopy" aria-live="polite"></p><div class="prMeter" aria-hidden="true"><span></span></div><div class="prCount"></div><div class="prControls"><button type="button" id="prSkip">Passer / retour</button><button type="button" id="prPlay">Pause</button><button type="button" id="prPrev">Précédent</button><button type="button" id="prNext">Suivant</button></div></section>';host.append(panel);
   const $=q=>panel.querySelector(q),artBox=$('.prArt'),title=$('.prHeading'),copy=$('.prCopy'),meter=$('.prMeter>span'),count=$('.prCount'),play=$('#prPlay'),prev=$('#prPrev'),next=$('#prNext'),skip=$('#prSkip');
-  let elapsed=0,base=0,index=-1,running=false,timer=null;
+  let elapsed=0,base=0,index=-1,running=false,timer=null,scoreIndex=-1;
+  const soundtrack=makeScore(getAudio);
+  function silence(){soundtrack.stop();scoreIndex=-1}
   function current(){return Math.min(TOTAL,elapsed+(running?Math.max(0,performance.now()-base):0))}
   function render(){
    const t=current(),i=Math.min(scenes.length-1,Math.floor(t/DURATION));
    if(i!==index){index=i;title.textContent=scenes[i].title;copy.textContent=scenes[i].text;artBox.innerHTML=art(i)}
+   if(running&&t<TOTAL&&scoreIndex!==i){scoreIndex=i;soundtrack.start(i,()=>current()/1000-i*10)}
    meter.style.width=(100*t/TOTAL)+'%';count.textContent='Tableau '+(i+1)+' / '+scenes.length+' · '+Math.floor(t/1000)+' / '+TOTAL/1000+' s';
    prev.disabled=i===0;next.disabled=i===scenes.length-1;
-   if(t>=TOTAL&&running){elapsed=TOTAL;running=false;stopTimer();panel.dataset.paused='true';play.textContent='Revoir depuis le début'}
+   if(t>=TOTAL&&running){elapsed=TOTAL;running=false;stopTimer();silence();panel.dataset.paused='true';play.textContent='Revoir depuis le début'}
   }
   function stopTimer(){if(timer!==null){clearInterval(timer);timer=null}}
-  function pause(){elapsed=current();running=false;stopTimer();panel.dataset.paused='true';play.textContent=elapsed>=TOTAL?'Revoir depuis le début':'Reprendre';render()}
+  function pause(){elapsed=current();running=false;stopTimer();silence();panel.dataset.paused='true';play.textContent=elapsed>=TOTAL?'Revoir depuis le début':'Reprendre';render()}
   function resume(){if(elapsed>=TOTAL){elapsed=0;index=-1}base=performance.now();running=true;stopTimer();timer=setInterval(render,200);panel.dataset.paused='false';play.textContent='Pause';render()}
-  function seek(i){elapsed=Math.max(0,Math.min(scenes.length-1,i))*DURATION;base=performance.now();index=-1;render()}
+  function seek(i){elapsed=Math.max(0,Math.min(scenes.length-1,i))*DURATION;base=performance.now();index=-1;silence();render()}
   function open(){if(!panel.hidden)return false;if(onOpen()===false)return false;panel.hidden=false;panel.dataset.reduced=String(!!getReducedMotion());elapsed=0;index=-1;resume();skip.focus({preventScroll:true});return true}
-  function close(){if(panel.hidden)return;stopTimer();running=false;panel.hidden=true;artBox.replaceChildren();onClose()}
+  function close(){if(panel.hidden)return;stopTimer();running=false;silence();panel.hidden=true;artBox.replaceChildren();onClose()}
   play.addEventListener('click',()=>running?pause():resume());prev.addEventListener('click',()=>seek(index-1));next.addEventListener('click',()=>seek(index+1));skip.addEventListener('click',close);
   panel.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close()}else if(e.key==='Tab'){const controls=[skip,play,prev,next].filter(b=>!b.disabled),first=controls[0],last=controls.at(-1);if(e.shiftKey&&document.activeElement===first||!e.shiftKey&&document.activeElement===last){e.preventDefault();(e.shiftKey?last:first).focus()}}});
   document.addEventListener('visibilitychange',()=>{if(document.hidden&&!panel.hidden&&running)pause()});
+  global.addEventListener('pagehide',()=>{if(!panel.hidden&&running)pause()});
   return Object.freeze({open,close,isOpen:()=>!panel.hidden});
  }
  global.AcademyPrologue=Object.freeze({mount});
