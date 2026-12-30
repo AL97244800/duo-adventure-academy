@@ -1,4 +1,4 @@
-# Candidat adulte 14 — V0.8t, Espace Parent (validation en cours)
+# Aperçu adulte 14 — V0.8t, Espace Parent (publié après validation technique)
 Tester avec un profil fictif et sans copie réelle. L'aperçu 13 demeure accessible ; pas de remplacement de version stable.
 
 1. Menu → Espace Parent. Sans aide externe, repérer les quatre fonctions et lancer « Découvrir le rôle du parent ». Avancer, revenir, fermer, revoir le guide. Rien ne doit être appliqué sans consentement.
@@ -8,3 +8,6 @@ Tester avec un profil fictif et sans copie réelle. L'aperçu 13 demeure accessi
 5. Essayer PC/téléphone/tablette, portrait/paysage, clavier et tactile. Vérifier que le jeu est figé sous le panneau, que les quatre entrées et boutons sont lisibles, et le retour reprend sans zoom ni perte. Aucun score scolaire, verrou ou dépense. Vérifier compréhension réelle : peux-tu expliquer en tes propres mots ce que la validation change dans l'aventure ?
 
 Les essais logiciels Chromium et WebKit Linux ne démontrent ni Safari/iPhone réel, plaisir ou compréhension humaine. Ne pas solliciter l'enfant et ne pas entrer de données réelles tant que les paliers confidentialité/retention/export/authentification ne sont pas validés. Voir [ESPACE_PARENT_30.md](ESPACE_PARENT_30.md).
+
+
+**Publication vérifiée le 30/12/2026 à 19h09 (Paris) : aperçu adulte 14 V0.8t.** CI finale [52807890981](https://github.com/AL97244800/duo-adventure-academy/actions/runs/52807890981), job 163461842397, checkout `5a1e89e649a6188f299202e9567187538367da82`, **94/94 Node et 227/227 Chromium (5,5 min), 321/321**, artefact 18264522250, 21 modules. Main `11603c69526cfbfd0e77b9b90df36f70871e204d` avancé sans force depuis 68c3b1ca, uniquement deux ajouts sous `test-foret-adulte-14/`. URL [aperçu 14](https://al97244800.github.io/duo-adventure-academy/test-foret-adulte-14/), HTTP200, blob `c81a3a0f7d963284a24ccb61e25366ebeed36b55`, SHA256 `93286ea4b78361eb8c1a3a95bfe10f24dbdb30b71ebc3966e45f1c741c9841d1`. Racine et aperçus 01–13 tous HTTP200 et empreintes inchangées. Lien transmis à Anthony ; lui demander d'essayer l'accueil et le parcours fictif sans documentation, compréhension humaine encore non démontrée. Aucun test enfant, aucune donnée réelle, aucune preuve appareil physique. Directive30 partielle tant que export, analyse réelle, OCR, intégration élargie et confidentialité durable non validés. Budget 0 €.
