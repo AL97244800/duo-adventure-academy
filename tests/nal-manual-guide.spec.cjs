@@ -4,7 +4,7 @@ test('guide ChatGPT fictif, import mixte revu, explications sur les réponses au
  try {
  const p=await ctx.newPage(),errors=[],outside=[];
  p.on('pageerror',e=>errors.push(e.message));p.on('request',r=>{if(!r.url().startsWith(baseURL))outside.push(r.url())});
- await p.goto(baseURL);await p.locator('#nalParentButton').tap();
+ await p.goto(baseURL);await p.locator('#nalParentButton').tap();await p.locator('#nalParentAdvanced').tap();
  await expect(p.locator('#nalManualGuideContent')).toBeHidden();
  await p.locator('#nalManualGuide').tap();await expect(p.locator('#nalManualGuide')).toHaveAttribute('aria-expanded','true');
  const prompt=p.locator('#nalManualPrompt');await expect(prompt).toBeVisible();await expect(prompt).not.toBeEditable();
@@ -38,11 +38,11 @@ test('guide ChatGPT fictif, import mixte revu, explications sur les réponses au
  expect(played.filter(q=>q.includes('et / est'))).toHaveLength(2);expect(played.filter(q=>q.includes('a / à'))).toHaveLength(1);
  expect(await p.evaluate(qs=>[...AcademySchool.cards,...AcademyRemediation.cards].some(c=>qs.includes(c.prompt)),played)).toBe(false);
  await expect(p.locator('#nalMissionResult')).toContainText('Mission terminée');
- await p.locator('#nalDemoClose').tap();await expect(p.locator('#nalMissionButton')).toBeHidden();await p.locator('#schoolClose').tap();await p.locator('#gameMenu').tap();await p.locator('#nalParentButton').tap();
+ await p.locator('#nalDemoClose').tap();await expect(p.locator('#nalMissionButton')).toBeHidden();await p.locator('#schoolClose').tap();await p.locator('#gameMenu').tap();await p.locator('#nalParentButton').tap();await p.locator('#nalParentAdvanced').tap();
  await expect(p.locator('#nalEvidence')).toContainText('a / à · Exercices joués : 1 réussite(s) autonome(s), 0 aidée(s)');
  await expect(p.locator('#nalEvidence')).toContainText('et / est · Exercices joués : 2 réussite(s) autonome(s), 0 aidée(s)');
  await expect(p.locator('#nalEvidence')).toContainText('Pas de maîtrise démontrée');
  const saved=await p.evaluate(()=>JSON.parse(localStorage.getItem('academy-game04')));expect(saved.money).toBe(10);expect(saved.owned).toEqual([]);expect(JSON.stringify(saved)).not.toContain('demo-');expect(await p.evaluate(()=>Object.keys(localStorage).some(k=>/nal|parent-journal/i.test(k)))).toBe(false);
- await p.reload();await p.locator('#nalParentButton').tap();await expect(p.locator('#nalApproved')).toContainText('Aucune synthèse approuvée');expect(errors).toEqual([]);expect(outside).toEqual([]);
+ await p.reload();await p.locator('#nalParentButton').tap();await p.locator('#nalParentAdvanced').tap();await expect(p.locator('#nalApproved')).toContainText('Aucune synthèse approuvée');expect(errors).toEqual([]);expect(outside).toEqual([]);
  }finally{await ctx.close()}
 });

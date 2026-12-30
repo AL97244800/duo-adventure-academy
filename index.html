@@ -1,4 +1,4 @@
-<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no"><title>Duo Adventure Academy V0.8s — Forêt des ruines</title></head><body style="background:#101827;color:white;max-width:1000px;margin:12px auto;font-family:system-ui"><h2>Duo Adventure Academy V0.8s — Forêt des ruines</h2><div id="duo11" style="background:#172033;color:white;border-radius:12px;overflow:hidden;font:13px system-ui;touch-action:none">
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no"><title>Duo Adventure Academy V0.8t — Forêt des ruines</title></head><body style="background:#101827;color:white;max-width:1000px;margin:12px auto;font-family:system-ui"><h2>Duo Adventure Academy V0.8t — Forêt des ruines</h2><div id="duo11" style="background:#172033;color:white;border-radius:12px;overflow:hidden;font:13px system-ui;touch-action:none">
 <style>
 #duo11 button,#duo11 select{background:#2c3b53;color:white;border:1px solid #53647d;border-radius:7px;padding:8px;cursor:pointer;touch-action:none}#duo11 button:disabled{opacity:.35}#profilePanel input{font-size:16px} @media(pointer:coarse){#duo11>.row{flex-wrap:wrap!important}#duo11>.row button{min-height:32px}}#duo11 .row{display:flex;align-items:center;justify-content:space-between;gap:7px;padding:8px;flex-wrap:wrap}#duo11 .hud{flex:1;background:#243149;border-radius:8px;padding:8px;min-width:0}#duo11 canvas{width:100%;display:block;outline:none}#duo11 .track{height:7px;background:#414b60;border-radius:6px;overflow:hidden;margin:5px 0}#duo11 .item{display:flex;align-items:center;gap:7px;padding:8px;border-bottom:1px solid #ffffff20}
 #duo11 [data-k]{min-width:44px;min-height:44px;user-select:none}#duo11 select{max-width:100%}body{padding:0 8px;box-sizing:border-box}
@@ -360,6 +360,60 @@ body>h2,#keyboardHint{display:none}
 @media(pointer:coarse) and (orientation:portrait){#duo11>.row:has(#h0){position:relative}#duo11 #pickupFeedback{left:10px;top:100%;bottom:auto}}
 #duo11 #store>.row{position:sticky;top:0;z-index:2;background:#203438;padding:6px 12px;border-bottom:1px solid #aa9564;gap:8px;flex-wrap:wrap}
 #duo11 #leave{min-height:44px}
+/* Directive 30 : le carnet du Parent. Décor vectoriel original, aucun asset distant.
+   Toutes les règles vivent dans le dialogue : le HUD et le Canvas restent inchangés. */
+#duo11 #nalDemoPanel{overscroll-behavior:contain;scroll-padding:14px}
+#duo11 #nalDemoBody.nal-parent-body{width:min(760px,100%);min-width:0;max-width:760px!important;overflow-wrap:anywhere;box-sizing:border-box;border:1px solid #aa9564;background:linear-gradient(145deg,#283f42,#182d35)!important;color:#eff4e9;box-shadow:0 12px 50px #04141988;line-height:1.45;gap:12px!important}
+#duo11 #nalDemoBody.nal-parent-body{grid-template-columns:minmax(0,1fr) auto;align-items:start}
+#duo11 #nalDemoBody.nal-parent-body>:not(#nalDemoTitle):not(#nalDemoClose){grid-column:1/-1}
+#duo11 #nalDemoBody.nal-parent-body>#nalDemoTitle{grid-column:1;align-self:center;border:none;padding:0;margin:0}
+#duo11 #nalDemoBody.nal-parent-body>#nalDemoClose{grid-column:2;min-width:80px}
+#duo11 #nalDemoBody.nal-parent-body .nal-parent-home>button{margin:4px 6px 6px 0}
+#duo11 #nalDemoBody.nal-parent-body :is(h2,h3,h4){margin:.2em 0;color:#fce5a1;line-height:1.22}
+#duo11 #nalDemoBody.nal-parent-body h2{font-size:clamp(23px,3vw,30px);letter-spacing:.015em;border-bottom:1px solid #aa956477;padding-bottom:8px}
+#duo11 #nalDemoBody.nal-parent-body :is(p,small){margin:.15em 0;line-height:1.45}
+#duo11 #nalDemoBody.nal-parent-body :is(section,div,nav,label){min-width:0}
+#duo11 #nalDemoBody.nal-parent-body :is(button,input,select,textarea){box-sizing:border-box;min-width:0;max-width:100%;font-size:16px;touch-action:manipulation}
+#duo11 #nalDemoBody.nal-parent-body :is(button,select){min-height:44px;background:#224645;color:#f8eaca;border:1px solid #a68e60;padding:9px 13px;border-radius:8px;white-space:normal;overflow-wrap:anywhere;line-height:1.3}
+#duo11 #nalDemoBody.nal-parent-body button:hover:not(:disabled){background:#325b57;border-color:#e5cf93}
+#duo11 #nalDemoBody.nal-parent-body :is(input:not([type=checkbox]),textarea){background:#152a30;color:#f8f2de;border:1px solid #839b97;border-radius:6px;padding:8px;min-height:44px;touch-action:pan-y}
+#duo11 #nalDemoBody.nal-parent-body input[type=checkbox]{width:24px;height:24px;accent-color:#e5cf93;cursor:pointer}
+#duo11 #nalDemoBody.nal-parent-body label:has(input[type=checkbox]){min-height:44px;cursor:pointer;border-radius:6px;padding:5px}
+#duo11 #nalDemoBody.nal-parent-body :focus-visible{outline:3px solid #fff1b7;outline-offset:3px}
+#duo11 #nalDemoBody.nal-parent-body [hidden]{display:none!important}
+#duo11 #nalDemoBody.nal-parent-body .nal-parent-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0}
+#duo11 #nalDemoBody.nal-parent-body button.nal-parent-card{display:grid;grid-template-columns:48px minmax(0,1fr);grid-template-rows:auto auto;gap:4px 12px;align-items:center;text-align:left;width:100%;min-height:110px;padding:12px;background:linear-gradient(140deg,#29514d,#1e383d);border-color:#b9a36c;box-shadow:inset 0 1px #e5cf9319,0 3px 8px #11282e66;position:relative}
+#duo11 #nalDemoBody.nal-parent-body .nal-parent-card strong{font-size:clamp(16px,2.1vw,19px);color:#fff1b7;line-height:1.2}
+#duo11 #nalDemoBody.nal-parent-body .nal-parent-card small{display:block;color:#e3edd8;font-size:13px;font-weight:400;line-height:1.35}
+#duo11 #nalDemoBody.nal-parent-body .nal-parent-icon{display:block;width:46px;height:46px;grid-row:1/3;align-self:center;border:1px solid #b9a36c;border-radius:50%;background:#162e35 center/30px no-repeat;flex:none}
+#duo11 #nalDemoBody.nal-parent-body [data-icon=add] .nal-parent-icon{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' fill='none' stroke='%23fce5a1' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 4h13l6 6v18H6zM19 4v7h6M10 15h8M10 20h5M21 19v8m-4-4h8'/%3E%3C/svg%3E")}
+#duo11 #nalDemoBody.nal-parent-body [data-icon=understand] .nal-parent-icon{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' fill='none' stroke='%23fce5a1' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='13' cy='13' r='8'/%3E%3Cpath d='M19 19l9 9M9 10h8m-8 5h5'/%3E%3C/svg%3E")}
+#duo11 #nalDemoBody.nal-parent-body [data-icon=personalize] .nal-parent-icon{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' fill='none' stroke='%23fce5a1' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M16 3l4 9 9 4-9 4-4 9-4-9-9-4 9-4zM16 12v8m-4-4h8'/%3E%3C/svg%3E")}
+#duo11 #nalDemoBody.nal-parent-body [data-icon=progress] .nal-parent-icon{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' fill='none' stroke='%23fce5a1' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 26h22M8 23v-5m8 5v-9m8 9V8M6 14l8-5 5 2 7-7m0 0h-6m6 0v6'/%3E%3C/svg%3E")}
+#duo11 #nalDemoBody.nal-parent-body .nal-parent-nav{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:5px}
+#duo11 #nalDemoBody.nal-parent-body .nal-parent-nav button{flex:1 1 124px}
+#duo11 #nalDemoBody.nal-parent-body :is(.nal-parent-note,.nal-parent-guide,.nal-parent-progress){padding:12px;border:1px solid #839b97;border-radius:9px;background:#17323a;color:#e3edd8}
+#duo11 #nalDemoBody.nal-parent-body .nal-parent-note{font-size:14px;border-left:4px solid #d5ba75}
+#duo11 #nalDemoBody.nal-parent-body .nal-parent-screen{display:grid;gap:10px}
+#duo11 #nalDemoBody.nal-parent-body :is(#nalReview,#nalApproved,#nalEvidence){display:grid;gap:10px}
+#duo11 #nalDemoBody.nal-parent-body :is(#nalReview,#nalApproved)>section{background:#1d373d;border-radius:8px;padding:10px}
+#duo11 #nalDemoBody.nal-parent-body :is(#nalApprove,#nalReviewButton){background:#e5cf93;color:#182f32;border-color:#fff1b7;font-weight:700}
+#duo11 #nalDemoBody.nal-parent-body [role=status]{color:#e3edd8;overflow-wrap:anywhere}
+@media (max-width:500px){
+ #duo11 #nalDemoBody.nal-parent-body{padding:10px!important;gap:9px!important}
+ #duo11 #nalDemoBody.nal-parent-body .nal-parent-grid{grid-template-columns:1fr;gap:7px;margin:8px 0}
+ #duo11 #nalDemoBody.nal-parent-body button.nal-parent-card{min-height:70px;grid-template-columns:40px minmax(0,1fr);padding:8px 10px;gap:3px 10px}
+ #duo11 #nalDemoBody.nal-parent-body .nal-parent-icon{width:37px;height:37px;background-size:26px}
+}
+@media (orientation:landscape) and (max-height:430px){
+ #duo11 #nalDemoBody.nal-parent-body{padding:10px!important;gap:8px!important}
+ #duo11 #nalDemoBody.nal-parent-body h2{font-size:22px;margin:0;padding-bottom:5px}
+ #duo11 #nalDemoBody.nal-parent-body .nal-parent-grid{gap:7px;margin:5px 0}
+ #duo11 #nalDemoBody.nal-parent-body button.nal-parent-card{min-height:66px;padding:7px 10px;grid-template-columns:37px minmax(0,1fr);gap:2px 9px}
+ #duo11 #nalDemoBody.nal-parent-body .nal-parent-icon{width:35px;height:35px;background-size:25px}
+ #duo11 #nalDemoBody.nal-parent-body :is(.nal-parent-note,.nal-parent-guide,.nal-parent-progress){padding:8px}
+}
+
 </style>
 <div class="row" id="gameToolbar"><select id="level"><option value="0">1 · Forêt des ruines</option><option value="1">2 · Désert des temples</option><option value="2">3 · Cavernes de glace</option><option value="3">4 · Titan de glace</option><option value="4">5 · Jungle verticale</option><option value="5">6 · Gardien des lianes</option><option value="6">7 · Volcan des forges</option><option value="7">8 · Archipel céleste</option><option value="8">9 · Labyrinthe des ombres</option><option value="9">10 · Seigneur des ombres</option><option value="11">🛒 · Boutique</option></select><span id="score" title="Cristaux collectés dans ce niveau">💎 0/22</span><button id="noki" aria-label="Défi de français">✦ Noki</button><button id="journal" title="Journal (J)" aria-label="Journal de Noki">📖 Journal</button><button id="inventory" title="Inventaire (I)" aria-label="Inventaire">🎒 Sac</button><button id="worldMap" title="Carte (M)" aria-label="Carte des royaumes">🗺 Carte</button><button id="fitScreen" title="Rétablir l’affichage">⛶</button><button id="runeInteract" hidden>✧ Examiner</button><button id="shop" aria-label="Boutique de Merlin">🛒</button><button id="audio">🔇 Musique</button><button id="profiles">👤 Profils</button><button id="reset" title="Reprendre au départ du niveau" aria-label="Reprendre au départ du niveau">↻</button><small id="saveStatus" role="status" style="color:#a1edbd;font-size:10px">Sauvegarde…</small></div>
 <div class="row"><div class="hud" id="h0">100 / 100 PV · 🪙 5<div class="track"><div style="height:100%;width:100%;background:#65d995"></div></div><div class="track" style="height:4px"><div style="height:100%;width:100%;background:#58cfff"></div></div><small>Épée classique</small></div><span id="pickupFeedback" data-visible="false" aria-hidden="true"></span><span class="pickupAnnouncement" id="pickupAnnouncement" role="status" aria-live="polite"></span></div>

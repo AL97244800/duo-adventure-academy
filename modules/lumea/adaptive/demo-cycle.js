@@ -74,7 +74,7 @@ function mount({host,onOpen,onClose,onMissionAvailable,storage,profileId,checkCu
  const day=today(); // Jour civil local; un test peut simuler l’horloge, jamais une preuve humaine.
  const uuid=()=>{if(root.crypto?.randomUUID)return root.crypto.randomUUID();const b=root.crypto.getRandomValues(new Uint8Array(16));b[6]=(b[6]&15)|64;b[8]=(b[8]&63)|128;const h=[...b].map(x=>x.toString(16).padStart(2,'0')).join('');return h.slice(0,8)+'-'+h.slice(8,12)+'-'+h.slice(12,16)+'-'+h.slice(16,20)+'-'+h.slice(20)};
  const key=storageKey(profileId);let persistent=false,raw=null,storageWarning='',startedOn=null,secure=false,journalKey=null,journalSalt=null,epochJournal=0,writing=false;
- function lockJournal(){if(!secure){++epochJournal;return}++epochJournal;journalKey=null;journalSalt=null;events=[];seen.clear();serial=0;journal=J.empty();startedOn=null;changed();if(mode==='mission'){mission=null;body.replaceChildren(el('h2','Noki · Mission des mots','nalDemoTitle'),button('Retour au jeu avec Noki','nalDemoClose',close),notice('Journal chiffré verrouillé. Demande à l’adulte de le rouvrir dans l’Espace Parent.','nalMissionResult'))}else if(mode==='parent'){close();openParent()}}
+ function lockJournal(){if(!secure){++epochJournal;return}++epochJournal;journalKey=null;journalSalt=null;events=[];seen.clear();serial=0;journal=J.empty();startedOn=null;changed();if(mode==='mission'){mission=null;body.replaceChildren(el('h2','Noki · Mission des mots','nalDemoTitle'),button('Retour au jeu avec Noki','nalDemoClose',close),notice('Journal chiffré verrouillé. Demande à l’adulte de le rouvrir dans l’Espace Parent.','nalMissionResult'))}else if(mode==='parent'){close();openParent('advanced')}}
  const fixedJournal=()=>J.review(J.empty(),fixture,{confirmed:true,batchId:'00000000-0000-4000-8000-000000000001',origin:fixture.origin,sourceKind:fixture.sourceKind,observedOn:startedOn,approvedOn:startedOn,observations:fixture.observations.map((value,index)=>({value,index})),practice:fixture.practice.map((value,index)=>({value,index}))}).journal;
  function validateStored(v){
   if(!v||Object.getPrototypeOf(v)!==Object.prototype||Object.keys(v).sort().join(',')!=='events,schema,startedOn,version'||v.schema!=='noki.fiction'||v.version!==1||typeof v.startedOn!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(v.startedOn)||!Number.isFinite(Date.parse(v.startedOn+'T00:00:00Z'))||new Date(v.startedOn+'T00:00:00Z').toISOString().slice(0,10)!==v.startedOn||v.startedOn<'2000-01-01'||v.startedOn>day||!Array.isArray(v.events)||v.events.length>3)throw Error('Journal fictif invalide');
@@ -90,7 +90,7 @@ function mount({host,onOpen,onClose,onMissionAvailable,storage,profileId,checkCu
  const el=(tag,text,id)=>{const a=document.createElement(tag);if(text!=null)a.textContent=text;if(id)a.id=id;return a};
  const button=(text,id,fn)=>{const b=el('button',text,id);b.type='button';b.onclick=fn;return b};
  const panel=el('div',null,'nalDemoPanel');panel.hidden=true;panel.setAttribute('role','dialog');panel.setAttribute('aria-modal','true');panel.setAttribute('aria-labelledby','nalDemoTitle');panel.style.cssText='position:fixed;inset:0;z-index:120;background:#101b2af5;padding:12px;box-sizing:border-box;overflow:auto;touch-action:pan-y';
- const body=el('section');body.style.cssText='box-sizing:border-box;max-width:560px;margin:auto;background:#25364b;padding:16px;border-radius:12px;overflow:auto;touch-action:pan-y;display:grid;gap:12px';panel.append(body);host.append(panel);
+ const body=el('section',null,'nalDemoBody');body.style.cssText='box-sizing:border-box;max-width:560px;margin:auto;background:#25364b;padding:16px;border-radius:12px;overflow:auto;touch-action:pan-y;display:grid;gap:12px';panel.append(body);host.append(panel);
  function approvedQuantity(id=skill){return Math.min(2,Math.max(0,...journal.batches.flatMap(b=>b.practice.filter(r=>r.value.skillId===id).map(r=>r.value.quantity))))}
  function volatileRemaining(id){return Math.max(0,approvedQuantity(id)-events.filter(e=>e.skillId===id).length)}
  function choices(){const due=M.summarise(events,skill).nextDue;return catalog.entries.filter(e=>{
@@ -102,7 +102,7 @@ function mount({host,onOpen,onClose,onMissionAvailable,storage,profileId,checkCu
  })}
  function remaining(){if(storageWarning||secure&&!journalKey||persistent&&events.length>=3)return 0;return persistent?choices().length:pilotSkills.reduce((sum,id)=>sum+volatileRemaining(id),0)}
  function changed(){onMissionAvailable(remaining()>0)}
- function close(){lockVault();if(mode==='mission'&&!persistent&&mission&&!mission.answered)record('unassessed');if(mode==='parent')++epochJournal;draft=null;mission=null;mode=null;body.replaceChildren();panel.hidden=true;for(const child of inertBefore)child.inert=false;inertBefore=[];changed();onClose()}
+ function close(){lockVault();if(mode==='mission'&&!persistent&&mission&&!mission.answered)record('unassessed');if(mode==='parent')++epochJournal;draft=null;mission=null;mode=null;body.classList.remove('nal-parent-body');body.replaceChildren();panel.hidden=true;for(const child of inertBefore)child.inert=false;inertBefore=[];changed();onClose()}
  function start(next,title){if(mode)return false;mode=next;onOpen(next);inertBefore=[...host.children].filter(child=>child!==panel&&!child.inert);for(const child of inertBefore)child.inert=true;panel.hidden=false;body.replaceChildren(el('h2',title,'nalDemoTitle'),button('Retour','nalDemoClose',close));body.querySelector('h2').setAttribute('tabindex','-1');body.querySelector('h2').focus();return true}
  function notice(text,id='nalDemoStatus'){const p=el('p',text,id);p.setAttribute('role','status');return p}
  const labelSkill=id=>({[skill]:'a / à','orthographe.homophones.son-sont':'son / sont','orthographe.homophones.et-est':'et / est','orthographe.homophones.on-ont':'on / ont','orthographe.homophones.ce-se':'ce / se','grammaire.accord.nominal':'Accord nominal','grammaire.accord.sujet-verbe':'Accord sujet-verbe','conjugaison.infinitif-participe':'Infinitif / participe'})[id];
@@ -110,14 +110,15 @@ function mount({host,onOpen,onClose,onMissionAvailable,storage,profileId,checkCu
  const select=(pairs,value)=>{const s=el('select');for(const [v,t] of Object.entries(pairs)){const o=el('option',t);o.value=v;s.append(o)}s.value=value;return s};
  const field=(name,input)=>{const l=el('label',name+' ');l.style.cssText='display:grid;gap:4px';l.append(input);return l};
  const sourceLabels={dictation:'Dictée',writing:'Rédaction',exercise:'Exercice','corrected-homework':'Devoir corrigé','parent-observation':'Observation du parent'};
- function approvedView(box){box.replaceChildren(el('h3',persistent?'Scénario fictif mémorisé':'Synthèses validées — cette séance'));
+ function approvedView(box,view="all"){box.replaceChildren(el('h3',persistent?'Scénario fictif mémorisé':'Synthèses validées — cette séance'));
   if(!journal.batches.length)box.append(el('p','Aucune synthèse approuvée.'));
   for(const [i,b] of journal.batches.entries()){const section=el('section');section.append(el('h4','Lot '+(i+1)+' · '+sourceLabels[b.sourceKind]+' · '+(b.origin==='chatgpt-manual'?'ChatGPT, import manuel':'Saisie parentale')));
-   for(const kind of ['observations','practice']) for(const r of b[kind]){const p=el('p',labelSkill(r.value.skillId)+' : '+(kind==='observations'?findingLabels[r.value.finding]+' × '+r.value.count:'Exercices proposés × '+r.value.quantity)+(r.provenance==='parent-corrected'?' (corrigé par le parent)':''));if(!persistent)p.append(button('Supprimer cette ligne',null,()=>{if(!root.confirm('Supprimer uniquement cette ligne ?'))return;const x=J.remove(journal,{confirmed:true,scope:'row',batchId:b.batchId,kind,index:r.index});if(x.ok){journal=x.journal;changed();approvedView(box)}}));section.append(p)}
-   if(!persistent)section.append(button('Supprimer ce lot',null,()=>{if(root.confirm('Supprimer ce lot ?')){const x=J.remove(journal,{confirmed:true,scope:'batch',batchId:b.batchId});if(x.ok){journal=x.journal;changed();approvedView(box)}}}));box.append(section)}
+   for(const kind of ['observations','practice']) for(const r of b[kind]){const p=el('p',labelSkill(r.value.skillId)+' : '+(kind==='observations'?findingLabels[r.value.finding]+' × '+r.value.count:'Exercices proposés × '+r.value.quantity)+(r.provenance==='parent-corrected'?' (corrigé par le parent)':''));if(!persistent&&view!=="progress")p.append(button('Supprimer cette ligne',null,()=>{if(!root.confirm('Supprimer uniquement cette ligne ?'))return;const x=J.remove(journal,{confirmed:true,scope:'row',batchId:b.batchId,kind,index:r.index});if(x.ok){journal=x.journal;changed();approvedView(box,view)}}));section.append(p)}
+   if(!persistent&&view!=="progress")section.append(button('Supprimer ce lot',null,()=>{if(root.confirm('Supprimer ce lot ?')){const x=J.remove(journal,{confirmed:true,scope:'batch',batchId:b.batchId});if(x.ok){journal=x.journal;changed();approvedView(box,view)}}}));box.append(section)}
   if(persistent)box.append(el('p',remaining()>0?'Mission fictive disponible : '+remaining()+' message(s), facultative.':'Mission fictive : aucun message restant à cette échéance.'));
   else {const active=pilotSkills.filter(id=>approvedQuantity(id)>0);if(!active.length)box.append(el('p','Aucune mission disponible : ce pilote propose les paires a / à, et / est.'));
    for(const id of active)box.append(el('p',volatileRemaining(id)>0?'Mission '+labelSkill(id)+' proposée à Noki (facultative) : '+volatileRemaining(id)+' message(s) disponible(s) dans cette séance, sur '+approvedQuantity(id)+' maximum approuvé par le parent.':'Mission '+labelSkill(id)+' : aucun message restant dans cette séance.'))}
+  if(view!=="goals"){
   const s=M.summarise(events,skill);
   const evidence=el('section',null,'nalEvidence');evidence.setAttribute('role','status');
   const relevant=persistent?[skill]:pilotSkills.filter(id=>events.some(e=>e.skillId===id)||approvedQuantity(id)>0);
@@ -137,13 +138,14 @@ function mount({host,onOpen,onClose,onMissionAvailable,storage,profileId,checkCu
    const pending=events.length<3;
    detail.append(notice(storageWarning?'Journal indisponible : recharge avant de poursuivre.':practice?'Un message fictif est disponible.':pending&&s.nextDue&&s.nextDue>day?'Prochain essai fictif à partir du '+s.nextDue+' (rouvrir le jeu à cette date).':pending?'Pas de rappel planifié : aucun résultat évaluable pour fixer une échéance.':'Les trois exemples réservés sont épuisés. Aucun autre exercice n’est prévu par ce pilote.','nalNextPlan'));
   }else detail.append(el('p','Séance volatile : aucun rappel n’est conservé après rechargement.'));
-  box.append(detail);
-  box.append(button('Effacer la démonstration et ses exercices','nalErase',()=>{if(root.confirm('Effacer toutes les synthèses et preuves de cette séance ?')){if(persistent||storageWarning){if(erase()){changed();close();openParent()}else approvedView(box)}else{journal=J.empty();events=[];seen.clear();serial=0;changed();approvedView(box)}}}));
+  if(view==='progress')box.prepend(evidence,detail);else box.append(detail);
+  }
+  box.append(button('Effacer la démonstration et ses exercices','nalErase',()=>{if(root.confirm('Effacer toutes les synthèses et preuves de cette séance ?')){if(persistent||storageWarning){if(erase()){changed();close();openParent('advanced')}else approvedView(box,view)}else{journal=J.empty();events=[];seen.clear();serial=0;changed();approvedView(box,view)}}}));
  }
- function mountVault(){
+ function mountVault(target=body){
   const section=el('section',null,'nalVault');section.style.cssText='border-top:1px solid #8797aa;padding:8px;display:grid;gap:8px';
   section.append(el('h3','Coffre Parent · essai de chiffrement'),el('p','Archive fixe fictive séparée du journal de missions. Le chiffrement de ce dernier se règle dans « Journal des missions · chiffré ». Cette archive ne protège ni l’ensemble de l’espace Parent, ni les imports. N’ajoute aucune donnée réelle. Aucun envoi ni export. Un script de même origine ou un appareil compromis peut lire les données affichées ou intercepter la phrase secrète.'));
-  body.append(section);const k=vaultKey(profileId);if(!k||!storage){section.append(notice('Crée un profil d’essai fictif distinct pour ce coffre.','nalVaultStatus'));return}
+  target.append(section);const k=vaultKey(profileId);if(!k||!storage){section.append(notice('Crée un profil d’essai fictif distinct pour ce coffre.','nalVaultStatus'));return}
   let epoch=0,rawVault,view=el('div'),status=notice('','nalVaultStatus');section.append(status,view);
   const live=token=>token===epoch&&mode==='parent'&&section.isConnected&&!panel.hidden;
   function refresh(message=''){
@@ -173,11 +175,11 @@ function mount({host,onOpen,onClose,onMissionAvailable,storage,profileId,checkCu
   // Le secret affiché disparaît aussi en changeant d’onglet ; aucune clé conservée pour déverrouiller.
   refresh();
  }
- function mountSecureJournal(){
-  const box=el('section',null,'nalSecureJournal');box.style.cssText='display:grid;gap:8px;border:1px solid #8797aa;border-radius:8px;padding:8px';body.append(box);
+ function mountSecureJournal(target=body){
+  const box=el('section',null,'nalSecureJournal');box.style.cssText='display:grid;gap:8px;border:1px solid #8797aa;border-radius:8px;padding:8px';target.append(box);
   box.append(el('h3','Journal des missions · chiffré'),el('p','Scénario fictif uniquement. Le journal est chiffré au repos et ouvert en mémoire pendant les missions. Aucun accès parental authentifié ni protection d’un appareil compromis. Aucun écrit réel.'));
   if(secure&&journalKey){box.append(notice('Journal chiffré ouvert pour cette séance.','nalSecureStatus'),button('Verrouiller le journal','nalSecureLock',lockJournal));return}
-  if(secure)box.append(button('Effacer le journal chiffré','nalSecureErase',()=>{if(root.confirm('Effacer définitivement ce journal fictif, même sans phrase secrète ?')&&erase()){close();openParent()}}));
+  if(secure)box.append(button('Effacer le journal chiffré','nalSecureErase',()=>{if(root.confirm('Effacer définitivement ce journal fictif, même sans phrase secrète ?')&&erase()){close();openParent('advanced')}}));
   if(storageWarning){box.append(notice(storageWarning,'nalSecureStatus'));return}
   if(!vaultAvailable()){box.append(notice('Chiffrement WebCrypto indisponible.','nalSecureStatus'));return}
   const create=!secure,secret=el('input',null,'nalSecurePassword');secret.type='password';secret.autocomplete='off';secret.maxLength=128;box.append(field('Phrase secrète fictive (16 à 128 caractères)',secret));
@@ -186,37 +188,126 @@ function mount({host,onOpen,onClose,onMissionAvailable,storage,profileId,checkCu
   const action=button(create?(persistent?'Chiffrer le journal existant':'Activer le scénario chiffré'):'Ouvrir pour cette séance','nalSecureAction',async()=>{
    let pass=secret.value;const valid=pass.length>=16&&pass.length<=128&&(!create||pass===repeat.value&&consent.checked);secret.value='';if(repeat)repeat.value='';if(!valid){status.textContent='Phrase et accord explicite requis.';pass='';return}
    const token=++epochJournal,expected=raw;action.disabled=true;status.textContent='Chiffrement en cours…';
-   try{checkCurrent();if(storage.getItem(key)!==expected)throw Error('Conflit');const envelope=create?null:journalEnvelope(expected),salt=create?root.crypto.getRandomValues(new Uint8Array(16)):envelope.salt,k=await vaultDerive(pass,salt);const v=create?validateStored({schema:'noki.fiction',version:1,startedOn:startedOn||day,events}):validateStored(await journalOpen(profileId,k,envelope));const result=create?await journalSeal(profileId,k,salt,JSON.stringify(v)):expected;if(token!==epochJournal||mode!=='parent'||!box.isConnected)return;checkCurrent();if(storage.getItem(key)!==expected)throw Error('Conflit');if(create){storage.setItem(key,result);if(storage.getItem(key)!==result)throw Error('Conflit')}raw=result;secure=true;journalKey=k;journalSalt=salt;loadValue(v);changed();close();openParent();}
+   try{checkCurrent();if(storage.getItem(key)!==expected)throw Error('Conflit');const envelope=create?null:journalEnvelope(expected),salt=create?root.crypto.getRandomValues(new Uint8Array(16)):envelope.salt,k=await vaultDerive(pass,salt);const v=create?validateStored({schema:'noki.fiction',version:1,startedOn:startedOn||day,events}):validateStored(await journalOpen(profileId,k,envelope));const result=create?await journalSeal(profileId,k,salt,JSON.stringify(v)):expected;if(token!==epochJournal||mode!=='parent'||!box.isConnected)return;checkCurrent();if(storage.getItem(key)!==expected)throw Error('Conflit');if(create){storage.setItem(key,result);if(storage.getItem(key)!==result)throw Error('Conflit')}raw=result;secure=true;journalKey=k;journalSalt=salt;loadValue(v);changed();close();openParent('advanced');}
    catch{if(token===epochJournal&&box.isConnected){status.textContent='Opération refusée : phrase incorrecte, altération, conflit ou stockage indisponible. Aucun repli en clair.';action.disabled=false}}finally{pass=''}
   });box.append(action,status);
  }
- function openParent(){if(!start('parent','Espace Parent · démonstration'))return;
-  if(storageWarning)body.append(notice(storageWarning,'nalStorageWarning'));
-  if(key&&(secure||!storageWarning&&(!journal.batches.length&&!events.length||persistent))){mountSecureJournal()}
-  if(secure&&!journalKey)return;
-  body.append(el('p','Exemple fictif uniquement. Par défaut cette séance est volatile. L’ancien scénario fictif mémorisé est facultatif et non chiffré ; utilise de préférence le journal chiffré. Le journal déverrouillé reste disponible pour la mission, jusqu’au verrouillage explicite, rechargement ou changement d’onglet. Aucun compte, aucune API, aucun envoi, aucune donnée dans la sauvegarde. Cet espace n’est pas protégé par un code parental.'));
-  mountVault();
-  body.append(el('p','Écrits fictifs : « Le mage va a la forge. » (à : préposition) ; « La tour et gardée. » (est : verbe être). Pour cette seule démonstration fictive, ChatGPT peut produire un JSON structuré dans son interface habituelle. Ne transmets ni ne colle de copie réelle.'));
-  if(key&&!persistent&&!storageWarning&&!journal.batches.length&&!events.length)body.append(button('Ancien mode d’essai non chiffré','nalPersist',async()=>{if(!root.confirm('Je confirme un profil d’essai fictif, aucune donnée scolaire réelle. Les seules réponses au scénario fixe resteront sur cet appareil sans protection d’accès. Continuer ?'))return;startedOn=day;if(await write([])){persistent=true;journal=fixedJournal();changed();close();openParent()}else{close();openParent()}}));
-  if(persistent||storageWarning){const approved=el('section',null,'nalApproved');body.append(approved);approvedView(approved);return}
-  const input=el('textarea',null,'nalImport');input.rows=7;input.maxLength=32768;input.setAttribute('autocomplete','off');input.setAttribute('spellcheck','false');input.style.cssText='width:100%;box-sizing:border-box;font:16px system-ui;user-select:text;touch-action:pan-y';body.append(field('JSON de synthèse (sans texte source)',input),button('Charger l’exemple fictif','nalExample',()=>loadExample(fixture)),button('Exemple fictif et / est','nalExampleEt',()=>loadExample({...fixture,observations:[{...fixture.observations[0],skillId:secondSkill}],practice:[{...fixture.practice[0],skillId:secondSkill}]})));
-  const guide=el('section');guide.hidden=true;guide.style.cssText='display:grid;gap:8px;';guide.style.display='none';
-  const prompt=el('textarea',null,'nalManualPrompt');prompt.readOnly=true;prompt.rows=7;prompt.value=manualPrompt;prompt.setAttribute('autocomplete','off');prompt.style.cssText='width:100%;box-sizing:border-box;font:16px system-ui;user-select:text;touch-action:pan-y';
-  const guideToggle=button('Préparer une demande ChatGPT fictive','nalManualGuide',()=>{guide.hidden=!guide.hidden;guide.style.display=guide.hidden?'none':'grid';guideToggle.setAttribute('aria-expanded',String(!guide.hidden));});
-  guideToggle.setAttribute('aria-expanded','false');guide.id='nalManualGuideContent';guideToggle.setAttribute('aria-controls',guide.id);
-  guide.append(el('p','1. Copie cette demande prédéfinie dans ChatGPT, à ton initiative. Elle ne contient qu’un écrit inventé. Aucune connexion au jeu. 2. Copie le résultat JSON dans le champ de synthèse ci-dessus, puis examine et confirme les choix. Ne colle aucun écrit réel. 3. Sans ChatGPT, utilise l’exemple mixte pour essayer le même parcours.'),field('Demande fictive à sélectionner et copier manuellement',prompt),button('Sélectionner la demande','nalManualSelect',()=>{prompt.focus();prompt.select()}),button('Charger l’exemple mixte a / à et et / est','nalExampleMixed',()=>{loadExample(mixedFixture);input.focus()}));
-  body.append(guideToggle,guide);
-  function loadExample(sample){draft=null;reviewBox.replaceChildren();input.value=JSON.stringify(sample,null,2);status.textContent='Exemple prêt à examiner.'}
-  const status=notice('Aucune donnée appliquée.');const reviewBox=el('section',null,'nalReview'),approved=el('section',null,'nalApproved');
-  body.append(button('Examiner la synthèse','nalReviewButton',()=>{draft=null;reviewBox.replaceChildren();const parsed=J.prepare(input.value);input.value='';if(!parsed.ok){status.textContent='Synthèse refusée : format non conforme. Rien n’a été appliqué.';return}draft=parsed.draft;status.textContent='Brouillon uniquement. Vérifie, corrige ou décoche chaque ligne.';renderDraft()}),status,reviewBox,approved);approvedView(approved);
-  function renderDraft(){reviewBox.replaceChildren(el('h3','Revue parentale'));const rows={observations:[],practice:[]};
-   reviewBox.append(el('p','Origine déclarée : '+(draft.origin==='chatgpt-manual'?'ChatGPT (manuel)':'Parent')+' · '+sourceLabels[draft.sourceKind]));
-   const skills=Object.fromEntries(Object.keys(root.AcademyParentProposal.families).map(k=>[k,labelSkill(k)]));
-   for(const kind of ['observations','practice'])draft[kind].forEach((value,index)=>{const section=el('section');section.style.cssText='border-top:1px solid #8797aa;padding:8px;display:grid;gap:6px';const keep=el('input');keep.type='checkbox';keep.checked=true;section.append(field('Garder '+(kind==='observations'?'l’observation':'la proposition')+' '+(index+1),keep));const sk=select(skills,value.skillId);section.append(field('Compétence',sk));const num=el('input');num.type='number';num.min=1;num.max=kind==='observations'?30:5;num.value=kind==='observations'?value.count:value.quantity;num.style.fontSize='16px';
-    const fi=kind==='observations'?select(findingLabels,value.finding):null,ass=kind==='observations'?select({unknown:'Inconnue',reported_helped:'Aidée, déclarée',reported_independent:'Autonome, déclarée'},value.assistance):null,cert=kind==='observations'?select({clear:'Claire',ambiguous:'Ambiguë'},value.certainty):null;
-    if(fi)section.append(field('Constat',fi),field('Aide déclarée',ass),field('Certitude',cert));section.append(field(kind==='observations'?'Occurrences':'Quantité proposée',num));rows[kind].push(()=>keep.checked?{index,value:kind==='observations'?{skillId:sk.value,finding:fi.value,count:Number(num.value),assistance:ass.value,certainty:cert.value}:{skillId:sk.value,templateId:root.AcademyParentProposal.families[sk.value],quantity:Number(num.value)}}:null);reviewBox.append(section)});
-   const check=el('input',null,'nalConfirm');check.type='checkbox';reviewBox.append(field('Adulte : j’ai vérifié cette synthèse fictive et confirme ces choix.',check),button('Appliquer les choix','nalApprove',()=>{if(!check.checked){status.textContent='Confirmation parentale explicite requise.';return}const result=J.review(journal,draft,{confirmed:true,batchId:uuid(),origin:draft.origin,sourceKind:draft.sourceKind,observedOn:day,approvedOn:day,observations:rows.observations.map(fn=>fn()).filter(Boolean),practice:rows.practice.map(fn=>fn()).filter(Boolean)});if(!result.ok){status.textContent='Choix non appliqués (doublon, valeur invalide ou journal plein).';return}journal=result.journal;draft=null;reviewBox.replaceChildren();status.textContent='Synthèse approuvée. Les observations ne comptent pas comme des réponses du joueur.';changed();approvedView(approved)}),button('Rejeter le brouillon','nalReject',()=>{draft=null;reviewBox.replaceChildren();status.textContent='Brouillon rejeté, aucune donnée appliquée.'}));
+ let toured=false;
+ function openParent(initial='home'){if(!start('parent','Espace Parent'))return;
+  // All screens share the same journal, review and mission engine; only the
+  // presentation changes. Advanced remains reachable but never the default.
+  body.classList.add('nal-parent-body');
+  const nav=el('nav',null,'nalParentNav');nav.className='nal-parent-nav';
+  const screen=el('section',null,'nalParentScreen');screen.className='nal-parent-screen';
+  body.append(nav,screen);let current=null,source='writing',sourceDemo=null;
+  const advanced=el('section',null,'nalParentAdvancedPanel');
+  const status=notice('Aucune donnée appliquée.'),reviewBox=el('section',null,'nalReview'),approved=el('section',null,'nalApproved');
+  approved.className='nal-parent-progress';
+  const intro=el('p','Démonstration fictive : ne transmets ni ne colle de travail réel. Aucun envoi automatique, aucune donnée scolaire dans la sauvegarde. Cet espace n’est pas protégé par un code parental.');
+  intro.className='nal-parent-note';
+  const available=()=>!persistent&&!storageWarning&&(!secure||!!journalKey);
+  let advancedBuilt=false,input=null,guide=null;
+  const go=(name)=>{if(current==='advanced'&&name!=='advanced'){hideVault();lockVault();++epochJournal;if(input)input.value='';advanced.replaceChildren();advancedBuilt=false;input=null;}
+   // A parent draft remains only during this open panel. Explicit consent
+   // remains necessary after navigation; technical and simple modes share it.
+   current=name;nav.replaceChildren();if(name!=='home')nav.append(button('← Accueil parent','nalParentHome',()=>go('home')));
+   screen.replaceChildren();screen.dataset.parentScreen=name;panel.scrollTop=0;
+   if(name==='home'){
+    const home=el('div');home.className='nal-parent-home';
+    home.append(el('h3','Bienvenue, compagnon de l’aventure'),el('p','Choisis une étape pour accompagner les découvertes de ton enfant.'),intro.cloneNode(true));
+    const grid=el('div');grid.className='nal-parent-grid';
+    for(const [id,title,desc,icon,dest] of [
+     ['nalParentAdd','Ajouter un travail scolaire','Partir d’un exemple et préparer une analyse.','add','add'],
+     ['nalParentUnderstand','Comprendre les difficultés de mon enfant','Lire des constats simples, sans jugement.','understand','understand'],
+     ['nalParentPersonalize','Personnaliser son aventure','Choisir les missions proposées à Noki.','personalize','personalize'],
+     ['nalParentProgress','Suivre ses progrès','Voir ce qui a été réellement essayé.','progress','progress']]){
+      const b=button(null,id,()=>go(dest));b.className='nal-parent-card';b.dataset.icon=icon;const picture=el('span');picture.className='nal-parent-icon';picture.setAttribute('aria-hidden','true');b.append(picture,el('strong',title),el('small',desc));grid.append(b)}
+    home.append(grid,button(toured?'Revoir le didacticiel parent':'Découvrir le rôle du parent','nalParentHelp',()=>walkthrough(0)),button('Fonctions avancées · import et confidentialité','nalParentAdvanced',()=>go('advanced')));screen.append(home);
+    if(secure&&!journalKey)home.append(el('p','Journal fictif verrouillé : ouvre les fonctions avancées pour accéder à tes preuves.'));
+    if(storageWarning)home.append(el('p',storageWarning));
+    if(!toured)home.append(el('p','Première visite ? Suis le didacticiel avec un exemple inventé. Tu pourras le revoir à tout moment.'));
+   }else if(name==='add'){
+    screen.append(el('h3','Ajouter un travail scolaire'),intro.cloneNode(true),el('p','Disponible aujourd’hui : découverte avec un travail inventé. Les copies réelles, photos, reconnaissance manuscrite et évaluations personnelles sont encore en développement.'));
+    const sourceSelect=select(sourceLabels,source);sourceSelect.id='nalExampleSource';sourceSelect.onchange=()=>{source=sourceSelect.value;sourceDemo=null};
+    screen.append(field('Type de travail fictif',sourceSelect),el('blockquote','« Le mage va a la forge. La tour et gardée. »'),button('Analyser cet exemple fictif','nalAnalyzeExample',()=>{if(!available()){go('advanced');return}sourceDemo={...mixedFixture,origin:'parent-manual',sourceKind:source};go('understand')}));
+    screen.append(el('p','L’analyse présentée est préparée à l’avance, sans appel à ChatGPT. Pour essayer l’import manuel fictif, ouvre les fonctions avancées.'));
+   }else if(name==='understand'){
+    screen.append(el('h3','Comprendre les difficultés'),el('p','Un constat est une hypothèse de travail, jamais une note ou un diagnostic.'));
+    if(sourceDemo&&available()){
+     screen.append(el('p','Exemple : '+sourceLabels[sourceDemo.sourceKind]),el('p','Le mage va à la forge : « à » introduit un lieu ; on ne peut pas dire « avait la forge ».'),
+      el('p','La tour est gardée : « est » est une forme du verbe être ; « était gardée » fonctionne.'),
+      el('p','Proposition : deux messages de Noki par notion, à valider ou modifier.'),button('Choisir les objectifs proposés','nalReviewExample',()=>{const parsed=J.prepare(JSON.stringify(sourceDemo));if(parsed.ok){draft=parsed.draft;status.textContent='Exemple inventé à vérifier. Aucun objectif appliqué.';renderDraft()}go('personalize')}));
+    }else if(!secure||journalKey){
+     const rows=journal.batches.flatMap(b=>b.observations);if(!rows.length)screen.append(el('p','Aucun constat validé pour le moment. Ajoute un exemple pour voir comment cela fonctionne.'));
+     for(const r of rows)screen.append(el('p',labelSkill(r.value.skillId)+' : '+findingLabels[r.value.finding]+' · '+r.value.count+' observation(s).'));
+    }else screen.append(el('p','Le journal fictif est verrouillé. Ouvre les fonctions avancées pour le consulter.'));
+    screen.append(button('Ajouter un exemple',null,()=>go('add')));
+   }else if(name==='personalize'){
+    screen.append(el('h3','Personnaliser son aventure'),el('p','Les objectifs approuvés donnent des messages facultatifs à Noki. Ils ne changent ni les pièces, ni les pouvoirs déjà acquis, ni l’accès aux salles. Ateliers, énigmes et pouvoirs personnalisés : à venir.'));
+    if(available()&&draft)screen.append(status,reviewBox);
+    if(!secure||journalKey){screen.append(approved);approvedView(approved,'goals')}else screen.append(el('p','Journal verrouillé.'));
+    screen.append(button('Ajouter un exemple',null,()=>go('add')),button('Retour à l’aventure','nalParentPlay',close));
+   }else if(name==='progress'){
+    screen.append(el('h3','Suivre ses progrès'),el('p','Les preuves de jeu sont séparées des constats du parent. Pas de score de maîtrise inventé, ni classement.'),el('p','Notions maîtrisées et difficultés récurrentes : les données de ce pilote ne permettent pas encore de les confirmer.'));
+    if(!secure||journalKey){screen.append(approved);approvedView(approved,'progress')}else screen.append(el('p','Journal verrouillé : aucun détail n’est affiché.'));
+    screen.append(el('p','Conseil : laisse l’aventurier essayer seul, puis demander un indice s’il le souhaite. Reviens ici pour distinguer les réussites autonomes et accompagnées. L’export des données pédagogiques n’est pas encore disponible.'));
+   }else if(name==='advanced'){
+    if(!advancedBuilt){buildAdvanced();advancedBuilt=true}
+    screen.append(advanced);
+    if(!secure||journalKey){if(input)advanced.append(status,reviewBox);advanced.append(approved);approvedView(approved)}
+   }
+   const head=screen.querySelector('h3');if(head){head.tabIndex=-1;head.focus({preventScroll:true})}
+  };
+  function walkthrough(step){current='guide';nav.replaceChildren(button('← Accueil parent','nalParentHome',()=>go('home')));screen.replaceChildren();panel.scrollTop=0;
+   const content=el('section');content.className='nal-parent-guide';const steps=[
+    ['Ton rôle','Tu choisis des objectifs avec bienveillance. Noki propose de jouer, pas de noter.'],
+    ['Ajouter un exemple','Un travail inventé permet de découvrir le parcours sans nom ni copie réelle.'],
+    ['Comprendre','L’assistant explique des confusions possibles. Une analyse n’est pas une preuve de difficulté durable.'],
+    ['Valider','Tu peux corriger, retirer ou approuver chaque recommandation. Rien n’est appliqué sans ton accord.'],
+    ['Jouer','Noki propose des messages facultatifs dans l’aventure. Une erreur ne retire jamais un pouvoir.'],
+    ['Observer','Reviens dans Suivre ses progrès pour voir réussites autonomes, avec aide, et prochaines révisions.']];
+   content.append(el('p','Découverte du parent · '+(step+1)+' / '+steps.length),el('h3',steps[step][0]),el('p',steps[step][1]));
+   if(step)content.append(button('Précédent','nalGuideBack',()=>walkthrough(step-1)));
+   content.append(button(step===steps.length-1?'Essayer avec un travail fictif':'Suivant','nalGuideNext',()=>{if(step===steps.length-1){toured=true;go('add')}else walkthrough(step+1)}),button('Quitter la découverte',null,()=>{toured=true;go('home')}));screen.append(content);content.querySelector('h3').tabIndex=-1;content.querySelector('h3').focus();
   }
+  function buildAdvanced(){
+   advanced.append(el('h3','Fonctions avancées'),intro.cloneNode(true));
+   if(storageWarning)advanced.append(notice(storageWarning,'nalStorageWarning'));
+   if(key&&(secure||!storageWarning&&(!journal.batches.length&&!events.length||persistent)))mountSecureJournal(advanced);
+   if(secure&&!journalKey)return;
+   mountVault(advanced);
+   if(key&&!persistent&&!storageWarning&&!journal.batches.length&&!events.length)advanced.append(button('Ancien mode d’essai non chiffré','nalPersist',async()=>{if(!root.confirm('Je confirme un profil d’essai fictif, aucune donnée scolaire réelle. Les seules réponses au scénario fixe resteront sur cet appareil sans protection d’accès. Continuer ?'))return;startedOn=day;if(await write([])){persistent=true;journal=fixedJournal();changed();close();openParent('advanced')}else{close();openParent('advanced')}}));
+   if(persistent||storageWarning)return;
+   input=el('textarea',null,'nalImport');input.rows=7;input.maxLength=32768;input.setAttribute('autocomplete','off');input.setAttribute('spellcheck','false');input.style.cssText='width:100%;box-sizing:border-box;font:16px system-ui;user-select:text;touch-action:pan-y';advanced.append(field('JSON de synthèse (sans texte source, uniquement fictif)',input),button('Charger l’exemple fictif','nalExample',()=>loadExample(fixture)),button('Exemple fictif et / est','nalExampleEt',()=>loadExample({...fixture,observations:[{...fixture.observations[0],skillId:secondSkill}],practice:[{...fixture.practice[0],skillId:secondSkill}]})));
+   guide=el('section');guide.hidden=true;guide.style.cssText='display:grid;gap:8px;';guide.style.display='none';
+   const prompt=el('textarea',null,'nalManualPrompt');prompt.readOnly=true;prompt.rows=7;prompt.value=manualPrompt;prompt.setAttribute('autocomplete','off');prompt.style.cssText='width:100%;box-sizing:border-box;font:16px system-ui;user-select:text;touch-action:pan-y';
+   const guideToggle=button('Préparer une demande ChatGPT fictive','nalManualGuide',()=>{guide.hidden=!guide.hidden;guide.style.display=guide.hidden?'none':'grid';guideToggle.setAttribute('aria-expanded',String(!guide.hidden));});
+   guideToggle.setAttribute('aria-expanded','false');guide.id='nalManualGuideContent';guideToggle.setAttribute('aria-controls',guide.id);
+   guide.append(el('p','1. Copie cette demande prédéfinie dans ChatGPT, à ton initiative. Elle ne contient qu’un écrit inventé. Aucune connexion au jeu. 2. Copie le résultat JSON dans le champ de synthèse ci-dessus, puis examine et confirme les choix. Ne colle aucun écrit réel. 3. Sans ChatGPT, utilise l’exemple mixte pour essayer le même parcours.'),field('Demande fictive à sélectionner et copier manuellement',prompt),button('Sélectionner la demande','nalManualSelect',()=>{prompt.focus();prompt.select()}),button('Charger l’exemple mixte a / à et et / est','nalExampleMixed',()=>{loadExample(mixedFixture);input.focus()}));
+   advanced.append(guideToggle,guide,button('Examiner la synthèse','nalReviewButton',()=>{draft=null;reviewBox.replaceChildren();const parsed=J.prepare(input.value);input.value='';if(!parsed.ok){status.textContent='Synthèse refusée : format non conforme. Rien n’a été appliqué.';return}draft=parsed.draft;status.textContent='Brouillon uniquement. Vérifie, corrige ou décoche chaque ligne.';renderDraft()}),status,reviewBox);
+  }
+  function loadExample(sample){draft=null;reviewBox.replaceChildren();input.value=JSON.stringify(sample,null,2);status.textContent='Exemple prêt à examiner.'}
+  function renderDraft(){reviewBox.replaceChildren(el('h3','Revue parentale'));const rows={observations:[],practice:[]},simple=current!=='advanced';
+   reviewBox.append(el('p',simple?'Exemple préparé localement · '+sourceLabels[draft.sourceKind]+' · ajuste les objectifs proposés, puis confirme.':'Origine déclarée : '+(draft.origin==='chatgpt-manual'?'ChatGPT (manuel)':'Parent')+' · '+sourceLabels[draft.sourceKind]));
+   const skills=Object.fromEntries(Object.keys(root.AcademyParentProposal.families).map(k=>[k,labelSkill(k)]));
+   for(const kind of ['observations','practice'])draft[kind].forEach((value,index)=>{
+    const observation=kind==='observations',section=el('section');section.style.cssText='border-top:1px solid #8797aa;padding:8px;display:grid;gap:6px';
+    const keep=el('input');keep.type='checkbox';keep.checked=true;
+    const sk=select(skills,value.skillId),num=el('input');num.type='number';num.min=1;num.max=observation?30:simple?2:5;num.value=observation?value.count:value.quantity;num.style.fontSize='16px';
+    const fi=observation?select(findingLabels,value.finding):null,ass=observation?select({unknown:'Inconnue',reported_helped:'Aidée, déclarée',reported_independent:'Autonome, déclarée'},value.assistance):null,cert=observation?select({clear:'Claire',ambiguous:'Ambiguë'},value.certainty):null;
+    if(simple){
+     section.append(el('h4',(observation?'Constat possible : ':'Objectif de jeu : ')+labelSkill(value.skillId)),el('p',observation?(value.skillId===skill?'Distinguer « a » (avoir) et « à » (préposition).':'Distinguer « est » (être) et « et » (relier deux éléments).'):'Noki proposera des messages facultatifs pour a / à et et / est. Les autres notions restent à développer.'),field(observation?'Retenir ce constat':'Proposer cette mission',keep));
+     const details=el('details');details.append(el('summary',observation?'Détails et correction du constat':'Modifier la notion'),field('Notion',sk));
+     if(observation){details.append(field('Constat',fi),field('Aide déclarée',ass),field('Certitude',cert),field('Occurrences',num));section.append(details)}
+     else{section.append(field('Nombre de messages (1 ou 2)',num),details)}
+    }else{
+     section.append(field('Garder '+(observation?'l’observation':'la proposition')+' '+(index+1),keep),field('Compétence',sk));
+     if(fi)section.append(field('Constat',fi),field('Aide déclarée',ass),field('Certitude',cert));section.append(field(observation?'Occurrences':'Quantité proposée',num));
+    }
+    rows[kind].push(()=>keep.checked?{index,value:observation?{skillId:sk.value,finding:fi.value,count:Number(num.value),assistance:ass.value,certainty:cert.value}:{skillId:sk.value,templateId:root.AcademyParentProposal.families[sk.value],quantity:Number(num.value)}}:null);reviewBox.append(section)});
+   const check=el('input',null,'nalConfirm');check.type='checkbox';reviewBox.append(field('Adulte : j’ai vérifié cette synthèse fictive et confirme ces choix.',check),button('Appliquer les choix','nalApprove',()=>{if(!check.checked){status.textContent='Confirmation parentale explicite requise.';return}const result=J.review(journal,draft,{confirmed:true,batchId:uuid(),origin:draft.origin,sourceKind:draft.sourceKind,observedOn:day,approvedOn:day,observations:rows.observations.map(fn=>fn()).filter(Boolean),practice:rows.practice.map(fn=>fn()).filter(Boolean)});if(!result.ok){status.textContent='Choix non appliqués (doublon, valeur invalide ou journal plein).';return}journal=result.journal;draft=null;reviewBox.replaceChildren();status.textContent='Synthèse approuvée. Les observations ne comptent pas comme des réponses du joueur.';changed();approvedView(approved,current==='personalize'?'goals':'all')}),button('Rejeter le brouillon','nalReject',()=>{draft=null;reviewBox.replaceChildren();status.textContent='Brouillon rejeté, aucune donnée appliquée.'}));
+  }
+  go(initial);
  }
  async function record(outcome){const event={eventId:'demo-'+(persistent?serial:++serial),skillId:mission.entry.skillId,cardId:mission.entry.cardId,familyId:mission.entry.familyId,day,outcome,assistance:mission.helped?'helped':'none',firstAttempt:true};if(persistent){if(!await write([...events.slice(0,-1),event])){if(mission)mission.answered=true;changed();return false}}else events.push(event);if(!mission)return false;seen.add(mission.entry.cardId);mission.answered=true;changed();return true}
  async function nextMission(){body.replaceChildren(el('h2','Noki · Mission des mots','nalDemoTitle'),button('Retour au jeu avec Noki','nalDemoClose',close));body.querySelector('h2').setAttribute('tabindex','-1');body.querySelector('h2').focus();const entries=choices();const restricted={entries,get:catalog.get,eligible:catalog.eligible};const pick=remaining()>0?root.AcademyAdaptiveSelection.select(restricted,M,events,day,{includeRemediation:true,exclude:[...seen]}):null;

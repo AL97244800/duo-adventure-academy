@@ -240,3 +240,17 @@ Le propriétaire souhaite généraliser la valeur ludique/narrative/pédagogique
 | QA-140 | Extension progressive aux acquisitions pertinentes des niveaux 1 et 2, obstacle anticipé et usage réel H | P, premier courant A/R (2/2), second courant A/R/aller et sortie niveau2 (1/1 clavier depuis départ fictif rive gauche) ; 025–026/040–050/055–064/105/136–139 | Tranche verticale suivante, pratique réelle et retour exploratoire, relation savoir/travail effectif, test prix/seuils/reload, aucune maîtrise fausse ni stigmatisation |
 
 Les deux critères relèvent des chantiers 7 et 8 en réutilisant les autres responsabilités existantes. 140 IDs internes (135 +3 directive 28 +2 directive 29), libellés historiques externes non confirmés. Inspirations Hollow Knight/Ori/Zelda de progression uniquement, illustrations/audio originaux et vérification licence/des coûts. Aucun achat ou API facturée. Aucun réel écrit, aucun test enfant ; 0 €. Ne pas activer automatiquement un système partiellement abouti.
+
+## Directive 30 — espace Parent (30 décembre, 18h49)
+Retour direct du propriétaire : l'espace Parent requiert une refonte non technique. Nouveaux critères de travail, groupés sans duplication NAL/UX (QA048, QA055–059, QA063, QA082–083, QA102/104, QA139–140) ; les libellés historiques manquants restent provisoires. O = ouvert, P = partiel. Aucune note ni maîtrise durable supposée.
+
+| ID | Exigence / priorité | État, dépendances | Preuve attendue |
+|---|---|---|---|
+| QA-141 | Accueil Parent quatre fonctions simples + avancé distinct H | P, 4 fonctions + avancé distinct, 4 formats Chromium ; 048/063/102 | Parcours sans JSON ni doc externe, navigation PC/mobile/cohérence grimoire |
+| QA-142 | Didacticiel parent interactif premier usage et rejouable, exemple fictif complet H | P, 6 étapes rejouables et exemple réel fictif ; 048/051–054 | Découverte, explication, retour/reprise, aucun transfert ou donnée réelle |
+| QA-143 | Catégories scolaires et analyse guidée, prompt/import accessible, photo/OCR étude H | P, 5 provenances inventées, évaluation/photo/OCR futurs ; NAL/048 | Capacité réelle vs prévue explicite, synthèse fictive, pas d'exposition texte source |
+| QA-144 | Difficultés compréhensibles, objectifs acceptés/modifiés/supprimés H | P, objectifs a/à et et/est et confirmation réelle ; 048/139–140 | Décisions parent obligatoires, affectation réelle de missions, aucune révocation acquis |
+| QA-145 | Tableau de bord positif, preuves autonomes/aidées, objectifs, révisions et limites H | P, résultat autonome/aidé et détail, maîtrise non mesurée ; 048/049/NAL | Observations ≠ maîtrise ; échéances données réelles fictives seulement, pas de score infondé |
+| QA-146 | Confidentialité locale, transfert explicite jamais automatique, consultation/correction/export/suppression C | P, contrôles fictifs exacts, coffre/journal protégés, export réel non ouvert | Rejet données hors contrat, aucun réseau, journal chiffré existant préservé, aucune donnée réelle dans tests |
+| QA-147 | Ergonomie PC/téléphone/tablette et identité grimoire H | P, 4/4 formats simulés, cibles accessibles ; 058/063/072–084/102/104 | Captures dimensions, accès clavier/tactile, zones 44 px, scroll, aucune altération Canvas |
+| QA-148 | Cycle vertical fictif intégral travail→analyse→parent→jeu→activité→suivi H | P, 4/4 flux complets fictifs + sécurité 1/1 ; 048/139/141–147 | Actions réelles interface, preuve autonome/aidée et historique fictif, sauvegardes/quotas intacts |
