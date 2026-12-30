@@ -1,4 +1,4 @@
-# Candidat adulte 12 — V0.8r (non publié tant que preuves en cours)
+# Aperçu adulte 12 — V0.8r (publié après validation technique)
 
 **Adulte, profil fictif seulement.** Aucune vraie sauvegarde ni production scolaire. Namespace `foret-adulte-12`, QR désactivé ; versions historiques inchangées. Ce n'est pas une version candidate enfant.
 
@@ -8,3 +8,6 @@
 4. Si disponible après progression normale, tester le premier courant du Désert avec Cristal : le saut et la ruée renforcée permettent de rejoindre et de quitter la plateforme de droite. Voir [CRISTAL_RAVIN_30.md](CRISTAL_RAVIN_30.md). Le parcours intégral du désert et le second courant restent à valider.
 
 Répéter l'essai de la forêt depuis un profil neuf selon [PROTOCOLE_ADULTE_11.md](PROTOCOLE_ADULTE_11.md), vérifier plaisir, compréhension et durée vécue. Toute perte de sauvegarde, commandes bloquées, indice illisible ou progression impossible bloque la candidature. Les essais automatisés Chromium/WebKit Linux ne prouvent pas iPhone/iPad/manette réelle ni la cible 60 FPS/latence physique.
+
+
+**Publication vérifiée le 30/12/2026 à 09h36 (Paris) : aperçu adulte 12 V0.8r.** CI finale [52710780306](https://github.com/AL97244800/duo-adventure-academy/actions/runs/52710780306), job 163132184836, checkout `09ecae9ee1751b54662486e6bf535ee3cc662dd6`, **94/94 Node et 222/222 Chromium (5,9 min), 316/316**, artefact 18224720852 (21 modules). Main `92b5069fb5b5d579a5d30129feffee1db3a7b81d` avancé sans force depuis e4ac1d8; seulement deux ajouts sous `test-foret-adulte-12/`. URL [aperçu 12](https://al97244800.github.io/duo-adventure-academy/test-foret-adulte-12/), HTTP200 et blob `d8e8cfa053c5b758bcf3c079030698a5eb24a0cb`, SHA256 `337ad457b6ac1c47ba1cf208499f168c998b20fe4a3c4b47caa70469b6eee311`. Racine et aperçus 01–11 tous HTTP200 et empreintes inchangées. Protocole adulte transmis à Anthony. Aucun test matériel, validation humaine de durée/plaisir ni candidat enfant. Aucune donnée scolaire réelle. Budget 0 €.
