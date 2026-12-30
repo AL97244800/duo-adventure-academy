@@ -1,6 +1,6 @@
 const {test,expect}=require('@playwright/test');
 const save=page=>page.evaluate(()=>{window.dispatchEvent(new Event('pagehide'));return JSON.parse(localStorage.getItem('academy-game04'))});
-for(const touch of [false,true])test('Ravin du vent : courant bloquant sans Cristal, achat et aller-retour en vol — '+(touch?'tactile 844×390':'clavier'),async({browser})=>{
+for(const [touch,route] of [[false,false],[true,false],[false,true]])test(route?'Désert : les deux courants et la sortie depuis le ravin du vent':'Ravin du vent : courant bloquant sans Cristal, achat et aller-retour en vol — '+(touch?'tactile 844×390':'clavier'),async({browser})=>{
  const page=await browser.newPage(touch?{viewport:{width:844,height:390},isMobile:true,hasTouch:true,deviceScaleFactor:1}:{});
  try{
  test.setTimeout(120000);
@@ -44,6 +44,56 @@ for(const touch of [false,true])test('Ravin du vent : courant bloquant sans Cris
  for(let i=0;i<15;i++){const h=(await save(page)).world.hero;expect(h.y).toBeLessThanOrEqual(350);if(h.ground&&h.x>=2530&&h.x<2600)break;if(h.x<2540)await hold(['d'],85);else if(h.x>2590)await hold(['a'],85);else await page.clock.runFor(85)}
  const far=await observe('rive droite');expect(far.world.hero.ground).toBe(true);expect(far.world.hero.x).toBeGreaterThanOrEqual(2530);
  await page.clock.runFor(1400);
+ if(route){
+ // Route depuis le premier atterrissage : les sauts sont pilotés d'après
+ // la position observée. Aucun teleport/snapshot après le départ initial.
+ const h=async()=>(await save(page)).world.hero;
+ const step=async(dir,ms=200,jump=false)=>hold(jump?[dir,'w']:[dir],ms);
+ const sample=async(label)=>{let q=await observe(label);expect(q.world.hero.dead).toBe(0);console.log('détails héros',q.world.hero.hp,q.world.hero.checkpoint,q.world.hero.vy);return q.world.hero};
+ // 2564, plateforme supérieure : traverser les deux petits intervalles
+ // jusqu'au plateau principal, puis sauter les pointes x3050.
+ await step('d',450); await sample('rive droite avancée');
+ await step('d',300,true);await step('d',420);await sample('plateau1');
+ await step('d',300,true);await step('d',400);await sample('plateau2');
+ await step('d',300,true);await step('d',400);await sample('plateau3');
+ await step('d',200,true);await sample('approche second courant');
+ await step('d',1050);await page.clock.runFor(250);await sample('avant second courant');
+ // An ordinary movement must not pass the current despite the acquired item.
+ await step('d',500);const stopped=await sample('second courant sans ruée');expect(stopped.x+13).toBeGreaterThan(3590);expect(stopped.x+13).toBeLessThan(3620);
+ await page.clock.runFor(300);
+ await step('a',180); await page.clock.runFor(120);await sample('recul pour élan');
+ const second=await attempt('d');expect(second.world.hero.x+13).toBeGreaterThan(3620);expect(second.world.hero.y).toBeLessThan(390);
+ await page.clock.runFor(300);await sample('rive du second courant');
+ await page.clock.runFor(250);const secondBank=await sample('atterrissage rive droite 2');expect(secondBank.ground).toBe(true);expect(secondBank.x).toBeGreaterThan(3770);
+ // Backtrack toward current on raised platform, then reverse by airborne dash.
+ await step('a',350);await sample('approche retour 2');
+ const reverse=await attempt('a');expect(reverse.world.hero.x+13).toBeLessThan(3620);expect(reverse.world.hero.dead).toBe(0);expect(reverse.world.hero.y).toBeLessThan(320);
+ await page.clock.runFor(650);const leftBank=await sample('rive gauche 2 retour');expect(leftBank.ground).toBe(true);expect(leftBank.x+13).toBeLessThan(3620);
+ // Head right a second time from the actual bank, then onward.
+ await step('d',Math.max(100,Math.min(700,(3540-leftBank.x)*1000/258)));await page.clock.runFor(250);await sample('retour élan droit 2');
+ const secondAgain=await attempt('d');expect(secondAgain.world.hero.x+13).toBeGreaterThan(3620);expect(secondAgain.world.hero.y).toBeLessThan(390);
+ await page.clock.runFor(500);const finalBank=await sample('atterrissage final 2');expect(finalBank.ground).toBe(true);expect(finalBank.x+13).toBeGreaterThan(3770);
+ // Enter final upper terrace: two jumps lift above the platform at y150,
+ // then the upgraded dash carries across the small trench.
+ await step('d',220,true);await step('d',180,true);await hold(['d','g'],390);
+ await page.clock.runFor(500);await sample('terrasse haute');
+ await step('d',250,true);await step('d',200,true);await hold(['d','g'],390);
+ await page.clock.runFor(500);await sample('terrasse finale');
+ // Last spike strip is x5050–5114. Jump high, cross, then walk to the exit.
+ for(let i=0;i<20;i++){const state=await save(page);if(state.rewards.includes('cleared:1'))break;
+  const q=state.world.hero;
+  if(q.dead){await page.clock.runFor(3200);continue}
+  if(q.x<5150){if(q.ground){await step('d',220,true);if((await h()).jumps===1)await step('d',250,true)}else await step('d',200)}
+  else await step('d',250);
+  if(i%4===0)await observe('vers sortie '+i);
+ }
+ await page.clock.runFor(2300);const completed=await save(page);console.log('SORTIE',completed.level,completed.world?.hero,completed.rewards);
+ expect(completed.rewards).toContain('cleared:1');
+ expect(completed.rewards.filter(x=>x==='trial:dash')).toHaveLength(1);
+ expect(completed.owned).toContain('dash');expect(completed.history).toEqual(f.history);expect(completed.money-bought.money).toBe(completed.credited.length-bought.credited.length);
+ await page.reload();await page.clock.runFor(350);const persisted=await save(page);expect(persisted.rewards).toContain('cleared:1');expect(persisted.rewards.filter(x=>x==='trial:dash')).toHaveLength(1);expect(persisted.owned).toContain('dash');expect(errors).toEqual([]);
+ return;
+ }
  const left=await attempt('a');expect(left.world.hero.x+13).toBeLessThan(2320);
  for(let i=0;i<20;i++){const h=(await save(page)).world.hero;expect(h.y).toBeLessThanOrEqual(420);if(h.ground&&h.x+26<=2100)break;await hold(['a'],85)}
  const back=await observe('retour gauche');expect(back.world.hero.ground).toBe(true);expect(back.world.hero.x+26).toBeLessThanOrEqual(2100);expect(back.rewards.filter(x=>x==='trial:dash')).toHaveLength(1);

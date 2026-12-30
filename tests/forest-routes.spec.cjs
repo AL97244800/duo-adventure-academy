@@ -68,12 +68,14 @@ test('snapshot dans un vide entre salles : reprendre à l’entrée sans perdre 
  await start(page);await at(page,[5500,420],{owned:['jump'],reward:['puzzle:forest']});await expect.poll(async()=> (await state(page)).world.roomId).toBe('A');const s=await state(page);expect(s.owned).toContain('jump');expect(s.rewards).toContain('puzzle:forest');expect(s.world.hero.x).toBeLessThan(100);
 });
 
-test('gardien : mort et reprise près du donjon sans perte durable',async({page})=>{
+test('gardien : mort et reprise près du donjon sans perte durable',async({page},info)=>{
  test.setTimeout(45000);await page.clock.install({time:new Date('2026-12-24T12:00:00Z')});await page.clock.pauseAt(new Date('2026-12-24T12:00:01Z'));await start(page,true);
  await at(page,[4938,420],{owned:['jump'],reward:['forest:gate:opened'],hp:1,extra:{safe:0,forestBossHP:2},clock:true});
  const observe=()=>page.evaluate(()=>{window.dispatchEvent(new Event('pagehide'));return JSON.parse(localStorage.getItem('academy-game04'))});
- const before=await observe();await page.clock.runFor(1200);const down=await observe();expect(down.world.hero.dead).toBeGreaterThan(0);expect(down.rewards).not.toContain('forest:donjon:guardian');
- await page.clock.runFor(3400);const revived=await observe();expect(revived.world.hero.dead).toBe(0);expect(revived.world.hero.hp).toBeGreaterThan(0);expect(revived.world.hero.forestBossHP).toBe(8);expect(revived.rewards).toContain('forest:gate:opened');expect(revived.owned).toEqual(['jump']);expect(revived.money).toBe(before.money);
+ await page.clock.runFor(100);const before=await observe();expect(before.world.hero.checkpoint).toEqual([4667,388]);await page.clock.runFor(1200);const down=await observe();expect(down.world.hero.dead).toBeGreaterThan(0);expect(down.rewards).not.toContain('forest:donjon:guardian');
+ await page.clock.runFor(3400);const revived=await observe();expect(revived.world.hero.dead).toBe(0);expect(revived.world.hero.hp).toBeGreaterThan(0);expect(revived.world.hero.forestBossHP).toBe(0);expect(revived.world.hero.forestBossClock).toBe(0);expect(revived.world.hero.x).toBeCloseTo(4667,1);expect(revived.world.hero.checkpoint).toEqual([4667,388]);expect(revived.rewards).toEqual(before.rewards);expect(revived.owned).toEqual(['jump']);expect(revived.money).toBe(before.money);await page.screenshot({path:info.outputPath('refuge-reprise.png')});
+ await page.reload();await page.clock.runFor(100);const loaded=await observe();expect(loaded.world.hero.x).toBeCloseTo(4667,1);expect(loaded.world.hero.checkpoint).toEqual([4667,388]);expect(loaded.world.hero.forestBossHP).toBe(0);
+ await page.locator('canvas').first().focus();await page.keyboard.down('d');await page.clock.runFor(400);await page.keyboard.up('d');await page.clock.runFor(130);const rematch=await observe();expect(rematch.world.hero.x+13).toBeGreaterThan(4750);expect(rematch.world.hero.forestBossHP).toBe(8);expect(rematch.world.hero.checkpoint).toEqual([4667,388]);expect(rematch.money).toBe(before.money);expect(rematch.rewards).toEqual(before.rewards);
 });
 
 test('gardien : forêt historiquement terminée conserve accès sans nouvelle récompense',async({page})=>{
@@ -107,4 +109,15 @@ test('refuge du donjon : repos volontaire avant le combat et reprise intégrale 
  await hold('d',400);await page.clock.runFor(250);const inFight=await observe();expect(inFight.world.hero.forestBossHP).toBe(8);
  await hold('a',400);await page.clock.runFor(250);const outside=await observe();expect(outside.world.hero.forestBossHP).toBe(0);expect(outside.rewards).not.toContain('forest:donjon:guardian');
  await page.reload();await page.clock.runFor(150);const reloaded=await observe();expect(reloaded.world.hero.hp).toBeGreaterThanOrEqual(outside.world.hero.hp);expect(reloaded.world.hero.hp).toBeLessThan(outside.world.hero.hp+1);expect(reloaded.money).toBe(initial.money);expect(reloaded.owned).toEqual(initial.owned);
+});
+
+
+test('ancien snapshot mort dans la chambre : reprise au refuge et aucun gain',async({page})=>{
+ test.setTimeout(45000);await page.clock.install({time:new Date('2026-12-30T12:00:00Z')});await page.clock.pauseAt(new Date('2026-12-30T12:00:01Z'));await start(page,true);
+ // Simulate an existing, older v2 saved death, with the old in-arena checkpoint.
+ await at(page,[4938,420],{owned:['jump'],reward:['forest:gate:opened','puzzle:forest'],hp:0,extra:{dead:90,safe:0,forestBossHP:2},clock:true});
+ const observe=()=>page.evaluate(()=>{window.dispatchEvent(new Event('pagehide'));return JSON.parse(localStorage.getItem('academy-game04'))});
+ const before=await observe();expect(before.world.hero.dead).toBeGreaterThan(0);expect(before.world.hero.checkpoint).toEqual([4925,388]);
+ await page.clock.runFor(1700);const revived=await observe();
+ expect(revived.world.hero.dead).toBe(0);expect(revived.world.hero.x).toBeCloseTo(4667,1);expect(revived.world.hero.y).toBe(388);expect(revived.world.hero.checkpoint).toEqual([4667,388]);expect(revived.world.hero.forestBossHP).toBe(0);expect(revived.money).toBe(before.money);expect(revived.owned).toEqual(before.owned);expect(revived.rewards).toEqual(before.rewards);expect(revived.credited).toEqual(before.credited);expect(revived.history).toEqual(before.history);
 });

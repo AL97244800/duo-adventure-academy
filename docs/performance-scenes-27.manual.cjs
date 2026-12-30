@@ -81,11 +81,11 @@ const q=(xs,f)=>{if(!xs.length)return null;xs=[...xs].sort((a,b)=>a-b);return Ma
  const draw=r.frames.map(x=>x.drawCpu);const reverse=r.records.filter(x=>x.action==='reverse'&&x.reverse!==undefined).map(x=>x.reverse);
  console.log(JSON.stringify({config:config.name,label,throttle:config.throttle,frames:gaps.length,fps:Math.round(1000*gaps.length/gaps.reduce((s,x)=>s+x,0)*10)/10,gap95:q(gaps,.95),cpu50:q(cpu,.5),cpu95:q(cpu,.95),draw50:q(draw,.5),draw95:q(draw,.95),saves:{n:r.saves.length,p50:q(r.saves,.5),max:q(r.saves,1)},mutations:r.mutations,latence:stats,inversionPhysique95:q(reverse,.95),errors}));
  if(process.env.ACADEMY_SCENES==='1'){
-   const report=async(scene)=>{const a=await read(),g=a.frames.map(v=>v.gap).filter(v=>v>0),c=a.frames.map(v=>v.cpu),dr=a.frames.map(v=>v.drawCpu);console.log(JSON.stringify({scene,label,n:g.length,fps:g.length?Math.round(1000*g.length/g.reduce((v,x)=>v+x,0)*10)/10:null,cpu50:q(c,.5),cpu95:q(c,.95),draw50:q(dr,.5),draw95:q(dr,.95),pauseFrames:a.pauses.length,pauseCpu95:q(a.pauses,.95),raster:a.raster,cacheBuilds:a.cacheBuilds,last:a.last,errors}))};
+   const report=async(scene)=>{const a=await read(),g=a.frames.map(v=>v.gap).filter(v=>v>0),c=a.frames.map(v=>v.cpu),dr=a.frames.map(v=>v.drawCpu);console.log(JSON.stringify({scene,label,n:g.length,fps:g.length?Math.round(1000*g.length/g.reduce((v,x)=>v+x,0)*10)/10:null,gap95:q(g,.95),saves:{n:a.saves.length,p50:q(a.saves,.5),max:q(a.saves,1)},cpu50:q(c,.5),cpu95:q(c,.95),draw50:q(dr,.5),draw95:q(dr,.95),pauseFrames:a.pauses.length,pauseCpu95:q(a.pauses,.95),raster:a.raster,cacheBuilds:a.cacheBuilds,last:a.last,errors}))};
    // Workbench portal in the actual initial field; inspect cache identity.
    await report('entrée / portail Merlin (même départ, cache chaud)');
    // Fictitious active forest boss snapshot, no actual user save; same coordinates and historical gate.
-   const ns=label.startsWith('avant')?'foret-adulte-10':'foret-adulte-11',key='academy-preview:'+ns+':play:academy-game04';
+   const ns=label.startsWith('avant')?'foret-adulte-10':'foret-adulte-11',key=process.env.ACADEMY_SCENE_SAVE_KEY||'academy-preview:'+ns+':play:academy-game04';
    const fixture=await p.evaluate(k=>{window.dispatchEvent(new Event('pagehide'));const s=JSON.parse(localStorage.getItem(k));if(!s?.world?.hero)throw Error('fixture snapshot unavailable '+k);s.owned=['jump'];s.rewards=[...new Set([...s.rewards,'forest:gate:opened'])];Object.assign(s.world.hero,{x:4800,y:388,checkpoint:[4800,388],vx:0,vy:0,ground:false,onIndex:-1,safe:120,hp:100,forestBossHP:0,forestBossClock:0});s.world.roomId='D';return s},key);
    await p.addInitScript(({key,fixture})=>{if(sessionStorage.getItem('probeFixtureUsed')!=='yes'){sessionStorage.setItem('probeFixtureUsed','yes');localStorage.setItem(key,JSON.stringify(fixture))}},{key,fixture});
    await p.reload();await p.waitForTimeout(600);await p.locator('#duo11 > canvas').first().focus();
@@ -93,7 +93,7 @@ const q=(xs,f)=>{if(!xs.length)return null;xs=[...xs].sort((a,b)=>a-b);return Ma
    // Open existing shop shortcut in the same simulated world; no transaction.
    await p.keyboard.press('b');await p.locator('#store').waitFor({state:'visible'});await pause(500);
    await p.evaluate(()=>window.__probe.begin());await pause(1800);await report('boutique Merlin (cache chaud)');
-   if(!label.startsWith('avant')){
+   if(!label.startsWith('avant')&&process.env.ACADEMY_SKIP_PROLOGUE!=='1'){
      await p.locator('#leave').click();await p.locator('#gameMenu').click();await p.getByRole('button',{name:/Découvrir.*histoire/i}).click();await pause(300);
      await p.evaluate(()=>window.__probe.begin());await pause(1800);await report('prologue actif (dessin jeu suspendu attendu)');
      await p.locator('#prSkip').click();

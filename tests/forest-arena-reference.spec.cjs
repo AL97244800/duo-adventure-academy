@@ -8,7 +8,7 @@ test('Chambre des racines : entrée libre, HUD phase, retraite/reprise, récompe
  await page.goto('/?autoplay=1');await page.clock.runFor(2100);
  await page.evaluate(()=>{
   const s=JSON.parse(localStorage.getItem('academy-game04'));s.owned=['jump'];s.rewards.push('forest:gate:opened');
-  Object.assign(s.world.hero,{x:4667,y:388,checkpoint:[4667,388],vx:0,vy:0,ground:false,onIndex:-1,safe:120,hp:100,forestBossHP:0});
+  Object.assign(s.world.hero,{x:4667,y:388,checkpoint:[4400,388],vx:0,vy:0,ground:false,onIndex:-1,safe:120,hp:100,forestBossHP:0});
   sessionStorage.setItem('test-arena-fixture',JSON.stringify(s));
  });
  await page.addInitScript(()=>{const raw=sessionStorage.getItem('test-arena-fixture');if(raw){sessionStorage.removeItem('test-arena-fixture');localStorage.setItem('academy-game04',raw)}
@@ -20,12 +20,16 @@ test('Chambre des racines : entrée libre, HUD phase, retraite/reprise, récompe
  await page.reload();await page.clock.runFor(100);await page.locator('canvas').first().focus();
  const observe=()=>page.evaluate(()=>{window.dispatchEvent(new Event('pagehide'));return JSON.parse(localStorage.getItem('academy-game04'))});
  const hold=async(k,ms)=>{await page.keyboard.down(k);await page.clock.runFor(ms);await page.keyboard.up(k)};
- const initial=await observe();expect(initial.world.hero.forestBossHP||0).toBe(0);
- await hold('d',400);await page.clock.runFor(250);const inFight=await observe();expect(inFight.world.hero.forestBossHP).toBe(8);expect(inFight.world.hero.x+13).toBeGreaterThan(4750);
+ const initial=await observe();expect(initial.world.hero.forestBossHP||0).toBe(0);expect(initial.world.hero.checkpoint).toEqual([4400,388]);
+ await hold('d',400);await page.clock.runFor(250);
  expect(await page.evaluate(()=>window.arenaRasters)).toBeGreaterThan(0);
  expect(await page.evaluate(()=>window.arenaLabels)).toContain('Gardien des racines · Phase 1');
  expect(await page.locator('#message').textContent()).toContain('il ne devient vulnérable');
  await page.screenshot({path:info.outputPath('chambre-entree.png')});
+ // Let the normal periodic save run; no pagehide or synthetic save call here.
+ await page.clock.runFor(2100);const periodic=await page.evaluate(()=>JSON.parse(localStorage.getItem('academy-game04')));
+ expect(periodic.world.hero.checkpoint).toEqual([4667,388]);expect(periodic.world.hero.x+13).toBeGreaterThan(4750);expect(periodic.world.hero.forestBossHP).toBe(8);
+ await page.reload();await page.clock.runFor(100);await page.locator('canvas').first().focus();const reentered=await observe();expect(reentered.world.hero.checkpoint).toEqual([4667,388]);expect(reentered.world.hero.x).toBeCloseTo(periodic.world.hero.x,1);expect(reentered.world.hero.forestBossHP).toBe(8);
  await hold('a',400);await page.clock.runFor(250);expect((await observe()).world.hero.forestBossHP||0).toBe(0);
  // Approach using actual position (not a fixed time or a loose range).
  // The guardian centre is x=4970, normal sword reach is 64+20.
