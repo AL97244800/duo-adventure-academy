@@ -1,0 +1,16 @@
+Duo Adventure Academy — Académie de conjugaison 01 (directive 35)
+Aperçu pédagogique isolé. Validation adulte sur le matériel de l'enfant avant usage.
+ 
+Depuis Noki, l'atelier de Merlin ou le grimoire : Découvrir et comprendre, Mémoriser, S'entraîner, Réviser, S'évaluer. Les activités sont libres.
+Exemple : Découvrir → tenir → passé simple → ouvrir la table ; observer « je tins » et « nous tînmes ». Sélectionner la forme à mémoriser, masquer la carte et écrire de mémoire. La consultation ne paie rien. La restitution accompagnée réussie est valorisée au barème D34 ; aucun gain répété au-delà du plafond par forme. Reviens après environ cinq minutes pour un rappel, puis aux jours conseillés. Toute réussite n'est pas forcément une maîtrise durable.
+Tables des 28 verbes, 1297 formes vérifiées dans le corpus ; explications, découpages et exemples détaillés pour les 196 formes des quatre verbes du contrôle du 15 janvier. Les formes non disponibles ne sont pas inventées. Les contrôles de restitution de formes étudiées/rencontrées sont distincts des contrôles inédits, sans aide ni monnaie.
+ 
+Pour reprendre une partie de Défis01 ou de Conjugaison du 15 janvier :
+1. Fermer l'ancienne édition, sans effacer les données.
+2. Sur le même appareil et dans le même navigateur, ouvrir Académie01.
+3. Menu > Espace Parent > Copier une aventure. Sélectionner l'édition source, puis rechercher et confirmer une copie.
+4. Retour au menu > Profils, puis choisir la nouvelle copie. Original intact, pas de synchronisation entre éditions.
+Si aucune copie n'est proposée, continuer l'ancienne édition ; ne pas effacer de données.
+ 
+Test adulte : table tenir au passé simple, mémorisation avec masquage, correction, attente/révision, bilan et rechargement. Vérifier la lisibilité et la saisie sur le clavier réel. Les tests WebKit/Linux/Chromium ne sont pas une preuve Safari iPhone réel.
+Aucune copie scolaire réelle ni donnée personnelle ; pseudonyme ; progression locale. Pas d'authentification Parent ni transfert externe. Namespace conjugaison-defis-academie-01. Anciennes éditions et stable inchangées. Budget supplémentaire : 0 €.
