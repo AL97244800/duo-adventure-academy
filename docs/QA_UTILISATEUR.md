@@ -285,3 +285,5 @@ Compléments QA-149–156 approuvés : QA150 reliefs intérieurs ramifiés et ga
 
 
 Directive 32 : édition pédagogique isolée, QA154 partiel (apprentissage / variabilité / autonomie / assistant / calendrier / évaluation / bilan), 196 formes et toutes 48 familles couvertes, ancien acquis conservé et transferts interdits ; preuves exactes dans CONJUGAISON_15_JANVIER_32.md. Aucune maîtrise ou validation humaine déduite. Pas de nouvelle numérotation externe. CI à vérifier.
+
+31/12 13h09 : édition Conjugaison publiée et empreintes vérifiées, CI 366/366 ; parcours historique 7 salles exact et 2/2 WPE supplémentaires. QA pédagogique reste partiel tant que validation adulte réelle, apprentissage durable et appareil physique non établis. Voir CONJUGAISON_15_JANVIER_32.md.
