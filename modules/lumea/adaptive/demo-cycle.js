@@ -110,6 +110,45 @@ function mount({host,onOpen,onClose,onMissionAvailable,storage,profileId,checkCu
  const select=(pairs,value)=>{const s=el('select');for(const [v,t] of Object.entries(pairs)){const o=el('option',t);o.value=v;s.append(o)}s.value=value;return s};
  const field=(name,input)=>{const l=el('label',name+' ');l.style.cssText='display:grid;gap:4px';l.append(input);return l};
  const sourceLabels={dictation:'Dictée',writing:'Rédaction',exercise:'Exercice','corrected-homework':'Devoir corrigé','parent-observation':'Observation du parent'};
+ // Le rapport ne lit jamais les archives, le texte importé, le profil ou le DOM.
+ function canExportSession(){
+  if(persistent||secure||storageWarning||!storage)return false;
+  try{checkCurrent();return (!key||storage.getItem(key)===null)&&(!vaultKey(profileId)||storage.getItem(vaultKey(profileId))===null)}catch{return false}
+ }
+ function sessionExportBox(){
+  const section=el('section');section.append(el('h4','Conserver le bilan fictif'));
+  if(!canExportSession()){
+   section.append(el('p','Export indisponible pour les journaux mémorisés ou chiffrés, les coffres et les stockages inaccessibles. Le rapport est réservé à la démonstration de cette séance.'));
+   return section;
+  }
+  section.append(el('p','Télécharge un résumé fictif lisible (fichier texte). Il ne contient ni nom, ni copie scolaire, ni réponse, ni archive. Le jeu ne transmet pas ce fichier. Il reste en dehors du jeu dans tes téléchargements, qui peuvent être synchronisés par ton appareil. Tu peux le supprimer toi-même depuis tes téléchargements. Ce résumé ne peut pas être réimporté dans une sauvegarde.'));
+  const status=notice('','nalExportStatus');
+  const hasEvidence=()=>events.some(e=>e.outcome==='correct'||e.outcome==='incorrect');
+  const download=button('Télécharger le bilan fictif (TXT non chiffré)','nalExportSession',()=>{
+   // Revalider à chaque clic, y compris si une autre page a changé le stockage.
+   if(mode!=='parent'||panel.hidden||!section.isConnected||!canExportSession()||!hasEvidence()){status.textContent='Export indisponible : aucune donnée téléchargée.';return}
+   let url=null;
+   try{
+    const lines=['DUO ADVENTURE ACADEMY — Bilan de démonstration fictive','Cette séance uniquement. Aucun résultat scolaire réel.',''];
+    for(const id of pilotSkills){
+     const v=M.summarise(events,id);
+     const quota=approvedQuantity(id);
+     lines.push(labelSkill(id),'Objectif actuel : '+quota+' message(s) facultatif(s).','Réussites autonomes : '+v.independent,'Réussites avec indice : '+v.aided,'Réponses à retravailler : '+v.errors,'Exercices non évalués : '+v.unassessed,'');
+    }
+    lines.push('Pas de maîtrise démontrée ni de révision espacée mesurée.','Ce résumé ne permet pas de confirmer une difficulté récurrente ou un progrès scolaire durable.','Fichier indépendant du jeu, non réimportable. Supprime-le manuellement dans tes téléchargements si nécessaire.');
+    const blob=new Blob([lines.join('\n')+'\n'],{type:'text/plain;charset=utf-8'});
+    url=root.URL.createObjectURL(blob);
+    const link=el('a');link.href=url;link.download='bilan-noki-demonstration-fictive.txt';link.hidden=true;
+    section.append(link);try{link.click()}finally{link.remove()}
+    status.textContent='Le téléchargement du bilan fictif a été demandé. Vérifie les téléchargements de ton navigateur.';
+   }catch{status.textContent='Téléchargement impossible sur ce navigateur.'}
+   finally{if(url)root.setTimeout(()=>root.URL.revokeObjectURL(url),1000)}
+  });
+  download.disabled=!hasEvidence();
+  if(download.disabled)status.textContent='Joue au moins un exercice évalué avant de télécharger un bilan.';
+  section.append(download,status);
+  return section;
+ }
  function approvedView(box,view="all"){box.replaceChildren(el('h3',persistent?'Scénario fictif mémorisé':'Synthèses validées — cette séance'));
   if(!journal.batches.length)box.append(el('p','Aucune synthèse approuvée.'));
   for(const [i,b] of journal.batches.entries()){const section=el('section');section.append(el('h4','Lot '+(i+1)+' · '+sourceLabels[b.sourceKind]+' · '+(b.origin==='chatgpt-manual'?'ChatGPT, import manuel':'Saisie parentale')));
@@ -127,7 +166,7 @@ function mount({host,onOpen,onClose,onMissionAvailable,storage,profileId,checkCu
   evidence.append(el('p',persistent?'Rappels à échéance observés en démonstration : '+s.delayed+'. Pas de maîtrise démontrée ni preuve humaine.':'Pas de maîtrise démontrée ni révision espacée mesurée. Variantes réservées au pilote, pas de preuve de transfert durable.'));box.append(evidence);
   // Présenter seulement les événements réellement enregistrés, jamais les observations importées.
   const detail=el('section',null,'nalEvidenceDetail');detail.append(el('h4','Détail des exercices fictifs'));
-  detail.append(el('p','Les constats approuvés ci-dessus sont distincts des réponses observées en jeu. Le bilan ne mesure ni note scolaire ni maîtrise durable.'));
+  detail.append(el('p','Les constats approuvés sont distincts des réponses observées en jeu. Le bilan ne mesure ni note scolaire ni maîtrise durable.'));
   if(!events.length)detail.append(el('p','Aucun exercice enregistré.'));
   else {const list=el('ul');for(const e of events){const card=cards.get(S.decodeLegacyId(e.cardId));
    const result=e.outcome==='unassessed'?'Non évalué (interrompu ou sans réponse)':e.outcome==='incorrect'?'Réponse à retravailler'+(e.assistance==='helped'?' (indice demandé)':''):e.assistance==='none'?'Réussite autonome au premier essai':'Réussite avec indice';
@@ -141,6 +180,7 @@ function mount({host,onOpen,onClose,onMissionAvailable,storage,profileId,checkCu
   if(view==='progress')box.prepend(evidence,detail);else box.append(detail);
   }
   box.append(button('Effacer la démonstration et ses exercices','nalErase',()=>{if(root.confirm('Effacer toutes les synthèses et preuves de cette séance ?')){if(persistent||storageWarning){if(erase()){changed();close();openParent('advanced')}else approvedView(box,view)}else{journal=J.empty();events=[];seen.clear();serial=0;changed();approvedView(box,view)}}}));
+  if(view==='progress')box.append(sessionExportBox());
  }
  function mountVault(target=body){
   const section=el('section',null,'nalVault');section.style.cssText='border-top:1px solid #8797aa;padding:8px;display:grid;gap:8px';
@@ -249,8 +289,8 @@ function mount({host,onOpen,onClose,onMissionAvailable,storage,profileId,checkCu
     screen.append(button('Ajouter un exemple',null,()=>go('add')),button('Retour à l’aventure','nalParentPlay',close));
    }else if(name==='progress'){
     screen.append(el('h3','Suivre ses progrès'),el('p','Les preuves de jeu sont séparées des constats du parent. Pas de score de maîtrise inventé, ni classement.'),el('p','Notions maîtrisées et difficultés récurrentes : les données de ce pilote ne permettent pas encore de les confirmer.'));
-    if(!secure||journalKey){screen.append(approved);approvedView(approved,'progress')}else screen.append(el('p','Journal verrouillé : aucun détail n’est affiché.'));
-    screen.append(el('p','Conseil : laisse l’aventurier essayer seul, puis demander un indice s’il le souhaite. Reviens ici pour distinguer les réussites autonomes et accompagnées. L’export des données pédagogiques n’est pas encore disponible.'));
+    if(!secure||journalKey){screen.append(approved);approvedView(approved,'progress')}else screen.append(el('p','Journal verrouillé : aucun détail n’est affiché.'),sessionExportBox());
+    screen.append(el('p','Conseil : laisse l’aventurier essayer seul, puis demander un indice s’il le souhaite. Reviens ici pour distinguer les réussites autonomes et accompagnées. L’export des données scolaires réelles n’est pas encore disponible.'));
    }else if(name==='advanced'){
     if(!advancedBuilt){buildAdvanced();advancedBuilt=true}
     screen.append(advanced);

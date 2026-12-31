@@ -16,6 +16,15 @@ test('accueil Parent : guide et cycle fictif sans JSON, objectifs puis bilan sé
  for(let i=0;i<3;i++){let q=await page.locator('#nalQuestion').innerText();let choice=q.includes('cartographe')?'A':q.includes('renard')?'Accent':q.includes('lanterne')?'Est':'Et';if(i===0)await tap('nalHint');await tap('nalChoice'+choice);await expect(page.locator('#nalMissionFeedback')).toContainText('Bien joué');await tap('nalNext')}
  await expect(page.locator('#nalMissionResult')).toContainText('Mission terminée');await tap('nalDemoClose');await tap('schoolClose');await tap('gameMenu');await tap('nalParentButton');await expect(page.locator('#nalParentHelp')).toContainText('Revoir');await tap('nalParentProgress');
  await expect(page.locator('#nalEvidence')).toContainText('Pas de maîtrise démontrée');await expect(page.locator('#nalEvidenceDetail li')).toHaveCount(3);await expect(page.locator('#nalEvidenceDetail li').first()).toContainText('Réussite avec indice');await expect(page.locator('#nalEvidenceDetail li').last()).toContainText('Réussite autonome');
+ const downloadPending=page.waitForEvent('download');await tap('nalExportSession');const download=await downloadPending;
+ expect(download.suggestedFilename()).toBe('bilan-noki-demonstration-fictive.txt');
+ let report='';for await(const chunk of await download.createReadStream())report+=chunk;
+ expect(report).toContain('Bilan de démonstration fictive');
+ const total=label=>[...report.matchAll(new RegExp(label+' : (\\d+)','g'))].reduce((sum,m)=>sum+Number(m[1]),0);
+ expect(total('Réussites autonomes')).toBe(2);expect(total('Réussites avec indice')).toBe(1);
+ expect(total('Réponses à retravailler')).toBe(0);expect(total('Exercices non évalués')).toBe(0);
+ expect(report).toContain('Pas de maîtrise démontrée');
+ for(const forbidden of ['Le mage','renard','cartographe','boussole','lanterne','academy-','demo-','ciphertext','orthographe.','noki.parent-proposal'])expect(report).not.toContain(forbidden);
  const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('academy-game04')));expect(saved.money).toBe(10);expect(saved.owned).toEqual([]);expect(await page.evaluate(()=>Object.keys(localStorage).some(k=>/nal|parent-journal/i.test(k)))).toBe(false);expect(errors).toEqual([]);expect(external).toEqual([]);
  }finally{await ctx.close()}
 });

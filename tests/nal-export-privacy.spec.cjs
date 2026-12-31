@@ -1,0 +1,25 @@
+const {test,expect}=require('@playwright/test');
+const PASS='Une phrase fictive de contrôle';
+test('export du bilan : aucun coffre ni journal enregistré, même déverrouillé ; contrôle de stockage au clic',async({page})=>{
+ const tap=id=>page.locator('#'+id).click();
+ const exports=[];page.on('download',d=>exports.push(d));
+ await page.goto('/');await tap('homeProfiles');await page.locator('#profileName').fill('Profil fictif confidentiel');await page.locator('#profileCreate button').click();
+ const id=await page.evaluate(()=>localStorage.getItem('academy-active-v1'));
+ const k='academy-nal-fiction-v1:'+id,v='academy-nal-vault-fiction-v1:'+id;
+ await tap('nalParentButton');await tap('nalParentProgress');await expect(page.locator('#nalExportSession')).toBeDisabled();await expect(page.locator('#nalExportStatus')).toContainText('au moins un exercice évalué');expect(exports).toHaveLength(0);
+ await tap('nalParentHome');await tap('nalParentAdd');await tap('nalAnalyzeExample');await tap('nalReviewExample');await page.locator('#nalConfirm').check();await tap('nalApprove');await tap('nalParentPlay');await tap('homePlay');await tap('noki');await tap('nalMissionButton');
+ const q=await page.locator('#nalQuestion').innerText();await tap('nalChoice'+(q.includes('cartographe')?'A':q.includes('renard')?'Accent':q.includes('lanterne')?'Est':'Et'));await expect(page.locator('#nalMissionFeedback')).toContainText('Bien joué');
+ await tap('nalDemoClose');await tap('schoolClose');await tap('gameMenu');await tap('nalParentButton');await tap('nalParentProgress');await expect(page.locator('#nalExportSession')).toBeEnabled();
+ await page.evaluate(k=>localStorage.setItem(k,'fictif illisible'),k);
+ await tap('nalExportSession');await expect(page.locator('#nalExportStatus')).toContainText('aucune donnée téléchargée');expect(exports).toHaveLength(0);
+ await page.evaluate(k=>localStorage.removeItem(k),k);page.once('dialog',d=>d.accept());await tap('nalErase');await expect(page.locator('#nalExportSession')).toBeDisabled();
+ await tap('nalParentHome');await tap('nalParentAdvanced');
+ await page.locator('#nalVaultPassword').fill(PASS);await page.locator('#nalVaultRepeat').fill(PASS);await page.locator('#nalVaultConfirm').check();await tap('nalVaultAction');await expect(page.locator('#nalVaultStatus')).toContainText('créé et verrouillé');
+ const vault=await page.evaluate(k=>localStorage.getItem(k),v);
+ await tap('nalParentHome');await tap('nalParentProgress');await expect(page.locator('#nalExportSession')).toHaveCount(0);await expect(page.locator('#nalParentScreen')).toContainText('Export indisponible');expect(await page.evaluate(k=>localStorage.getItem(k),v)).toBe(vault);
+ await tap('nalParentHome');await tap('nalParentAdvanced');page.once('dialog',d=>d.accept());await tap('nalVaultErase');
+ await page.locator('#nalSecurePassword').fill(PASS);await page.locator('#nalSecureRepeat').fill(PASS);await page.locator('#nalSecureConsent').check();await tap('nalSecureAction');await expect(page.locator('#nalSecureStatus')).toContainText('ouvert pour cette séance');
+ const journal=await page.evaluate(k=>localStorage.getItem(k),k);
+ await tap('nalParentHome');await tap('nalParentProgress');await expect(page.locator('#nalEvidence')).toBeVisible();await expect(page.locator('#nalExportSession')).toHaveCount(0);
+ await page.reload();await tap('nalParentButton');await tap('nalParentProgress');await expect(page.locator('#nalEvidence')).toHaveCount(0);await expect(page.locator('#nalExportSession')).toHaveCount(0);expect(await page.evaluate(k=>localStorage.getItem(k),k)).toBe(journal);expect(exports).toHaveLength(0);
+});
