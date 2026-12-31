@@ -287,3 +287,13 @@ Compléments QA-149–156 approuvés : QA150 reliefs intérieurs ramifiés et ga
 Directive 32 : édition pédagogique isolée, QA154 partiel (apprentissage / variabilité / autonomie / assistant / calendrier / évaluation / bilan), 196 formes et toutes 48 familles couvertes, ancien acquis conservé et transferts interdits ; preuves exactes dans CONJUGAISON_15_JANVIER_32.md. Aucune maîtrise ou validation humaine déduite. Pas de nouvelle numérotation externe. CI à vérifier.
 
 31/12 13h09 : édition Conjugaison publiée et empreintes vérifiées, CI 366/366 ; parcours historique 7 salles exact et 2/2 WPE supplémentaires. QA pédagogique reste partiel tant que validation adulte réelle, apprentissage durable et appareil physique non établis. Voir CONJUGAISON_15_JANVIER_32.md.
+
+## Directives 33–34 — critères internes, état partiel
+| ID | Critère | État |
+|---|---|---|
+| QA-157 | Configuration permanente partagée Parent/Aventurier ; verbes, temps, échéance facultative, objectif ; preuve historique conservée | P : 28 verbes/1297 formes vérifiées, 12 catégories présentes pour les quatre prioritaires ; configuration réelle PC et tactile simulé, après échéance, grimoire/Parent ; aucune maîtrise humaine attestée |
+| QA-158 | Corrections reconnues à chaque niveau, plusieurs tentatives, aide et preuve autonome séparées, gain plafonné, pas de révocation | P : barème 10/6/4/3/2 et plafond 3 pièces par forme ; tests ciblés et politique, acquisition Plume réelle ; NAL fictif et autres récompenses à raccorder |
+| QA-159 | Contrôles blancs inédits, objectifs non obligatoires, révision et points sans confusion de maîtrise | P : examen indépendant de monnaie et pouvoirs, sélection et révision locales, capacités humaines non évaluées |
+| QA-160 | Reprise sûre du programme D32 dans édition distincte, aucune modification source, aucun transfert externe | P : copie explicite même navigateur et appareil, 5 clés inchangées en preuve exacte, nouveau profil ; pas de synchro ni validation matérielle réelle |
+ 
+Voir CONJUGAISON_DEFIS_33_34.md. Aucun P0/P1 connu en périmètre fictif et testé ; les limites de confidentialité Parent restent en vigueur.
