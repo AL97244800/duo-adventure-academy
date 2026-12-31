@@ -267,13 +267,16 @@ Nouveaux critères de travail QA-149–156, liens QA001–006, 024–026, 038–
 
 | ID | Critère | État |
 |---|---|---|
-| QA-149 | Étude documentaire des trois références, géographie originale cohérente, trois strates, reliefs naturels et validation de l'atlas | P, atlas soumis uniquement |
-| QA-150 | Connexions XY effectives, passages et puits remontables sans mur invisible ni téléportation décorative | O, moteur actuel X et branches déportées, prototype après accord |
+| QA-149 | Étude documentaire des trois références, géographie originale cohérente, trois strates, reliefs naturels et validation de l'atlas | P, géographie générale validée le 31/12, pas la géométrie jouable |
+| QA-150 | Connexions XY effectives, passages et puits remontables sans mur invisible ni téléportation décorative | O, moteur actuel X et branches déportées ; prototype autorisé |
 | QA-151 | Plusieurs chemins, boucles, raccourcis depuis côté lointain, secours et absence d'impasse | P, 94 états logiques / zéro impasse hors sortie ; physique/économie à tester |
 | QA-152 | Capacités qui transforment déplacements, 3 usages distincts, retour ancien lieu, combinaisons et accessibilité | O, proposition Plume actuelle prioritaire, autres optionnelles |
 | QA-153 | Carte XY dérivée du relief, brouillard, marqueurs facultatifs, passages/obstacles observés, raccourcis, pas de spoiler | P, maquette atlas uniquement |
 | QA-154 | Intégration du français et du Parent/NAL justifiée, sans perte d'acquis ou blocage scolaire | P, réemploi des bases actuelles, aucune vraie donnée autorisée |
 | QA-155 | Moteur commun, outil de données, protection sauvegardes, migration géométrie et rollback | O, audit et stratégie seulement |
-| QA-156 | Graybox → preuves contrôles/caméra/stabilité → adulte plaisir → art → désert | O, attente de validation propriétaire ; aucune date de candidate garantie |
+| QA-156 | Graybox → preuves contrôles/caméra/stabilité → adulte plaisir → art → désert | P, accord de conception obtenu ; validation jouable/adulte à venir, aucun délai garanti |
 
 Aucune modification de jeu réalisée pour cette tranche. Voir ATLAS_METROIDVANIA_31.md, audit_topologie.py et PDF. Ne pas commencer la refonte massive ni les décors définitifs avant accord explicite. 0 €.
+
+
+Compléments QA-149–156 approuvés : QA150 reliefs intérieurs ramifiés et galeries superposées ; QA151 vrais parcours distincts et retour depuis le désert ; QA152 Plume répétée, futures sous-zones labyrinthiques réservées et visibles, sans pouvoir futur obligatoire ; QA155 retour inter-royaume et sauvegardes intactes ; QA156 validation du plaisir avant finition. Autorisation de prototyper le 31/12 à 12h30, pas validation technique. Aucun nouveau numéro externe inventé.
