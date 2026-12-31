@@ -295,5 +295,5 @@ Directive 32 : édition pédagogique isolée, QA154 partiel (apprentissage / var
 | QA-158 | Corrections reconnues à chaque niveau, plusieurs tentatives, aide et preuve autonome séparées, gain plafonné, pas de révocation | P : barème 10/6/4/3/2 et plafond 3 pièces par forme ; tests ciblés et politique, acquisition Plume réelle ; NAL fictif et autres récompenses à raccorder |
 | QA-159 | Contrôles blancs inédits, objectifs non obligatoires, révision et points sans confusion de maîtrise | P : examen indépendant de monnaie et pouvoirs, sélection et révision locales, capacités humaines non évaluées |
 | QA-160 | Reprise sûre du programme D32 dans édition distincte, aucune modification source, aucun transfert externe | P : copie explicite même navigateur et appareil, 5 clés inchangées en preuve exacte, nouveau profil ; pas de synchro ni validation matérielle réelle |
- 
+
 Voir CONJUGAISON_DEFIS_33_34.md. Aucun P0/P1 connu en périmètre fictif et testé ; les limites de confidentialité Parent restent en vigueur.
