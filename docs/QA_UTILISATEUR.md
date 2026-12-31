@@ -260,3 +260,20 @@ QA-145/146 restent P : rapport TXT fictif et agrégé, action explicite après a
 
 
 **Confirmation CI du 31/12/2026 — V0.8u en développement, non publiée.** [Run 52928777948](https://github.com/AL97244800/duo-adventure-academy/actions/runs/52928777948), job 163866213865, logs checkout `ad2ec44a35b9438f49ce4ff44a63ef51847a195c`, **94/94 Node et 228/228 Chromium (5,2 min), 322/322**, artefact 18314428542, 21 modules. Comparaison HEAD 07b8cf2 avec code testé : documentation et scripts de preuve manuelle uniquement. Main `11603c69526cfbfd0e77b9b90df36f70871e204d` confirmé identique ; 14 reste aperçu adulte courant. Six relectures indépendantes exactes, rejeu complet sept salles/75 pièces/16 sentinelles, rollback 14/83 pièces ; données fictives, aucune validation humaine/matérielle. Bilan unique du 31 et PDF comparatif 3 pages transmis à Anthony à 09h22 (ne pas renvoyer sauf demande). Reprise : retours adultes 14 prioritaires, profondeur et finition forêt (Veilleur distinct, silhouette/télégraphie encore rudimentaires), réactivité, prototype de sécurité NAL isolé uniquement fictif ; ne pas multiplier royaumes ou versions publiques. Aucune vraie copie ni enfant testeur. Budget 0 €.
+
+## Directive 31 — géographie Metroidvania (ventilation interne proposée)
+
+Nouveaux critères de travail QA-149–156, liens QA001–006, 024–026, 038–050, 051–064, 065–084, 098–140 ; aucune déclaration de validation des libellés historiques manquants. QA149–156 sont internes, pas des IDs transmis par Anthony.
+
+| ID | Critère | État |
+|---|---|---|
+| QA-149 | Étude documentaire des trois références, géographie originale cohérente, trois strates, reliefs naturels et validation de l'atlas | P, atlas soumis uniquement |
+| QA-150 | Connexions XY effectives, passages et puits remontables sans mur invisible ni téléportation décorative | O, moteur actuel X et branches déportées, prototype après accord |
+| QA-151 | Plusieurs chemins, boucles, raccourcis depuis côté lointain, secours et absence d'impasse | P, 94 états logiques / zéro impasse hors sortie ; physique/économie à tester |
+| QA-152 | Capacités qui transforment déplacements, 3 usages distincts, retour ancien lieu, combinaisons et accessibilité | O, proposition Plume actuelle prioritaire, autres optionnelles |
+| QA-153 | Carte XY dérivée du relief, brouillard, marqueurs facultatifs, passages/obstacles observés, raccourcis, pas de spoiler | P, maquette atlas uniquement |
+| QA-154 | Intégration du français et du Parent/NAL justifiée, sans perte d'acquis ou blocage scolaire | P, réemploi des bases actuelles, aucune vraie donnée autorisée |
+| QA-155 | Moteur commun, outil de données, protection sauvegardes, migration géométrie et rollback | O, audit et stratégie seulement |
+| QA-156 | Graybox → preuves contrôles/caméra/stabilité → adulte plaisir → art → désert | O, attente de validation propriétaire ; aucune date de candidate garantie |
+
+Aucune modification de jeu réalisée pour cette tranche. Voir ATLAS_METROIDVANIA_31.md, audit_topologie.py et PDF. Ne pas commencer la refonte massive ni les décors définitifs avant accord explicite. 0 €.
