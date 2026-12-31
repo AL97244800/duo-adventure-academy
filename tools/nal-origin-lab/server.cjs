@@ -11,6 +11,15 @@ const parentHtml=html('Parent : laboratoire fictif',`<h1>Parent : laboratoire fi
 <label><input type="checkbox" id="confirm">Je valide cette mission fictive.</label><button id="approve">Préparer une mission fictive</button><button id="remove">Retirer le choix</button>
 <p id="status" role="status">Aucune mission proposée.</p><label>Code minimal de démonstration<textarea id="descriptor" readonly></textarea></label>
 <p id="ready" role="status">Marqueur en préparation</p><p>Marqueur technique aléatoire : <span id="sentinel"></span></p>`,parent);
+const vaultScripts=[src(moduleDirectory,'import-schema.js'),src(moduleDirectory,'parent-journal.js'),descriptor,src(path.resolve(__dirname,'..'),'nal-fixture-store.js'),src(path.resolve(__dirname,'..'),'nal-fixture-retention.js'),src(__dirname,'vault.js')];
+const vaultHtml=html('Parent : coffre fictif',`<h1>Coffre de laboratoire — uniquement fictif</h1><p>Utilisez une phrase inventée pour ce test, jamais un vrai secret. Aucun texte scolaire. Ce verrou local ne certifie pas l'identité du parent.</p>
+<label>Phrase fictive (16 à 128 caractères)<input id="pass" type="password" maxlength="128" autocomplete="off"></label>
+<label>Compétence fictive<select id="skill"><option value="orthographe.homophones.a-a">a / à</option><option value="orthographe.homophones.et-est">et / est</option></select></label>
+<label>Conservation<select id="days"><option>30</option><option selected>90</option><option>180</option></select></label>
+<label><input id="confirm" type="checkbox">Confirmer cette action fictive</label>
+<button id="create">Créer le coffre fictif</button><button id="open">Ouvrir et préparer une proposition</button><button id="lock">Effacer l'affichage</button><button id="purge">Supprimer le coffre fictif</button>
+<p id="status" role="status">Coffre verrouillé.</p><label>Code minimal fictif<textarea id="descriptor" readonly></textarea></label>
+<p>Expiration vérifiée à l'ouverture, aucune exécution en arrière-plan. Un code déjà copié n'est pas révocable.</p>`,vaultScripts);
 const adventurerHtml=html('Aventurier : laboratoire fictif',`<h1>Aventurier : laboratoire fictif</h1><p>Ce laboratoire n'est pas le jeu. Un code ne constitue ni une preuve de réussite, ni un objectif parental authentifié.</p>
 <label>Coller le code minimal fictif<textarea id="mission-input" maxlength="256" autocomplete="off" spellcheck="false"></textarea></label><button id="accept">Proposer l'activité</button><button id="clear">Effacer</button><p id="mission-status" role="status">Aucune activité proposée.</p>`,adventurer);
 const hash=s=>`'sha256-${crypto.createHash('sha256').update(s).digest('base64')}'`;
@@ -25,12 +34,12 @@ function make(kind){
   // It exists solely to prove the Parent protections even if the other origin
   // has arbitrary scripts. Never deploy this server or this route.
   if(kind==='adventurer'&&req.method==='GET'&&req.url==='/attacker'){res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});res.end('<!doctype html><meta charset="utf-8"><title>Attacker fixture</title><p>Untrusted test origin</p>');return}
-  res.setHeader('Content-Security-Policy',policy(kind==='parent'?parent:adventurer));res.setHeader('Permissions-Policy','camera=(), microphone=(), geolocation=()');
+  res.setHeader('Content-Security-Policy',policy(kind==='parent'?(req.url==='/vault'?vaultScripts:parent):adventurer));res.setHeader('Permissions-Policy','camera=(), microphone=(), geolocation=()');
   if(kind==='parent'){
    res.setHeader('Cross-Origin-Opener-Policy','same-origin');res.setHeader('Cross-Origin-Resource-Policy','same-origin');res.setHeader('X-Frame-Options','DENY');
   }
-  if(req.method!=='GET'||req.url!=='/'){res.writeHead(404,{'Content-Type':'text/plain; charset=utf-8'});res.end('Not found');return}
-  res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});res.end(kind==='parent'?parentHtml:adventurerHtml);
+  if(req.method!=='GET'||(req.url!=='/'&&!(kind==='parent'&&req.url==='/vault'))){res.writeHead(404,{'Content-Type':'text/plain; charset=utf-8'});res.end('Not found');return}
+  res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});res.end(kind==='parent'?(req.url==='/vault'?vaultHtml:parentHtml):adventurerHtml);
  });
  server.on('upgrade',(req,socket)=>{requests.push({method:'UPGRADE',url:req.url});socket.destroy()});
  return {server,requests};
