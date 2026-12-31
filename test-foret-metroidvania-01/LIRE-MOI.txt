@@ -1,0 +1,7 @@
+Duo Adventure Academy — Forêt des ruines / prototype Metroidvania 01
+Aperçu adulte exploratoire, distinct des anciennes versions et de l'édition Conjugaison du 15 janvier.
+Objectif : tester reliefs, verticalité, voies haute et souterraine, double saut, raccourcis, sanctuaire et chambre du Gardien. Décors volontairement schématiques ; bestiaire ordinaire, secrets, ressources et finition artistique restent à produire. Aucun test enfant exigé.
+Clavier : A/D ou flèches, W ou Haut saut, F attaque, G ruée, S ou Bas pour plaque/soin, R interaction, I grimoire. Tactile ABXY et joystick selon les réglages.
+Dans Noki/Journal, travailler être et avoir au présent puis acquérir la Plume chez Merlin pour 20 pièces. La voie de la Canopée et celle de l'aquifère nécessitent des doubles sauts. La clé du sanctuaire combine caisse, plaque puis cristal. Le Gardien ouvre la sortie ; le désert permet de revenir par sa frontière ouest.
+Profil fictif local distinct : academy-preview:metro31-s3-slice3:play: (dev séparé). Import/export/QR désactivés. Ne pas importer de vraie sauvegarde ni saisir de données scolaires personnelles. Ce namespace évite collisions accidentelles, pas un script hostile de même origine.
+Budget supplémentaire 0 €. Ne remplace pas la version stable.
