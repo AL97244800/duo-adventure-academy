@@ -297,3 +297,14 @@ Directive 32 : édition pédagogique isolée, QA154 partiel (apprentissage / var
 | QA-160 | Reprise sûre du programme D32 dans édition distincte, aucune modification source, aucun transfert externe | P : copie explicite même navigateur et appareil, 5 clés inchangées en preuve exacte, nouveau profil ; pas de synchro ni validation matérielle réelle |
 
 Voir CONJUGAISON_DEFIS_33_34.md. Aucun P0/P1 connu en périmètre fictif et testé ; les limites de confidentialité Parent restent en vigueur.
+
+## Directive 35 — critères internes, état partiel
+| ID | Critère | État |
+|---|---|---|
+| QA-161 | Parcours libre découvrir/mémoriser/s'entraîner/réviser/s'évaluer, accessible en jeu et Parent | P : cinq activités et première tranche fonctionnelle, pas tous formats de reconstitution |
+| QA-162 | Grimoire exact, 196 formes prioritaires, segmentation sensée, exemples et familles | P : 28 verbes/1297 formes du corpus, 196 exemples et analyses prioritaires ; manque de certaines catégories du catalogue explicite |
+| QA-163 | Restitution masquée, aide distincte, récompenses plafonnées, pas de gain de consultation | P : essais dirigés et rappels, aucune maîtrise humaine attestée |
+| QA-164 | Révisions espacées selon preuves et échéance, deux formats de contrôle honnêtes, bilan | P : minutage local et dates, pas validation humaine ou résultats scolaires |
+| QA-165 | Copie locale explicite D33/D32, sauvegardes et isolation, tests PC/mobile simulés | P : copie D33 dans profil neuf, aucun accès avant consentement ou écriture source, pas de synchronisation ni matériel physique testé |
+
+Aucune revendication de maîtrise réelle. Voir ACADEMIE_35.md, GRIMOIRE_CONJUGAISON_35.md, CONJUGAISON_35_COPIE_D33.md.

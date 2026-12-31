@@ -11,3 +11,6 @@ Le parent et l'enfant forment le duo. L'espace Parent peut recevoir des observat
 
 ### Défis personnalisables permanents — D33 et D34
 Entraînement volontaire, programme partagé Parent–Aventurier définissable dans le jeu, sans perte d'historique. 28 verbes vérifiés (1297 formes) ; catégories manquantes annoncées, nouvelles formes seulement après vérification. La correction est une réussite accompagnée : 10/6/4/3/2 points d'effort suivant tentative ou aide, bénéfice monétaire plafonné à 3 pièces par forme, sans cumul ni retrait d'acquis. Les preuves autonomes et contrôles blancs restent distincts des points, assistance et monnaie. [Spécification et limites](CONJUGAISON_DEFIS_33_34.md).
+
+### D35 — faire apprendre avant de tester
+Cinq activités volontaires complémentaires : découvrir, mémoriser, s'entraîner, réviser, s'évaluer. Observer morphologie et irrégularités, restituer après masquage, puis reprendre avec assistance décroissante et espacement indicatif ajusté à l'échéance. Le grimoire consultable n'est jamais une preuve de maîtrise ou une source de monnaie. Une trace de mémorisation n'est pas une réussite indépendante et une réussite indépendante unique n'est pas une consolidation durable. Voir [ACADEMIE_35.md](ACADEMIE_35.md) et les quatre références pédagogiques.

@@ -72,3 +72,65 @@ test('quota avant copie : aucune mutation ; conflit après copie : pas de suppre
  assert.equal(f.target.map.get(profiles.indexKey),JSON.stringify([legacy,p]));
  assert.ok(f.target.map.has(profiles.profileKey(candidate)));assert.deepEqual(snapshot(f.source),old);assert.deepEqual(f.source.writes,[]);
 });
+
+const jan33=require('../modules/lumea/adaptive/jan15.js').buildPermanent(AcademySchool);
+const program={verbs:['être'],tenses:['indicatif présent'],deadline:null,objective:'balanced'};
+const d33CardId='être|indicatif présent|0',d33Event={cardId:d33CardId,day:'2027-01-02',outcome:'assisted',mode:'practice',rule:null};
+const reward34={version:1,points:6,coins:2,day:'2027-01-02',misses:1,help:'none'};
+const d33Row={ok:true,tries:2,errors:1,reward34,effort34Earned:6,coins34Earned:2,jan15Practice:true,masteryDue:1799200000000};
+const d33Save=()=>({...goodSave(),history:{...goodSave().history,[d33CardId]:d33Row},jan15State:{events:[event,d33Event],seen:[cardId,d33CardId],program}});
+test('D35 : deux lecteurs séparés, exacts, readonly, aucune lecture à création ou dans dev',()=>{
+ const old='academy-preview:conjugaison-15-jan-01:play:',defis='academy-preview:conjugaison-defis-01:play:',dest='academy-preview:conjugaison-defis-academie-01:play:';
+ const data=memory([[old+key,'D32'],[defis+key,'D33'],['academy-game04','stable']]);
+ const make=(namespace,devMode)=>vm.runInNewContext(storageCode(namespace)+'\n({storage:localStorage,d32:typeof readD32Source===\'undefined\'?null:readD32Source,d33:typeof readD33Source===\'undefined\'?null:readD33Source})',{window:{localStorage:data},devMode});
+ const normal=make('conjugaison-defis-academie-01',false);
+ assert.equal(data.reads.length,0);assert.equal(data.writes.length,0);
+ for(const ns of ['conjugaison-defis-01','conjugaison-defis-02','conjugaison-defis-academie-02','alpha','conjugaison-15-jan-01'])assert.equal(make(ns,false).d33,null);
+ const dev=make('conjugaison-defis-academie-01',true);assert.equal(dev.d32,null);assert.equal(dev.d33,null);
+ for(const source of [normal.d32,normal.d33])for(const bad of ['academy-nal-fiction-v1',defis+key,'academy-game04/../x','academy-active-v1\n','academy-game04-'+sourceId.toUpperCase().replace(/1/g,'A'),null,{}])assert.throws(()=>source(bad),/interdite/);
+ assert.equal(data.reads.length,0);assert.equal(normal.d32(key),'D32');assert.equal(normal.d33(key),'D33');
+ normal.storage.setItem(key,'D35');assert.equal(data.map.get(old+key),'D32');assert.equal(data.map.get(defis+key),'D33');assert.equal(data.map.get(dest+key),'D35');assert.equal(data.map.get('academy-game04'),'stable');
+ assert.deepEqual(data.writes,[dest+key]);assert.equal(normal.d33.setItem,undefined);
+});
+test('D35 : copie D33 exacte, récompenses D34 et programme conservés, source readonly',()=>{
+ const {source,target,call}=fixture(sourceId,d33Save()),before=snapshot(source),oldTarget=snapshot(target);
+ const list=transfer.list(k=>source.getItem(k),profiles,33);assert.deepEqual(list,{indexRaw:index,profiles:[legacy,p]});assert.ok(source.reads.every(k=>k===profiles.indexKey));source.reads.length=0;
+ const r=call({sourceVersion:33,jan33});assert.equal(r.profile.name,'Copie Défis 01');
+ assert.deepEqual(JSON.parse(target.map.get(profiles.profileKey(candidate))),d33Save());
+ assert.deepEqual(snapshot(source),before);assert.deepEqual(source.writes,[]);
+ assert.deepEqual(target.writes,[profiles.profileKey(candidate),profiles.indexKey]);assert.equal(target.map.get(profiles.activeKey),'legacy');
+ for(const [k,v] of oldTarget)if(k!==profiles.indexKey)assert.equal(target.map.get(k),v);
+});
+test('D35 : D33 accepte journal complet 4096 événements et 1297 formes, ou copie D32 non ouverte avec programme absent',()=>{
+ const cards=AcademySchool.cards.filter(c=>c.verb),big={...d33Save(),jan15State:{events:Array.from({length:4096},(_,i)=>({...d33Event,cardId:cards[i%cards.length].id})),seen:cards.map(c=>c.id),program}};
+ const small=goodSave();
+ for(const save of [big,small]){
+  const {source,target,call}=fixture(sourceId,save),before=snapshot(source);call({sourceVersion:33,jan33});
+  assert.deepEqual(JSON.parse(target.map.get(profiles.profileKey(candidate))),save);assert.deepEqual(snapshot(source),before);assert.deepEqual(source.writes,[]);
+ }
+});
+test('D35 : D33 invalide refusé avant écriture (récompenses incohérentes, journal, programme, version)',()=>{
+ const bad=[
+  {...d33Save(),history:{[d33CardId]:{...d33Row,reward34:{...reward34,coins:3}}}},
+  {...d33Save(),history:{[d33CardId]:{...d33Row,reward34:{...reward34,day:'2027-02-31'}}}},
+  {...d33Save(),history:{[d33CardId]:{...d33Row,reward34:{...reward34,extra:'texte'}}}},
+  {...d33Save(),history:{[d33CardId]:{...d33Row,effort34Earned:10}}},
+  {...d33Save(),history:{[d33CardId]:{...d33Row,coins34Earned:3}}},
+  {...d33Save(),history:{[d33CardId]:{...d33Row,ok:false}}},
+  {...d33Save(),jan15State:{...d33Save().jan15State,program:{...program,deadline:'2027-02-31'}}},
+  {...d33Save(),jan15State:{...d33Save().jan15State,program:{...program,verbs:['pouvoir'],tenses:['impératif présent']}}},
+  {...d33Save(),jan15State:{...d33Save().jan15State,events:[{...d33Event,rawAnswer:'interdit'}]}},
+  {...d33Save(),jan15State:{...d33Save().jan15State,seen:[d33CardId,d33CardId]}},
+  {...d33Save(),jan15State:{...d33Save().jan15State,events:Array(4097).fill(d33Event)}},
+  {...d33Save(),jan15State:{...d33Save().jan15State,seen:['forme inconnue']}}
+ ];
+ for(const save of bad){const {source,target,call}=fixture(sourceId,save),before=snapshot(source),oldTarget=snapshot(target);assert.throws(()=>call({sourceVersion:33,jan33}));assert.deepEqual(snapshot(target),oldTarget);assert.deepEqual(snapshot(source),before)}
+ const f=fixture(sourceId,d33Save()),before=snapshot(f.target);assert.throws(()=>f.call({sourceVersion:34,jan33}));assert.throws(()=>f.call({sourceVersion:33}));assert.throws(()=>f.call());assert.deepEqual(snapshot(f.target),before);assert.deepEqual(f.source.writes,[]);
+});
+test('D35 : legacy D33 avec récompenses et historique antérieur, priorité au primaire',()=>{
+ const {source,target,call}=fixture('legacy',d33Save()),before=snapshot(source);
+ call({sourceVersion:33,jan33});const copy=JSON.parse(target.map.get(profiles.profileKey(candidate)));
+ assert.deepEqual(copy.history[otherId],{ok:true,tries:1});
+ assert.deepEqual(copy.history[d33CardId],d33Row);assert.deepEqual(copy.jan15State,d33Save().jan15State);
+ assert.deepEqual(snapshot(source),before);assert.deepEqual(source.writes,[]);
+});

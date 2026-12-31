@@ -80,3 +80,6 @@ Preuves complémentaires sur fichier exact : relecture indépendante parcours r�
 
 ### Priorité pédagogique D33–D34 : atelier configurable permanent
 Dissocier le programme volontaire du calendrier scolaire et de l'objectif Plume historique ; 28 verbes vérifiés, sélection des catégories, date facultative, progression conservée. Valoriser les corrections avec un plafond cumulatif par forme (10 points/3 pièces) sans confondre effort et autonomie. Aperçu séparé, test de copie locale volontaire D32→D33, retour adulte sur le matériel réel. Voir [directives 33–34](CONJUGAISON_DEFIS_33_34.md). NAL fictif et autres avantages après preuve, pas de dépense.
+
+### Directive 35 — académie explicite avant évaluation
+Priorité 1er janvier : grimoire, découverte/explications Merlin et mémorisation active des quatre verbes du 15 janvier sur la base de D33–D34, activités libres, révision indicative, suivi parent. Ne pas faire dépendre la livraison de Metroidvania. Voir [ACADEMIE_35.md](ACADEMIE_35.md). L'ancienne édition Défis01 reste utilisable et ses données intactes, 0 €.

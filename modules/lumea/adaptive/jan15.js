@@ -29,7 +29,9 @@
  const strip=v=>v.normalize('NFD').replace(/\p{M}/gu,'');
  const pronoun=v=>v.replace(/^(?:je |tu |il |nous |vous |ils |j')/u,'');
  const emptyCounts=()=>({autonomous:0,assisted:0,errors:0,examAutonomous:0,examErrors:0,historicalErrors:0,historicalAutonomous:0,historicalUnclassified:0,historicalTried:0,due:0});
- function buildCore(school,permanent){
+ function buildCore(school,permanent,academy=false){
+  const modes=academy?[...MODES,"recall-exam","memorize"]:MODES;
+  const countBuckets=()=>academy?{...emptyCounts(),recallExamAutonomous:0,recallExamErrors:0}:emptyCounts();
   if(!school||!Array.isArray(school.cards))throw Error('Corpus de préparation invalide');
   const maxEvents=permanent?PERMANENT_MAX_EVENTS:MAX_EVENTS;
   const checkDate=permanent?v=>validDate(v,'2000-01-01'):date;
@@ -92,11 +94,11 @@
    if(family.length>1)reserved.add(item.card.id);
   }
   function old(history,id){return history&&Object.hasOwn(history,id)&&history[id]&&typeof history[id]==='object'?history[id]:null}
-  const cleanEvent=e=>e&&typeof e==='object'&&byId.has(e.cardId)&&checkDate(e.day)&&OUTCOMES.includes(e.outcome)&&MODES.includes(e.mode)&&[null,...RULES].includes(e.rule)&&((e.outcome==='error')===(e.rule!==null))&&!(e.mode==='exam'&&(e.outcome==='assisted'||(!permanent&&e.day!=='2027-01-14')));
+  const cleanEvent=e=>e&&typeof e==='object'&&byId.has(e.cardId)&&checkDate(e.day)&&OUTCOMES.includes(e.outcome)&&modes.includes(e.mode)&&[null,...RULES].includes(e.rule)&&((e.outcome==='error')===(e.rule!==null))&&!(e.mode==='memorize'&&e.outcome==='autonomous')&&!(['exam','recall-exam'].includes(e.mode)&&(e.outcome==='assisted'||(!permanent&&e.day!=='2027-01-14')));
   // Legacy or malformed appended events are ignored, never used to award proof.
   function clean(events){if(!Array.isArray(events))return [];return events.slice(-maxEvents).filter(cleanEvent).map(e=>({cardId:e.cardId,day:e.day,outcome:e.outcome,mode:e.mode,rule:e.rule}))}
-  function record({events=[],cardId,day,ok,assisted,rule=null,mode='practice',program}={}){
-   const list=clean(events),scope=resolveProgram(program),d=byId.get(cardId);if(!d||!scope||!inProgram(d,scope)||!checkDate(day)||typeof ok!=='boolean'||typeof assisted!=='boolean'||!MODES.includes(mode)||mode==='exam'&&(assisted||(!permanent&&day!=='2027-01-14')||permanent&&list.some(e=>e.cardId===cardId))||list.length>=maxEvents)return list;
+  function record({events=[],cardId,day,ok,assisted,rule=null,mode='practice',program,seen=[],history={}}={}){
+   const list=clean(events),scope=resolveProgram(program),d=byId.get(cardId);if(!d||!scope||!inProgram(d,scope)||!checkDate(day)||typeof ok!=='boolean'||typeof assisted!=='boolean'||!modes.includes(mode)||mode==='exam'&&(assisted||(!permanent&&day!=='2027-01-14')||permanent&&list.some(e=>e.cardId===cardId))||mode==='recall-exam'&&(assisted||!seenIds(history,list,seen).has(cardId)||recallBlocked(cardId,day,list,history))||mode==='memorize'&&(!assisted||!seenIds(history,list,seen).has(cardId))||list.length>=maxEvents)return list;
    // One explicitly evaluated event per answer. Assistance is supplied by the UI and never inferred from old traces.
    const outcome=ok?(assisted?'assisted':'autonomous'):'error';return [...list,{cardId,day,outcome,mode,rule:outcome==='error'?(RULES.includes(rule)?rule:'a-revoir'):null}];
   }
@@ -130,6 +132,24 @@
    for(let i=result.length;i<24&&pool.length;i++){let best=0,bestScore=-Infinity;for(let j=0;j<pool.length;j++){const d=pool[j],score=-(byVerb.get(d.verb)||0)*25-(byTense.get(d.tense)||0)*20-(byFamily.get(familyKey(d))||0)*35;if(score>bestScore){best=j;bestScore=score}}const [d]=pool.splice(best,1);result.push(d.card);for(const [m,k] of [[byVerb,d.verb],[byTense,d.tense],[byFamily,familyKey(d)]])m.set(k,(m.get(k)||0)+1);}
    return result;
   }
+  // D35 only: an explicit non-novel, unrewarded assessment of studied forms.
+  // Never silently substitute it for the original unseen assessment.
+  function recallBlocked(id,day,list,history){
+   const h=old(history,id)?.reward34;
+   // Historical D33 help is dated, not timestamped. Don't imply a 5-minute
+   // delay we cannot prove; exclude actual corrections or errors of the day.
+   return !!(h?.day===day&&(h.misses>0||['hint','explanation'].includes(h.help)))||
+    list.some(e=>e.cardId===id&&e.day===day&&(['exam','recall-exam'].includes(e.mode)||e.mode==='practice'&&e.outcome!=='autonomous'||e.mode==='memorize'&&e.outcome==='error'));
+  }
+  function recallExam({history={},events=[],seen=[],program,day,exclude=[]}={}){
+   if(!academy||!checkDate(day))return [];const p=resolveProgram(program);if(!p)return [];
+   const used=seenIds(history,events,seen),skip=new Set(cleanSeen(exclude)),list=clean(events);
+   const pool=data.filter(d=>inProgram(d,p)&&used.has(d.card.id)&&!skip.has(d.card.id)&&!recallBlocked(d.card.id,day,list,history)),out=[],v=new Map(),t=new Map(),f=new Map();
+   for(let i=0;i<24&&pool.length;i++){let best=0,score=-Infinity;
+    for(let j=0;j<pool.length;j++){const d=pool[j],p=-(v.get(d.verb)||0)*25-(t.get(d.tense)||0)*20-(f.get(familyKey(d))||0)*35;if(p>score){best=j;score=p}}
+    const [d]=pool.splice(best,1);out.push(d.card);for(const [m,k] of [[v,d.verb],[t,d.tense],[f,familyKey(d)]])m.set(k,(m.get(k)||0)+1);
+   }return out;
+  }
   const familyKey=d=>d.verb+'|'+d.tense;
   function select({day,history={},events=[],seen=[],previousId=null,focusId=null,now=0,includeReserved=false,program}={}){
    const scope=resolveProgram(program),schedule=programPlan(day,scope);if(!scope||!schedule.quantity)return null;
@@ -162,20 +182,20 @@
   }
   function summarize({history={},events=[],day='2026-12-31',program}={}){
    const scope=permanent&&program===null?null:resolveProgram(program),valid=!!scope||permanent&&program===null;
-   const list=clean(events),counts=evidence(list),totals=emptyCounts(),verbBuckets=new Map((valid?(scope?.verbs||verbs):[]).map(v=>[v,emptyCounts()])),tenses=new Map((valid?(scope?.tenses||TENSES):[]).map(t=>[t,emptyCounts()])),persons=new Map(),weak=new Map(),rules=Object.fromEntries(RULES.map(r=>[r,0]));
-   const bucket=d=>{if(!persons.has(d.person))persons.set(d.person,emptyCounts());if(!weak.has(d.card.id))weak.set(d.card.id,emptyCounts());return [totals,verbBuckets.get(d.verb),tenses.get(d.tense),persons.get(d.person),weak.get(d.card.id)]};
+   const list=clean(events),counts=evidence(list),totals=countBuckets(),verbBuckets=new Map((valid?(scope?.verbs||verbs):[]).map(v=>[v,countBuckets()])),tenses=new Map((valid?(scope?.tenses||TENSES):[]).map(t=>[t,countBuckets()])),persons=new Map(),weak=new Map(),rules=Object.fromEntries(RULES.map(r=>[r,0]));
+   const bucket=d=>{if(!persons.has(d.person))persons.set(d.person,countBuckets());if(!weak.has(d.card.id))weak.set(d.card.id,countBuckets());return [totals,verbBuckets.get(d.verb),tenses.get(d.tense),persons.get(d.person),weak.get(d.card.id)]};
    for(const d of data){if(!valid||!inProgram(d,scope))continue;const h=old(history,d.card.id),q=counts.get(d.card.id);for(const b of bucket(d)){
      if(h){b.historicalErrors+=count(h.errors);if(h.tries>0||h.ok===true||h.independent===true)b.historicalTried++;if(h.independent===true)b.historicalAutonomous++;else if(h.ok===true)b.historicalUnclassified++}
      if(q?.nextDay&&q.nextDay<=day)b.due++;
     }}
-   for(const e of list){const d=byId.get(e.cardId);if(!valid||!inProgram(d,scope))continue;if(e.rule!==null)rules[e.rule]++;for(const b of bucket(d)){b[e.outcome==='error'?'errors':e.outcome]++;if(e.mode==='exam')b[e.outcome==='error'?'examErrors':'examAutonomous']++}}
+   for(const e of list){const d=byId.get(e.cardId);if(!valid||!inProgram(d,scope))continue;if(e.rule!==null)rules[e.rule]++;for(const b of bucket(d)){b[e.outcome==='error'?'errors':e.outcome]++;if(e.mode==='exam')b[e.outcome==='error'?'examErrors':'examAutonomous']++;else if(academy&&e.mode==='recall-exam')b[e.outcome==='error'?'recallExamErrors':'recallExamAutonomous']++}}
    const rows=(map,key)=>Array.from(map,([name,b])=>({[key]:name,...b}));
    const weaknesses=Array.from(weak,([id,b])=>{const d=byId.get(id),q=counts.get(id);return {cardId:id,verb:d.verb,tense:d.tense,person:d.person,...b,nextDay:q?.nextDay||null}}).filter(r=>r.errors+r.historicalErrors>0||r.assisted>0).sort((a,b)=>(b.errors+b.historicalErrors+b.assisted)-(a.errors+a.historicalErrors+a.assisted));
    const revisions=permanent?Array.from(counts,([id,q])=>{const d=byId.get(id);return {cardId:id,verb:d.verb,tense:d.tense,person:d.person,nextDay:q.nextDay,stage:q.stage,lastOutcome:q.lastOutcome};}).filter(r=>valid&&inProgram(byId.get(r.cardId),scope)&&r.nextDay).sort((a,b)=>a.nextDay.localeCompare(b.nextDay)):[];
    return {totals,byVerb:rows(verbBuckets,'verb'),byTense:rows(tenses,'tense'),byPerson:rows(persons,'person'),weaknesses,rules,remainingCapacity:maxEvents-list.length,...(permanent?{revisions}: {})};
   }
-  return Object.freeze({plan:programPlan,select,exam,record,classify,summarize,clean,reservedIds:Object.freeze([...reserved]),cardCount:data.length,...(permanent?{catalog,defaultProgram,validateProgram,cleanProgram:validateProgram,programSize,cleanSeen,hasCard:id=>byId.has(id),verbs,tenses:TENSES,objectives,maxEvents}:{} )});
+  return Object.freeze({plan:programPlan,select,exam,record,classify,summarize,clean,...(academy?{recallExam}:{}),reservedIds:Object.freeze([...reserved]),cardCount:data.length,...(permanent?{catalog,defaultProgram,validateProgram,cleanProgram:validateProgram,programSize,cleanSeen,hasCard:id=>byId.has(id),verbs,tenses:TENSES,objectives,maxEvents}:{} )});
  }
- const build=school=>buildCore(school,false),buildPermanent=school=>buildCore(school,true);
- return Object.freeze({build,buildPermanent,plan,VERBS,TENSES,MAX_EVENTS,PERMANENT_MAX_EVENTS});
+ const build=school=>buildCore(school,false),buildPermanent=school=>buildCore(school,true),buildAcademy=school=>buildCore(school,true,true);
+ return Object.freeze({build,buildPermanent,buildAcademy,plan,VERBS,TENSES,MAX_EVENTS,PERMANENT_MAX_EVENTS});
 });

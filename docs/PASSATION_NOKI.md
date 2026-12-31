@@ -257,3 +257,6 @@ La directive 32 (Conjugaison du 15 janvier) reste prioritaire en cas de retour b
 
 ### 31 décembre, soir — D33/D34
 Anthony demande des défis de conjugaison permanents, configurables, et une valorisation des erreurs comprises (retour réel de son fils). Priorité immédiate indépendante du Metroidvania, version nouvelle isolée, ne jamais remplacer l'édition 15 janvier 01. Voir docs/CONJUGAISON_DEFIS_33_34.md et audit catalogue/copie. Conserver source D32 et progression ; copie volontaire locale seulement, pas automatique. Validation technique et adulte avant passage à son fils.
+
+### 1er janvier 2027 00h38 — directive 35
+Anthony veut un véritable enseignement préalable (exemple « je tins ») plutôt qu'une succession de défis. Développer une première académie isolée sur base D33/D34, tables vérifiées, explications, mémorisation masquée, révisions et bilan. Pas d'interruption de Défis01 ni de perte d'acquis ; copie locale volontaire après vérification. Voir docs/ACADEMIE_35.md. Test adulte avant utilisation matérielle par l'enfant ; aucun vrai travail ni donnée scolaire dans dépôt/tests. Budget 0 €.
