@@ -1,0 +1,11 @@
+# Test adulte – Metroidvania 01 (graybox)
+**But :** évaluer l'exploration physique avant finition, pas valider le jeu pour enfant. Edition Conjugaison du 15 janvier distincte, déjà livrée, ne pas la remplacer ni partager sa sauvegarde. Aucun véritable profil à importer. Test avec profil fictif distinct; stable et anciens aperçus intacts. 
+
+1. Ouvrir la clairière, déplacer, sauter, entrer dans les puits et ressortir avant la Plume. Vérifier cadre/caméra stable et manette/tactile si disponible. Noter s'il est clair que le terrain et les cavités se poursuivent.
+2. Journal de Noki : huit réussites autonomes être/avoir au présent, vraie Plume chez Merlin pour 20 pièces. Essayez le double saut. La falaise ne doit pas être franchissable sans Plume.
+3. Essayer la voie haute (deux grands sauts vers les branches, treuil du tronc depuis H, retour). Puis essayer aquifère par les galeries sous la falaise : chemins différents, paliers sous plafond, retour au sanctuaire. Noter précisément où une trajectoire paraît trop exigeante ou le chemin peu lisible, sans chercher des jumps frame-perfect.
+4. Au sanctuaire pousser la caisse contre butée, sauter à la plaque et Bas, monter au cristal et frapper. Vérifier retour/recharge sans rétribution ni perte. Passer par crypte jusqu'au refuge et ouvrir second treuil sur la galerie service depuis l'est. Vérifier accès et retour.
+5. Affronter le Gardien (mécanique historique et arène indépendante), tester repli, échec et reprise au refuge; sortie E vers désert puis retour par la gauche. En cas d'erreur, noter la dernière zone et commandes; ne pas effacer l'ancien profil.
+6. Jugement : envie d'explorer à nouveau ? qualité du labyrinthe intérieur, confort vertical, perception des lieux réservés, utilité de la Plume, différence entre haute et basse, fluidité des raccourcis, frustrations, durée. 
+
+Le prototype conserve une présentation géométrique volontaire. Ni décors définitifs, ni bestiaire ordinaire/collectibles exhaustifs, ni pouvoirs futurs/revisites complètes, ni plaisir ou durée de 30–60 minutes validés. Contrôles de sauvegarde et clavier/tactile faits en simulation; matériel réel non testé. Ne pas confondre la réussite automatique de trajets avec une approbation humaine. 
