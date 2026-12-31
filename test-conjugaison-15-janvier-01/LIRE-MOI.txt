@@ -1,0 +1,9 @@
+Duo Adventure Academy — Conjugaison du 15 janvier
+Édition pédagogique isolée, géographie existante. Essai du parent d'abord, puis entraînement si le parent valide le fonctionnement.
+Ouvrir Noki ou le Journal : Conjugaison — 15 janvier. Cueillir, tenir, voir, recevoir ; 196 formes dans 12 rubriques. Saisie active, corrections explicatives, nouvelle question et pratique après la Plume.
+La Plume reste à 20 pièces : objectif de huit formes autonomes différentes, quatre verbes et au moins trois catégories. Les aides ne comptent pas dans cet objectif.
+L'option « Toutes les 196 formes » libère les formes réservées à l'évaluation blanche du 14 janvier ; cela peut réduire le nombre de formes non travaillées disponibles lors de ce blanc. Les jours et quantités conseillés ne sont pas obligatoires. Après le 15 janvier, révision libre.
+Bilan local dans Menu : Conjugaison — 15 janvier · Bilan. Les observations ne prouvent pas une maîtrise durable.
+Utiliser un pseudonyme, aucune copie scolaire réelle ni donnée personnelle. Pas de transmission externe, aucune API payante. Import/export .academy et QR désactivés dans cette édition. La sauvegarde est séparée ; les anciennes parties ne sont ni lues ni modifiées.
+Namespace : academy-preview:conjugaison-15-jan-01:play: (jeu) et academy-preview:conjugaison-15-jan-01:dev: (?dev=1).
+Un namespace protège des collisions accidentelles, pas d'un script de même origine hostile. L'édition ne traite pas de travaux scolaires importés.
