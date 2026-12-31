@@ -36,3 +36,9 @@ test('map reveal keys are revision specific, derived from actual cells; no overl
  const w=fixture();w.revision=33;assert.notEqual(make(w).p.cellAt(25,145).key,a.key);
  w.mapCells=[{id:'one',region:'R',bounds:[0,0,100,100]},{id:'two',region:'R',bounds:[20,20,100,100]}];assert.throws(()=>make(w),/superposées/)
 });
+test('story gates are never opened by shortcut or flag strings in the generic mechanism',()=>{
+ const w=fixture();w.storyGates={key:'seal',victory:'victory'};w.terrain.push({id:'seal',rect:[350,0,10,160],collision:'gate'},{id:'victory',rect:[470,0,10,160],collision:'gate'});
+ const {p}=make(w);const flags=new Set(['forest:gate:opened','forest:donjon:guardian','cleared:0',progress.gateKey('seal'),progress.gateKey('victory')]);
+ assert.deepEqual([...p.openGateIds(flags)],[]);assert.equal(p.activation(actor(330),flags,'seal'),null);assert.equal(p.activation(actor(450),flags,'victory'),null);
+ for(const storyGates of [{key:'closed'},{key:'absent'},{key:'seal',victory:'seal'}, {extra:'seal'}])assert.throws(()=>make({...w,storyGates}),/Verrou/);
+});

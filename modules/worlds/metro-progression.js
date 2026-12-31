@@ -26,6 +26,9 @@ function create(world,geometry){
    ids.add(g.id);used.add(t.id);
    return Object.freeze({id:g.id,terrainId:t.id,rect:Object.freeze(t.rect.slice()),region:region.id,foot:Object.freeze(f.foot.slice()),radius,name:g.name||'Raccourci',rewardKey:gateKey(g.id)});
  }));
+ const story=world.storyGates??{};
+ if(typeof story!=='object'||Array.isArray(story)||Object.keys(story).some(k=>!['key','victory'].includes(k)))throw TypeError('Verrous narratifs invalides');
+ for(const id of Object.values(story)){if(!idOK(id)||used.has(id)||terrain.get(id)?.collision!=='gate')throw TypeError('Verrou narratif invalide');used.add(id)}
  if(world.terrain.some(t=>t.collision==='gate'&&!used.has(t.id)))throw TypeError('Raccourci sans mécanisme');
  // Cartographie progressive: cellules dérivées des régions du même monde,
  // ou cellules explicites validées. Les IDs sont révisionnés; aucun ancien
