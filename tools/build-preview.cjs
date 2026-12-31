@@ -16,7 +16,14 @@ function checkNamespace(namespace){
 function storageCode(namespace){
  checkNamespace(namespace);
  // The explicit play/dev segment makes even future key names disjoint.
- return `const previewStoragePrefix=${JSON.stringify('academy-preview:'+namespace+':')}+(devMode?'dev:':'play:');\nconst localStorage=Object.freeze({getItem:k=>window.localStorage.getItem(previewStoragePrefix+k),setItem:(k,v)=>window.localStorage.setItem(previewStoragePrefix+k,v),removeItem:k=>window.localStorage.removeItem(previewStoragePrefix+k)});`;
+ const isolated=`const previewStoragePrefix=${JSON.stringify('academy-preview:'+namespace+':')}+(devMode?'dev:':'play:');\nconst localStorage=Object.freeze({getItem:k=>window.localStorage.getItem(previewStoragePrefix+k),setItem:(k,v)=>window.localStorage.setItem(previewStoragePrefix+k,v),removeItem:k=>window.localStorage.removeItem(previewStoragePrefix+k)});`;
+ // Narrow, one-way D32 migration exception only in the dedicated D33 play
+ // build. No call on boot; the explicitly requested profile-copy UI invokes it.
+ // No API accepts a prefix, a storage instance, or a mutation operation.
+ if(namespace!=='conjugaison-defis-01')return isolated;
+ const permitted=/^(?:academy-(?:profiles-v1|active-v1|school02)|academy-game04(?:-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})?(?:-backup)?)$/i;
+ return isolated+`\nconst readD32Source=devMode?null:(key)=>{if(typeof key!=='string'||!(${permitted}).test(key)||key!==key.toLowerCase())throw Error('Clé de copie D32 interdite.');return window.localStorage.getItem('academy-preview:conjugaison-15-jan-01:play:'+key)};`;
+
 }
 function codeOnly(text){return text.replace(/^\s*\/\/.*$/gm,'')}
 function checkStorageAccess(text,insideGame){
