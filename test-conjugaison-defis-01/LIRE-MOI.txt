@@ -1,0 +1,18 @@
+Duo Adventure Academy — Défis de conjugaison personnalisables 01 (directives 33–34)
+Aperçu dédié : validation technique puis essai adulte sur l'appareil utilisé par l'enfant.
+ 
+Programme initial : cueillir, tenir, voir, recevoir ; 12 catégories ; échéance du 15 janvier 2027.
+L’atelier est renouvelable et configurable (28 verbes, 1297 formes réellement disponibles) depuis Noki, le grimoire et l’Espace Parent. Un succès corrigé reçoit une récompense moindre mais réelle. Les points d’effort et la monnaie ne constituent pas une note ni une preuve de maîtrise. Aucun pouvoir déjà acquis n’est retiré.
+ 
+Si une aventure du 15 janvier 01 existe sur le même navigateur et appareil :
+1. Fermer l’ancienne édition, sans supprimer ses données.
+2. Ouvrir la nouvelle édition, Menu > Espace Parent > Copier une aventure de l'édition du 15 janvier.
+3. Rechercher, sélectionner l’aventure et confirmer la copie.
+4. Retour au menu > Profils, puis choisir « Copie du 15 janvier ».
+La source reste intacte ; la copie est un nouveau profil indépendant, sans synchronisation.
+Si la copie n'est pas possible, rester dans l'édition du 15 janvier d'origine.
+ 
+Test adulte : saisir une erreur puis corriger, vérifier les points/pièces et le bilan, changer les verbes/temps puis revenir au programme Plume, quitter/recharger, vérifier les acquis. Tester le clavier réel sur PC/téléphone/tablette.
+ 
+Utiliser des pseudonymes, ne saisir aucune copie scolaire réelle ni donnée personnelle. Pas de transmission externe, QR ou export/import génériques. Sauvegardes locales isolées par namespace conjugaison-defis-01. Le namespace protège des collisions accidentelles, pas d'un script de même origine hostile. L’espace Parent n’est pas authentifié. Version stable et anciens aperçus inchangés.
+Budget supplémentaire : 0 €.
