@@ -13,7 +13,7 @@ const saveKey=storagePrefix+'academy-game04';
 const prefKey=storagePrefix+'academy-touch-preferences-v1:legacy';
 const sentinels=ns?['academy-game04','academy-touch-preferences-v1:legacy','academy-preview:foret-adulte-07:play:academy-game04','academy-preview:foret-adulte-08:play:academy-game04','academy-preview:foret-adulte-09:play:academy-game04','academy-preview:foret-adulte-10:play:academy-game04',...(ns==='foret-adulte-11'?[]:['academy-preview:foret-adulte-11:play:academy-game04']),...(ns==='foret-adulte-12'?[]:['academy-preview:foret-adulte-12:play:academy-game04']),...(ns==='foret-adulte-13'?[]:['academy-preview:foret-adulte-13:play:academy-game04']),...(ns==='foret-adulte-14'?[]:['academy-preview:foret-adulte-14:play:academy-game04']),'academy-preview:'+ns+':dev:academy-game04','academy-preview:'+ns+':dev:academy-touch-preferences-v1:legacy','academy-nal-fiction-v1:legacy']:[];
 (async()=>{
- const browser=await webkit.launch();
+ const browser=await webkit.launch({executablePath:process.env.ACADEMY_WEBKIT_EXECUTABLE});
  try{
   for(const viewport of [{width:390,height:844},{width:844,height:390}]){
    const ctx=await browser.newContext({viewport,isMobile:true,hasTouch:true,deviceScaleFactor:2});
