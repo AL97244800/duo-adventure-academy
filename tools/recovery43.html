@@ -1,6 +1,12 @@
 <!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; object-src 'none'; connect-src 'none'"><meta name="referrer" content="no-referrer"><title>Retrouver une aventure — Duo Adventure Academy</title><style>
-*{box-sizing:border-box}body{margin:0;background:#172d33;color:#fff4db;font:17px/1.5 system-ui,sans-serif}main{max-width:780px;padding:24px 16px;margin:auto}h1{font-size:clamp(1.7rem,5vw,2.4rem);line-height:1.15}button,a{font:inherit;min-height:44px;padding:12px;border-radius:10px}button{background:#e8c67b;color:#1c302c;border:0;font-weight:700;cursor:pointer}a{display:inline-flex;align-items:center;color:#fff4db;background:#345e61;text-decoration:underline}button:focus-visible,a:focus-visible{outline:3px solid white;outline-offset:3px}.card{background:#253e44;border:1px solid #8da981;padding:16px;margin:12px 0;border-radius:12px;overflow-wrap:anywhere}dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px}dt{font-weight:bold}dd{margin:0}.note{font-size:.95em;color:#e3ddc8}#warnings{color:#ffdca0}#scan{width:100%;margin:12px 0}#clear{background:#39535a;color:white}h2,h3{line-height:1.2}
-</style></head><body><main><p>DUO ADVENTURE ACADEMY · ESPACE PARENT</p><h1>Retrouver les anciennes aventures</h1><p>Sur cet appareil, les anciennes éditions peuvent avoir chacune une partie différente. Nous pouvons rechercher les parties locales sans connaître la version.</p><p><strong>Aucune donnée ne sera envoyée, copiée, fusionnée ou modifiée.</strong> La recherche ne concerne que les sauvegardes de jeu connues de ce navigateur. Elle exclut les données de test et les journaux NAL séparés.</p><button id="scan">Autoriser et rechercher mes aventures</button><button id="clear" hidden>Masquer les résultats</button><p id="status" role="status" aria-live="polite"></p><section id="results" aria-label="Aventures retrouvées"></section><section id="warnings" aria-label="Avertissements"></section><p class="note">La date de dernière sauvegarde n’est pas enregistrée par toutes les éditions. Lorsqu’elle existe, seule la dernière date d’activité pédagogique enregistrée est indiquée. Cela ne permet pas de savoir avec certitude quelle aventure est la plus récente. Les sauvegardes d’un autre navigateur ou appareil ne sont pas accessibles.</p><p class="note">Ce prototype permet d’identifier la partie et d’ouvrir son édition d’origine. La récupération dans le futur accès permanent sera proposée après validation de la migration ; ne choisis pas de fusion. Si une ancienne partie n’apparaît pas dans les profils du jeu, conserve la sauvegarde et contacte Noki.</p></main>
+:root{color-scheme:dark;--ink:#ffefcf;--sub:#cbd9ce;--accent:#f2d594;--line:#587a73;--panel:#1b343a}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 48% -15%,#365e57 0%,#132930 54%,#102127 100%);color:var(--ink);font:16px/1.48 system-ui,sans-serif;min-height:100vh}
+main{width:min(1120px,100%);padding:max(16px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));margin:auto}h1{font-size:clamp(1.75rem,4vw,2.4rem);line-height:1.13;margin:.25em 0 .45em}h2,h3{line-height:1.2;margin:.4em 0}p{margin:.5em 0}.brand{font-size:.77rem;letter-spacing:.13em;color:var(--accent);font-weight:750}.intro{max-width:76ch;color:var(--sub)}
+button,a,summary,select{font:inherit;min-height:44px;padding:10px 12px;border-radius:10px}button{background:var(--accent);color:#182a2c;border:1px solid transparent;font-weight:700;cursor:pointer}a{display:inline-flex;align-items:center;color:#fff4db;background:#315a5c;text-decoration:none;border:1px solid #6b8983;text-align:center;justify-content:center;min-width:0}a:hover{background:#386b68}button:focus-visible,a:focus-visible,summary:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #fff4db;outline-offset:3px}[hidden]{display:none!important}.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0}.secondary{background:#28464d;color:#eef6e9;border-color:var(--line)}button:disabled,select:disabled{opacity:.62;cursor:not-allowed}.note{font-size:.88rem;color:#cddacf}#scan{flex:1;min-width:210px}.toolbar p{flex-basis:100%}#warnings{color:#ffdca0}
+#results{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:14px;align-items:start}.card,.compare{background:linear-gradient(160deg,#25444a,#1a3037);border:1px solid var(--line);border-radius:15px;overflow:hidden;overflow-wrap:anywhere;min-width:0}.card.active{border:2px solid #ecd68d}.cardbody{padding:14px}.cardhead{display:flex;gap:10px;align-items:center;min-width:0}.cardhead h2{font-size:1.18rem;overflow-wrap:anywhere}.avatar{display:grid;place-items:center;flex:none;width:44px;height:44px;border:1px solid #a69266;border-radius:50%;font-size:1.4rem;background:#334f4b}.tag{display:inline-block;font-size:.73rem;font-weight:750;line-height:1.3;padding:4px 8px;border:1px solid #6b8c80;color:#d9e8d6;border-radius:999px;margin:2px 3px 2px 0}.tag.active{background:#f1d89b;color:#183130;border-color:#f1d89b}.tag.backup{border-color:#e8bc78;color:#ffe1a3}.source{font-size:.84rem;margin:5px 0 8px;color:var(--sub)}
+figure{margin:0;position:relative;background:#173940;border-bottom:1px solid var(--line)}figure svg{width:100%;height:auto;max-height:124px;display:block}figcaption{position:absolute;left:8px;bottom:6px;color:#eff4e8;font-size:.67rem;padding:2px 5px;background:#10292bdc;border-radius:4px}h3.realm{font-size:1.02rem;color:#ffdf9a;margin:12px 0 0}.place{color:#dfead7}.facts{display:grid;grid-template-columns:1fr 1fr;gap:9px;padding:8px 0;margin:6px 0}.facts>div{min-width:0;background:#183138;border-radius:8px;padding:8px}.facts dt{font-size:.74rem;line-height:1.2;color:var(--sub)}dd{margin:3px 0 0;font-weight:650}dl{margin:8px 0}.powers{display:flex;flex-wrap:wrap;gap:5px;margin:7px 0 11px}.chip{background:#334e4b;border:1px solid #79988b;border-radius:8px;padding:5px 7px;font-size:.83rem;color:#fff1d2}.detailbody{padding:4px 1px 5px;border-top:1px solid var(--line)}details{border:1px solid var(--line);border-radius:10px;margin:10px 0;background:#173038}summary{cursor:pointer;font-weight:700;display:list-item;padding-left:10px;color:#f6dfa7}details dl{padding:4px 10px}details dt{color:#c3d6c9;font-size:.82rem}details dd{font-weight:500;line-height:1.4;margin-bottom:12px}.detailbody h3{margin:10px;color:var(--accent);font-size:.95rem}
+.actionrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.actionrow>*{flex:1}.comparecheck{display:flex;gap:9px;min-height:44px;align-items:center;cursor:pointer;font-size:.9rem;font-weight:650;border:1px solid #78968a;border-radius:9px;padding:8px}.comparecheck input{width:22px;height:22px;accent-color:#edd28d;flex:none}.compare{padding:14px;margin:12px 0}.comparegrid{display:grid;grid-template-columns:minmax(0,1fr) repeat(2,minmax(0,1.15fr));gap:0;border:1px solid var(--line);border-radius:8px;overflow:hidden}.comparegrid div{padding:9px 7px;min-width:0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}.comparegrid div:nth-child(3n+1){font-size:.82rem;color:#cbd9ce;background:#172d32}.comparegrid div:nth-child(-n+3){font-weight:750;background:#304b49;color:var(--accent)}
+@media(max-width:440px){main{padding-left:10px;padding-right:10px}.cardbody{padding:12px}#scan{width:100%;min-width:0}.toolbar>*{max-width:100%}.comparegrid{font-size:.82rem;grid-template-columns:minmax(0,.8fr) repeat(2,minmax(0,1.1fr))}.comparegrid div{padding:7px 5px}.comparegrid div:nth-child(3n+1){font-size:.74rem}}
+</style></head><body><main><p class="brand">DUO ADVENTURE ACADEMY · AVENTURIER / RÉCUPÉRATION</p><h1>Retrouver une aventure</h1><p class="intro">Choisis la partie que tu reconnais, sans connaître son ancienne version. Chaque fiche représente une sauvegarde locale identifiée sur cet appareil.</p><p class="intro"><strong>Aucune donnée ne sera envoyée, copiée, fusionnée ou modifiée.</strong> Le Laboratoire, les espaces développeur et les journaux NAL séparés sont exclus de la recherche.</p><div class="toolbar"><button id="scan">Autoriser et rechercher mes aventures</button><button class="secondary" id="clear" hidden>Masquer les résultats</button></div><p id="status" role="status" aria-live="polite"></p><div id="actions" class="toolbar" hidden><label for="sort">Trier les fiches</label><select class="secondary" id="sort"><option value="edition">Édition d’origine</option><option value="name">Nom du profil</option><option value="recent" disabled>Date de sauvegarde (indisponible)</option></select><p class="note">Ces éditions ne stockent pas de date et heure de sauvegarde : impossible de désigner la plus récente. Le profil actif est indiqué par édition quand son marqueur existe.</p><button class="secondary" id="showCompare" disabled>Comparer les fiches sélectionnées (0/2)</button></div><section id="comparison" class="compare" aria-label="Comparaison de deux aventures" hidden></section><section id="results" aria-label="Aventures retrouvées"></section><section id="warnings" aria-label="Avertissements"></section><p class="note">La trace pédagogique est distincte de la dernière sauvegarde. Un temps de jeu total absent ne peut pas être reconstitué à partir d’un compteur de simulation. Une partie ouverte dans un autre navigateur ou appareil ne peut pas être recherchée ici.</p><p class="note">La recherche est en lecture seule. Ouvrir une édition permet ensuite au jeu normal d’enregistrer sa progression. Les éditions expérimentales locales ne sont pas des parties du Laboratoire et ne sont pas nécessairement validées pour l’enfant. Les secours et profils non indexés nécessitent une récupération assistée. Aucune migration ou restauration automatique.</p></main>
 <script>(function(root){'use strict';
 // Storage adapter injected by the caller, including isolated preview/dev storage.
 // Raw values act as optimistic version tokens; no schema or key migration is needed.
@@ -334,20 +340,70 @@ function readProgress(raw,saves){
   return {v,compatibility}
  }catch(e){return null}
 }
-function describe(v,legacy){
+const levelNames=Object.freeze(['Forêt des ruines','Désert des temples','Cavernes de glace','Titan de glace','Jungle verticale','Gardien des lianes','Volcan des forges','Archipel céleste','Labyrinthe des ombres','Seigneur des ombres']);
+const powerNames=Object.freeze({sword:'🗡️ Épée de feu',boots:'👢 Bottes du vent',dash:'⚡ Cristal de foudre',jump:'🪽 Plume magique',shield:'🛡️ Bouclier',magnet:'🧲 Aimant',lamp:'🏮 Lanterne',dive:'✦ Attaque plongeante',magic:'🔮 Orbe magique',healspell:'✚ Soin magique',climb:'🧗 Grimpe'});
+const weaponNames=Object.freeze({iron:'Épée de fer',frost:'Lame du Titan',vine:'Marteau des lianes',shadow:'Faux des ombres',obsidian:'Lame volcanique',copper:'Sabre de cuivre',sky:'Lance céleste'});
+const artNames=Object.freeze({ice:'Cœur du Titan',jungle:'Graine du Gardien',shadow:'Essence des ombres'});
+const roomNames=Object.freeze({A:'Clairière',R:'Ruines centrales',C:'Falaise',H:'Canopée des anciens',G:'Grottes des racines',S:'Sanctuaire oublié',D:'Donjon'});
+const roomBounds={A:[0,680],R:[680,2200],C:[2200,3840],H:[5940,6740],G:[7540,8340],S:[9140,9940],D:[3840,5140]};
+const metroRooms={A:['Clairière',[0,360,600,550]],R:['Ruines centrales',[600,360,600,550]],C0:['Pied de la falaise',[1200,360,350,550]],G:['Galeries des racines',[0,910,1550,410]],H:['Canopée des messagers',[0,0,2300,360]],C1:['Crête de la falaise',[1550,360,750,360]],G2:['Aquifère',[1550,720,750,600]],S:['Sanctuaire',[2300,0,1400,1320]],'D0-crypt':['Crypte',[3700,0,500,1320]],'D0-service':['Galerie du refuge',[0,1320,4200,340]],D1:['Chambre du Gardien',[4200,0,430,1660]],E:['Sortie vers le désert',[4630,0,470,1660]]};
+const requirements=['jump','dash','shield','sword','lamp','magnet','dive','magic','healspell'];
+const own=(o,k)=>Object.hasOwn(o,k);
+const named=(map,key,fallback)=>own(map,key)?map[key]:fallback;
+const unique=a=>[...new Set(a)];
+const avatar=x=>['⚔️','🛡️','🔮','🌿','🦊','⭐'].includes(x)?x:null;
+function precisePlace(v,saves,edition){
+ const w=v.world;if(!w||!saves.validWorld?.(w,v.level)||v.level!==0)return null;
+ const x=w.hero.x+13,y=w.hero.y+16,id=w.roomId;
+ if(edition.prefix==='academy-preview:metro31-s3-slice3:play:'){
+  if(w.graphRev!==33||w.revision!==33||typeof id!=='string'||!own(metroRooms,id))return null;
+  const [name,[bx,by,bw,bh]]=metroRooms[id];return x>=bx&&x<bx+bw&&y>=by&&y<by+bh?name:null;
+ }
+ if(![1,2].includes(w.graphRev)||typeof id!=='string'||!own(roomBounds,id))return null;
+ const [min,max]=roomBounds[id];return x>=min&&x<max?roomNames[id]:null;
+}
+function describe(v,legacy,saves,edition,helpers){
  const h=object(v.history)?v.history:null;
  const merged=h&&object(legacy)?{...legacy,...h}:h;
  const hist=merged?Object.values(merged).filter(r=>object(r)&&typeof r.ok==='boolean'&&number(r.tries)):null;
  const events=Array.isArray(v.jan15State?.events)?v.jan15State.events:null;
- const dates=events?events.filter(e=>object(e)&&day(e.day)).map(e=>e.day):[];
- const recognized=events?events.filter(e=>object(e)&&['autonomous','assisted','error'].includes(e.outcome)):null;
- return {level:v.level+1,money:v.money,powers:Array.isArray(v.owned)?v.owned.filter(x=>text(x,80)):null,ore:props(v.ore),art:props(v.art),weapon:text(v.weapon,80),historyRows:hist?.length??null,
+ let dates=[];
+ // An event day is not a timestamp of the save. Counts only accepted by the game engine.
+ let recognized=null,program=null,reviews=null;
+ try{
+  if(helpers?.jan&&events){
+   recognized=helpers.jan.clean(events);dates=recognized.map(e=>e.day);
+   if(own(v.jan15State,'program'))program=helpers.jan.validateProgram(v.jan15State.program);
+   if(program&&helpers.study&&object(v.study35State)&&helpers.now!==undefined){
+    const summary=helpers.study.summarize({state:v.study35State,events:recognized,history:h||{},program,now:helpers.now});
+    if(summary.valid){const due=summary.rows.filter(r=>r.reviewDay!==null||r.reviewDue!==null).map(r=>({name:r.verb+' · '+r.tense,day:r.reviewDay,at:r.reviewDue,due:r.due}));reviews={due:summary.dueCount,scheduled:due.length,upcoming:due.sort((a,b)=>(a.at??Date.parse(a.day+'T00:00:00Z'))-(b.at??Date.parse(b.day+'T00:00:00Z'))).filter(r=>!r.due).slice(0,5)}}
+   }
+  }
+ }catch(e){program=null;reviews=null}
+ const reward=new Set(v.rewards),owned=new Set(v.owned),knownPowers=[...owned].filter(k=>own(powerNames,k)).map(k=>powerNames[k]);
+ if(v.climb&&!owned.has('climb'))knownPowers.push(powerNames.climb);
+ const progress=levelNames.map((name,i)=>({name,level:i+1,finished:reward.has('cleared:'+i),visited:reward.has('visited:'+i)||v.level===i,
+  unlocked:edition.prefix!==''&&(i===0||(edition.prefix==='academy-preview:metro31-s3-slice3:play:'?i===1&&reward.has('cleared:0')&&owned.has('jump'):reward.has('cleared:'+(i-1))&&owned.has(requirements[i-1])))})).filter(l=>l.finished||l.visited||l.unlocked);
+ const bosses=[];if(reward.has('forest:donjon:guardian'))bosses.push('Gardien des racines');
+ for(const [i,name] of [[3,'Titan de glace'],[5,'Gardien des lianes'],[9,'Seigneur des ombres']])if(reward.has(i)||reward.has('cleared:'+i))bosses.push(name);
+ const questNames={0:'Lys, herboriste',1:'Sahir, cartographe',2:'Neva, archiviste',4:'Mousse, botaniste',6:'Brann, forgeron',7:'Aëla, messagère',8:'Ombrel, veilleur'};
+ const quests=Object.entries(questNames).filter(([id])=>reward.has('quest:'+id+':done')).map(([,name])=>name);
+ const secretNames={'secret:forest':'Coffre des ailes','secret:skyforest':'Relique céleste','puzzle:forest':'Stèle des trois runes','puzzle:forest:water':'Écho des racines','puzzle:forest:beacons':'Balises des messagers','puzzle:forest:prism':'Prisme du souvenir','puzzle:bridge':'Pont activé','forest:gate:opened':'Porte du donjon ouverte','branch:0:0:relic':'Relique de la Canopée','branch:0:1:relic':'Relique des grottes','branch:0:2:relic':'Relique du Sanctuaire'};
+ const secrets=Object.entries(secretNames).filter(([key])=>reward.has(key)).map(([,name])=>name);
+ const moreRewards=unique(v.rewards.filter(x=>typeof x==='string'&&/^branch:[1-9]:[0-2]:relic$/.test(x))).map(k=>{const [,l,b]=k.split(':');return 'Relique — '+levelNames[+l]+' · branche '+(+b+1)});
+ const historical=hist?{rows:hist.length,autonomous:hist.filter(r=>r.independent===true).length,unclassified:hist.filter(r=>r.ok===true&&r.independent!==true).length}:null;
+ return {level:v.level+1,realm:levelNames[v.level],place:precisePlace(v,saves,edition),money:v.money,powers:knownPowers,
+ unknownPowers:[...owned].filter(k=>!own(powerNames,k)).length,ore:props(v.ore),art:props(v.art)?.map(([id,n])=>[named(artNames,id,id),n]),weapon:v.weapon?named(weaponNames,v.weapon,'Équipement non identifié'):null,
+ forged:unique(v.forged).filter(k=>own(weaponNames,k)).map(k=>weaponNames[k]),unknownForged:unique(v.forged).filter(k=>!own(weaponNames,k)).length,
+ progress,bosses,quests,secrets:[...secrets,...moreRewards],historyRows:hist?.length??null,historical,
  pedagogicalDay:dates.length?dates.sort().at(-1):null,
  recorded:recognized?{autonomous:recognized.filter(e=>e.outcome==='autonomous').length,assisted:recognized.filter(e=>e.outcome==='assisted').length,error:recognized.filter(e=>e.outcome==='error').length}:null,
- studyCount:object(v.study35State?.cards)?Object.keys(v.study35State.cards).length:null,
- contextAvailable:object(v.context42State),diagnosticAvailable:object(v.diagnostic42State)};
+ studyCount:object(v.study35State?.cards)&&helpers.study?Object.keys(helpers.study.clean(v.study35State).cards).length:null,
+ contextAvailable:object(v.context42State),diagnosticAvailable:object(v.diagnostic42State),program,reviews,
+ // No historical edition persists total playtime or save timestamp. Do not derive either from tick, event dates or index order.
+ lastSavedAt:null,playTimeMs:null,format:v.schema};
 }
-function scan(storage,profiles,saves){
+function scan(storage,profiles,saves,helpers={}){
  if(!storage||typeof storage.getItem!=='function'||!profiles?.readIndex||!saves?.validateTransfer)throw Error('Inventaire non disponible');
  const entries=[],warnings=[];let keys=[];
  // Enumeration is bounded. Only exact known game-key values are subsequently read.
@@ -356,12 +412,13 @@ function scan(storage,profiles,saves){
   else for(let i=0;i<len;i++){const k=storage.key(i);if(typeof k==='string')keys.push(k)}
  }
  for(const edition of editions){
-  let listed=[],indexRaw=null;
+  let listed=[],indexRaw=null,activeRaw=null;
   const get=key=>storage.getItem(edition.prefix+key);
   const allowRead=key=>{if(key!=='academy-profiles-v1')throw Error('Clé index interdite');return get(key)};
   try{indexRaw=get('academy-profiles-v1');if(indexRaw!==null){const p=json(indexRaw);if(!Array.isArray(p)||p.length>MAX_PROFILES)throw Error('Index invalide');const idx=profiles.readIndex({getItem:allowRead});if(idx.raw!==indexRaw)throw Error('Index modifié');listed=idx.profiles.filter(p=>ID.test(p.id));}}
   catch(e){warnings.push(edition.label+' : liste des profils illisible ou modifiée, recherche des sauvegardes directes.');listed=[]}
-  const byId=new Map(listed.map(p=>[p.id,{id:p.id,name:text(p.name,30)||'Profil sans nom',indexed:true}]));
+  try{const raw=get('academy-active-v1');if(typeof raw==='string'&&ID.test(raw)&&listed.some(p=>p.id===raw))activeRaw=raw}catch(e){warnings.push(edition.label+' : profil actif indisponible.')}
+  const byId=new Map(listed.map(p=>[p.id,{id:p.id,name:text(p.name,30)||'Profil sans nom',avatar:avatar(p.avatar),indexed:true}]));
   if(!byId.has('legacy'))byId.set('legacy',{id:'legacy',name:'Mon aventure',indexed:false});
   const base=edition.prefix+'academy-game04-';
   for(const key of keys){if(!key.startsWith(base))continue;const candidate=key.slice(base.length).replace(/-backup$/,'');if(candidate!=='legacy'&&ID.test(candidate)&&!byId.has(candidate)&&byId.size<MAX_PROFILES)byId.set(candidate,{id:candidate,name:'Profil non indexé',indexed:false})}
@@ -374,7 +431,7 @@ function scan(storage,profiles,saves){
     const selected=a||b;let legacy=null;
     if(p.id==='legacy'){try{const raw=get('academy-school02');if(raw!==null){legacy=json(raw);if(!object(legacy))warnings.push(edition.label+' : ancien historique non lisible.')}}catch(e){warnings.push(edition.label+' : ancien historique non lisible.')}}
     // No data mutation, no recovery action, no transfer from scanner.
-    entries.push({name:p.name,source:edition.label,path:a&&selected.compatibility==='save-original'&&(p.indexed||p.id==='legacy')?edition.path:null,indexed:p.indexed||p.id==='legacy',storage:a?'principale':'secours',backupAvailable:!!b,compatibility:selected.compatibility,...describe(selected.v,legacy)});
+    entries.push({name:p.name,avatar:p.avatar??null,active:activeRaw===null?null:activeRaw===p.id,source:edition.label,experimental:edition.prefix!=='',path:a&&selected.compatibility==='save-original'&&(p.indexed||p.id==='legacy')?edition.path:null,indexed:p.indexed||p.id==='legacy',storage:a?'principale':'secours',backupAvailable:!!b,compatibility:selected.compatibility,...describe(selected.v,legacy,saves,edition,helpers)});
    }catch(e){warnings.push(edition.label+' / '+p.name+' : lecture impossible. Aucune modification.')}
   }
  }
@@ -383,23 +440,485 @@ function scan(storage,profiles,saves){
 return Object.freeze({editions,scan});
 });
 </script>
-<script>
-(function(){'use strict';const s=document.getElementById('status'),results=document.getElementById('results'),warn=document.getElementById('warnings'),clear=document.getElementById('clear');
-const powers={jump:'Plume magique',dash:'Cristal / ruée',climb:'Grimpe'};
-const node=(tag,t)=>{const e=document.createElement(tag);e.textContent=String(t);return e};
-const list=x=>x===null?'Non renseigné':x.length?x.map(([k,n])=>k+' : '+n).join(', '):'Aucune';
-function line(dl,k,v){const d=document.createElement('div');d.append(node('dt',k),node('dd',v));dl.append(d)}
-function render(r){results.replaceChildren();warn.replaceChildren();s.textContent=r.entries.length?r.entries.length+' aventure(s) retrouvée(s) sur '+r.editions+' éditions vérifiées.':'Aucune aventure reconnue ; vérifie le navigateur utilisé. Rien n’a été effacé.';clear.hidden=false;
- for(const p of r.entries){const c=document.createElement('article');c.className='card';c.append(node('h2',p.name),node('p',p.source+' · '+(p.storage==='secours'?'Sauvegarde de secours détectée':'Sauvegarde principale')));const dl=document.createElement('dl');
- line(dl,'Niveau enregistré',p.level);line(dl,'Pièces',p.money);line(dl,'Pouvoirs',p.powers===null?'Non renseigné':p.powers.length?p.powers.map(k=>powers[k]||k).join(', '):'Aucun');line(dl,'Minerais',list(p.ore));line(dl,'Objets / ressources',list(p.art));line(dl,'Équipement',p.weapon||'Non renseigné');line(dl,'Dernière trace pédagogique',p.pedagogicalDay||'Date indisponible');line(dl,'Entrées historiques',p.historyRows??'Non renseigné');if(p.recorded){line(dl,'Réponses autonomes enregistrées',p.recorded.autonomous);line(dl,'Réponses accompagnées enregistrées',p.recorded.assisted);line(dl,'Erreurs enregistrées',p.recorded.error)}if(p.studyCount!==null)line(dl,'Cartes d’étude enregistrées',p.studyCount);c.append(dl);
- if(p.contextAvailable||p.diagnosticAvailable)c.append(node('p','Contrôles en contexte / diagnostic présents dans cette sauvegarde. Aucun score de maîtrise calculé.'));
- if(p.compatibility==='verification-required')c.append(node('p','Migration à vérifier. Cette partie n’est pas déclarée compatible avec une autre édition.'));
- if(p.path){const a=node('a','Ouvrir cette édition d’origine');a.href=p.path;a.target='_blank';a.rel='noopener noreferrer';c.append(a,node('p','Dans son menu Profils, choisis « '+p.name+' ». Cette action ouvre le jeu normal, qui peut enregistrer la progression dans cette édition. La recherche d’inventaire elle-même ne modifie rien.'))}else c.append(node('p','Récupération assistée nécessaire (profil non indexé, secours ou compatibilité à vérifier). Ne l’ouvre pas pour le moment et ne le supprime pas.'));
- results.append(c)
+<script>window.AcademySchool=(()=>{
+const calendar=[['2026-09-25','être','avoir'],['2026-10-09','placer','envoyer'],['2026-11-06','jeter','appeler'],['2026-11-20','finir','aller'],['2026-12-04','sentir','courir'],['2026-12-17','cueillir','tenir'],['2027-01-15','voir','recevoir'],['2027-01-29','savoir','devoir'],['2027-02-12','pouvoir','valoir'],['2027-03-12','vouloir','faire'],['2027-04-01','croire','dire'],['2027-04-16','prendre','mettre'],['2027-05-14','craindre','résoudre'],['2027-05-28','naître','vivre']];
+const lists=[`un accueil|recueillir|une acquisition|d’ailleurs|à part|apercevoir|appeler|j’appelle|un appel téléphonique|amener|emmener|asseoir|assez|Bon appétit !|atterrir|attraper|aujourd’hui|d’habitude|auparavant|Eh bien !|en dessous|au-dessus|ensemble|en train de|essentiel`,`Est-ce que|Qu’est-ce que|excellent|excellente|exister|Tu l’as fait exprès !|fatigant|s’enfuir|le hasard|un lézard|le langage|bizarre|le bazar|le bonheur|le malheur|un cauchemar|c’est-à-dire|une demeure|ce à quoi tu penses|ce dont je|chacun|chacune|chaque|une connexion|un discours|le cours|le professeur de français`,`un champ de maïs|chez moi|la conversation|la discussion|l’au-delà|l’horizon|descendre|hors|dehors|hormis|en plein milieu|un intérêt|intéressant|intéressante|Il y a|Il y avait|immédiatement|Malgré|nourrir|nourritures|nourrice|mille|million|millionnaire|milliard|Monsieur|messieurs|national|nationale|la nationalité|nécessaire|la nécessité|notamment|évidemment|la conscience|consciemment|courir|je courrai`,`mourir|je mourrai|furieux|curieux|heureux|d’abord|d’accord|développer|une enveloppe|chanter et danser|déjà|voilà|On n’aurait pas dû|en prendre davantage !|Bilingue, on a beaucoup d’avantages|par rapport aux autres|le danger|dangereux|dangereusement|un ascenseur|l’ascension|offrir|un chef-d’œuvre|un œil|des yeux|le sourire|en fait|la famille|familier|être sûr de soi`,`parallèle|un parallélisme|parce que|puisque|désormais|parmi|volontiers|la plupart|ceux-ci|un élève|un événement|peut-être|quelque chose|quelqu’un|quelquefois|second|secondaire|s’il le faut|le théâtre|un dénouement théâtral|le travail|il travaille|la vengeance|le corps|le poids|le coloris|le verglas|le vernis à ongles|verni|vernie|un vieillard|vieux|vieille|la veille|une statue en bronze|le statut du narrateur`].map(s=>s.split('|'));
+// présent, radical imparfait, futur, passé simple (six formes), participe passé, participe présent, impératif
+const data={
+'être':['suis es est sommes êtes sont','ét','ser','fus fus fut fûmes fûtes furent','été','étant','sois soyons soyez'],
+'avoir':['ai as a avons avez ont','av','aur','eus eus eut eûmes eûtes eurent','eu','ayant','aie ayons ayez'],
+'placer':['place places place plaçons placez placent','plaç','placer','plaçai plaças plaça plaçâmes plaçâtes placèrent','placé','plaçant','place plaçons placez'],
+'envoyer':['envoie envoies envoie envoyons envoyez envoient','envoy','enverr','envoyai envoyas envoya envoyâmes envoyâtes envoyèrent','envoyé','envoyant','envoie envoyons envoyez'],
+'jeter':['jette jettes jette jetons jetez jettent','jet','jetter','jetai jetas jeta jetâmes jetâtes jetèrent','jeté','jetant','jette jetons jetez'],
+'appeler':['appelle appelles appelle appelons appelez appellent','appel','appeller','appelai appelas appela appelâmes appelâtes appelèrent','appelé','appelant','appelle appelons appelez'],
+'finir':['finis finis finit finissons finissez finissent','finiss','finir','finis finis finit finîmes finîtes finirent','fini','finissant','finis finissons finissez'],
+'aller':['vais vas va allons allez vont','all','ir','allai allas alla allâmes allâtes allèrent','allé','allant','va allons allez'],
+'sentir':['sens sens sent sentons sentez sentent','sent','sentir','sentis sentis sentit sentîmes sentîtes sentirent','senti','sentant','sens sentons sentez'],
+'courir':['cours cours court courons courez courent','cour','courr','courus courus courut courûmes courûtes coururent','couru','courant','cours courons courez'],
+'cueillir':['cueille cueilles cueille cueillons cueillez cueillent','cueill','cueiller','cueillis cueillis cueillit cueillîmes cueillîtes cueillirent','cueilli','cueillant','cueille cueillons cueillez'],
+ 'tenir':['tiens tiens tient tenons tenez tiennent','ten','tiendr','tins tins tint tînmes tîntes tinrent','tenu','tenant','tiens tenons tenez'],
+'voir':['vois vois voit voyons voyez voient','voy','verr','vis vis vit vîmes vîtes virent','vu','voyant','vois voyons voyez'],
+'recevoir':['reçois reçois reçoit recevons recevez reçoivent','recev','recevr','reçus reçus reçut reçûmes reçûtes reçurent','reçu','recevant','reçois recevons recevez'],
+'savoir':['sais sais sait savons savez savent','sav','saur','sus sus sut sûmes sûtes surent','su','sachant','sache sachons sachez'],
+'devoir':['dois dois doit devons devez doivent','dev','devr','dus dus dut dûmes dûtes durent','dû','devant','dois devons devez'],
+'pouvoir':['peux peux peut pouvons pouvez peuvent','pouv','pourr','pus pus put pûmes pûtes purent','pu','pouvant',''],
+'valoir':['vaux vaux vaut valons valez valent','val','vaudr','valus valus valut valûmes valûtes valurent','valu','valant','vaux valons valez'],
+'vouloir':['veux veux veut voulons voulez veulent','voul','voudr','voulus voulus voulut voulûmes voulûtes voulurent','voulu','voulant','veuille veuillons veuillez'],
+'faire':['fais fais fait faisons faites font','fais','fer','fis fis fit fîmes fîtes firent','fait','faisant','fais faisons faites'],
+'croire':['crois crois croit croyons croyez croient','croy','croir','crus crus crut crûmes crûtes crurent','cru','croyant','crois croyons croyez'],
+'dire':['dis dis dit disons dites disent','dis','dir','dis dis dit dîmes dîtes dirent','dit','disant','dis disons dites'],
+'prendre':['prends prends prend prenons prenez prennent','pren','prendr','pris pris prit prîmes prîtes prirent','pris','prenant','prends prenons prenez'],
+'mettre':['mets mets met mettons mettez mettent','mett','mettr','mis mis mit mîmes mîtes mirent','mis','mettant','mets mettons mettez'],
+'craindre':['crains crains craint craignons craignez craignent','craign','craindr','craignis craignis craignit craignîmes craignîtes craignirent','craint','craignant','crains craignons craignez'],
+'résoudre':['résous résous résout résolvons résolvez résolvent','résolv','résoudr','résolus résolus résolut résolûmes résolûtes résolurent','résolu','résolvant','résous résolvons résolvez'],
+'naître':['nais nais naît naissons naissez naissent','naiss','naîtr','naquis naquis naquit naquîmes naquîtes naquirent','né','naissant','nais naissons naissez'],
+'vivre':['vis vis vit vivons vivez vivent','viv','vivr','vécus vécus vécut vécûmes vécûtes vécurent','vécu','vivant','vis vivons vivez']};
+const persons=['je','tu','il','nous','vous','ils'];const cards=[];
+calendar.forEach(([date,...vs],idx)=>vs.forEach(v=>{let [pr,im,fu,ps,pp,pa,imp]=data[v],etre=['aller','naître'].includes(v);let impar=['ais','ais','ait','ions','iez','aient'];let add=(tense,forms,pers=persons)=>forms.forEach((a,i)=>cards.push({id:v+'|'+tense+'|'+i,date,prompt:v+' · '+tense+' · '+(pers[i]||''),a,verb:v}));add('indicatif présent',pr.split(' '));add('imparfait',impar.map((e,i)=>(v==='placer'&&(i===3||i===4)?'plac':im)+e));add('futur simple',['ai','as','a','ons','ez','ont'].map(e=>fu+e));add('conditionnel présent',impar.map(e=>fu+e));if(idx>=3)add('passé simple',ps.split(' '));let aux=etre?data['être']:data['avoir'];let participle=i=>pp+(etre&&i>=3?'s':'');add('passé composé',aux[0].split(' ').map((a,i)=>a+' '+participle(i)));if(idx>=3)add('plus-que-parfait',impar.map((e,i)=>aux[1]+e+' '+participle(i)));add('infinitif présent',[v],['']);add('infinitif passé',[(etre?'être':'avoir')+' '+pp],['']);add('participe présent',[pa],['']);add('participe passé',[pp],['masculin singulier']);if(imp)add('impératif présent',imp.split(' '),['tu','nous','vous']);}));
+lists.forEach((l,i)=>l.forEach(a=>cards.push({id:'mot|'+a,prompt:'Liste '+(i+1)+' · écris ce que tu entends',a,list:i+1})));
+const labels=['1re personne du singulier','2e personne du singulier','3e personne du singulier','1re personne du pluriel','2e personne du pluriel','3e personne du pluriel'];
+for(const card of cards){if(!card.verb)continue;const [verb,tense,index]=card.id.split('|');const i=Number(index);if(tense==='impératif présent'){card.prompt=verb+' · '+tense+' · '+labels[[1,3,4][i]]+' (sans pronom)';continue}if(/^(infinitif|participe)/.test(tense))continue;const p=persons[i];if(!p)continue;card.prompt=verb+' · '+tense+' · '+labels[i]+' (avec le pronom'+(i===2||i===5?', masculin':'')+')';card.a=(p==='je'&&/^[aeiouyhàâéèêëîïôùûü]/i.test(card.a)?"j’":p+' ')+card.a;}
+return {calendar,lists,cards};
+})();</script>
+<script>/* Préparation volontaire au 15 janvier : corpus scolaire existant, logique pure.
+ * N'altère ni calendrier global, ni points, pouvoirs, ni historique historique.
+ * Les événements de cet atelier sont des résultats d'exercices, pas la maîtrise.
+ */
+(function(root,factory){'use strict';const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.AcademyJan15=api})(globalThis,()=>{'use strict';
+ const VERBS=Object.freeze(['cueillir','tenir','voir','recevoir']);
+ const TENSES=Object.freeze(['indicatif présent','imparfait','futur simple','conditionnel présent','passé simple','passé composé','plus-que-parfait','infinitif présent','infinitif passé','participe présent','participe passé','impératif présent']);
+ const PERSONS=['1re personne du singulier','2e personne du singulier','3e personne du singulier','1re personne du pluriel','2e personne du pluriel','3e personne du pluriel'];
+ const RULES=['personne','temps','accent','pronom','a-revoir'];
+ const OUTCOMES=['autonomous','assisted','error'],MODES=['practice','exam'];
+ const MAX_EVENTS=1024,PERMANENT_MAX_EVENTS=4096,DAY=86400000;
+ const validDate=(v,min)=>typeof v==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v)&&v>=min&&v<='2099-12-31'&&Number.isFinite(Date.parse(v+'T00:00:00Z'))&&new Date(v+'T00:00:00Z').toISOString().slice(0,10)===v;
+ const date=v=>validDate(v,'2026-12-31');
+ const objectives=Object.freeze(['balanced','targeted','revision']);
+ const defaultProgram=Object.freeze({verbs:VERBS,tenses:TENSES,deadline:'2027-01-15',objective:'balanced'});
+ const add=(day,n)=>new Date(Date.parse(day+'T00:00:00Z')+n*DAY).toISOString().slice(0,10);
+ function plan(day){
+  const base=(phase,title,quantity,minutes,exam=false)=>({day,phase,title,quantity,minutes,exam});
+  if(!date(day))return base('outside','Préparation du 31 décembre au 15 janvier',0,0);
+  if(day<='2027-01-03')return base('vacation','Entraînement approfondi des vacances',20,20);
+  if(day<='2027-01-08')return base('school','Révisions courtes',10,10);
+  if(day<='2027-01-10')return base('consolidation','Consolidation approfondie',24,20);
+  if(day<='2027-01-13')return base('targeted','Révisions ciblées',10,10);
+  if(day==='2027-01-14')return base('exam','Évaluation blanche sans aide',24,20,true);
+  if(day==='2027-01-15')return base('deadline','Échéance : rappel libre et léger',8,5);
+  return base('free','Révision libre après l’échéance',8,10);
  }
- for(const w of r.warnings)warn.append(node('p',w));
+ function normalize(v){if(typeof v!=='string'||v.length>256||/[\u0000-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069\ud800-\udfff]/u.test(v))return null;return v.normalize('NFC').toLowerCase().trim().replace(/[’‘]/g,"'").replace(/\s+/gu,' ').replace(/\s+([!?,.;:])/g,'$1')}
+ const strip=v=>v.normalize('NFD').replace(/\p{M}/gu,'');
+ const pronoun=v=>v.replace(/^(?:je |tu |il |nous |vous |ils |j')/u,'');
+ const emptyCounts=()=>({autonomous:0,assisted:0,errors:0,examAutonomous:0,examErrors:0,historicalErrors:0,historicalAutonomous:0,historicalUnclassified:0,historicalTried:0,due:0});
+ function buildCore(school,permanent,academy=false){
+  const modes=academy?[...MODES,"recall-exam","memorize"]:MODES;
+  const countBuckets=()=>academy?{...emptyCounts(),recallExamAutonomous:0,recallExamErrors:0}:emptyCounts();
+  if(!school||!Array.isArray(school.cards))throw Error('Corpus de préparation invalide');
+  const maxEvents=permanent?PERMANENT_MAX_EVENTS:MAX_EVENTS;
+  const checkDate=permanent?v=>validDate(v,'2000-01-01'):date;
+  const count=v=>Number.isSafeInteger(v)&&v>=0?Math.min(v,maxEvents):0;
+  const data=[],byId=new Map(),groups=new Map();
+  for(const raw of school.cards){if(permanent?!raw?.verb:!VERBS.includes(raw?.verb))continue;
+   const parts=typeof raw.id==='string'?raw.id.split('|'):[],[verb,tense,num]=parts,i=Number(num);
+   const finite=!/^(infinitif|participe)/u.test(tense||''),limit=finite?(tense==='impératif présent'?3:6):1;
+   if(parts.length!==3||raw.verb!==verb||typeof verb!=='string'||!verb||verb.length>64||!TENSES.includes(tense)||!Number.isInteger(i)||i<0||i>=limit||(permanent&&String(i)!==num)||byId.has(raw.id)||typeof raw.prompt!=='string'||!normalize(raw.a))throw Error('Forme conjugaison invalide');
+   const person=finite?PERSONS[tense==='impératif présent'?[1,3,4][i]:i]:tense==='participe passé'?'masculin singulier':'forme impersonnelle';
+   const answer=normalize(raw.a),answers=[answer];
+   if(permanent){
+    // Variantes attestées par l'Académie française (A9P3829, A9V1230,
+    // A9N0027) et accord du sujet avec être. Pas de suppression générale
+    // des accents. Limiter les variantes à la personne/au temps concernés.
+    if(raw.id==='pouvoir|indicatif présent|0')answers.push('je puis');
+    if(verb==='vouloir'&&tense==='impératif présent')answers.push(['veux','voulons','voulez'][i]);
+    if(['aller','naître'].includes(verb)&&['passé composé','plus-que-parfait'].includes(tense)&&[0,1,3,4].includes(i))answers.push(answer.replace(/(allé|né)(s?)$/u,'$1e$2'));
+    if(verb==='naître'&&(tense==='infinitif présent'||tense==='indicatif présent'&&i===2||['futur simple','conditionnel présent'].includes(tense)))answers.push(answer.replace('î','i'));
+   }
+   const item={card:raw,verb,tense,person,i,finite,answer,answers};data.push(item);byId.set(raw.id,item);
+   const key=verb+'|'+tense;if(!groups.has(key))groups.set(key,[]);groups.get(key).push(item);
+  }
+  const initialData=data.filter(d=>VERBS.includes(d.verb));
+  if(initialData.length!==196||VERBS.some(v=>TENSES.some(t=>!groups.has(v+'|'+t))))throw Error('Les 196 formes attendues ne sont pas disponibles');
+  // Sur une famille annoncée, exiger toutes les personnes prévues. Une famille absente
+  // n’est ni inventée ni proposée (ex. impératif de pouvoir, calendrier historique).
+  if(permanent)for(const family of groups.values()){const d=family[0],expected=d.finite?(d.tense==='impératif présent'?3:6):1;if(family.length!==expected)throw Error('Famille conjugaison incomplète');}
+  const verbs=Object.freeze(permanent?[...new Set(data.map(d=>d.verb))]:[...VERBS]);
+  const catalog=Object.freeze(verbs.map(verb=>Object.freeze({verb,tenses:Object.freeze(TENSES.filter(t=>groups.has(verb+'|'+t)))})));
+  function validateProgram(raw){
+   if(!raw||typeof raw!=='object'||Array.isArray(raw)||Object.keys(raw).some(k=>!['verbs','tenses','deadline','objective'].includes(k))||!Array.isArray(raw.verbs)||!Array.isArray(raw.tenses)||!raw.verbs.length||!raw.tenses.length||raw.verbs.length>verbs.length||raw.tenses.length>TENSES.length||new Set(raw.verbs).size!==raw.verbs.length||new Set(raw.tenses).size!==raw.tenses.length||!Array.from(raw.verbs).every(v=>verbs.includes(v))||!Array.from(raw.tenses).every(t=>TENSES.includes(t))||!(raw.deadline===null||checkDate(raw.deadline))||!objectives.includes(raw.objective))return null;
+   // Chaque choix doit mener à au moins une famille réellement présente. Toutes
+   // les combinaisons ne sont pas forcément disponibles : le catalogue les indique.
+   if(raw.verbs.some(v=>!raw.tenses.some(t=>groups.has(v+'|'+t)))||raw.tenses.some(t=>!raw.verbs.some(v=>groups.has(v+'|'+t))))return null;
+   return {verbs:verbs.filter(v=>raw.verbs.includes(v)),tenses:TENSES.filter(t=>raw.tenses.includes(t)),deadline:raw.deadline,objective:raw.objective};
+  }
+  const inProgram=(d,p)=>!p||(p.verbs.includes(d.verb)&&p.tenses.includes(d.tense));
+  const resolveProgram=p=>permanent?validateProgram(p===undefined?defaultProgram:p):defaultProgram;
+  const defaultScope=p=>p&&p.verbs.length===VERBS.length&&VERBS.every(v=>p.verbs.includes(v))&&p.tenses.length===TENSES.length;
+  const programSize=p=>{const valid=resolveProgram(p);return valid?data.filter(d=>inProgram(d,valid)).length:0};
+  function programPlan(day,program=defaultProgram){
+   if(!permanent)return plan(day);
+   const p=resolveProgram(program),base=(phase,title,quantity,minutes,exam=false)=>({day,phase,title,quantity,minutes,exam});
+   if(!p||!checkDate(day))return base('outside','Programme indisponible',0,0);
+   if(p.deadline===defaultProgram.deadline&&defaultScope(p)&&day>='2026-12-31')return plan(day);
+   if(p.deadline===null||day>p.deadline)return base('free','Entraînement volontaire',8,10);
+   if(day===p.deadline)return base('deadline','Échéance : rappel libre et léger',8,5);
+   if(add(day,1)===p.deadline)return base('exam','Évaluation blanche facultative sans aide',24,20,true);
+   if(add(day,3)>=p.deadline)return base('targeted','Révisions ciblées',10,10);
+   if(add(day,7)>=p.deadline)return base('consolidation','Consolidation',12,15);
+   return base('school','Entraînement volontaire',10,10);
+  }
+  const slots=[],reserved=new Set();
+  // Deux occurrences de chacun des 12 temps/catégories, six par verbe.
+  for(let t=0;t<TENSES.length;t++)for(const shift of [0,2]){
+   const v=VERBS[(t+shift)%4],family=groups.get(v+'|'+TENSES[t]),item=family[(t+shift)%family.length];slots.push({family,preferred:item});
+   // A family with a single form must remain available for training.
+   // Reserve only when another form of the same verb and tense is available.
+   if(family.length>1)reserved.add(item.card.id);
+  }
+  function old(history,id){return history&&Object.hasOwn(history,id)&&history[id]&&typeof history[id]==='object'?history[id]:null}
+  const cleanEvent=e=>e&&typeof e==='object'&&byId.has(e.cardId)&&checkDate(e.day)&&OUTCOMES.includes(e.outcome)&&modes.includes(e.mode)&&[null,...RULES].includes(e.rule)&&((e.outcome==='error')===(e.rule!==null))&&!(e.mode==='memorize'&&e.outcome==='autonomous')&&!(['exam','recall-exam'].includes(e.mode)&&(e.outcome==='assisted'||(!permanent&&e.day!=='2027-01-14')));
+  // Legacy or malformed appended events are ignored, never used to award proof.
+  function clean(events){if(!Array.isArray(events))return [];return events.slice(-maxEvents).filter(cleanEvent).map(e=>({cardId:e.cardId,day:e.day,outcome:e.outcome,mode:e.mode,rule:e.rule}))}
+  function record({events=[],cardId,day,ok,assisted,rule=null,mode='practice',program,seen=[],history={}}={}){
+   const list=clean(events),scope=resolveProgram(program),d=byId.get(cardId);if(!d||!scope||!inProgram(d,scope)||!checkDate(day)||typeof ok!=='boolean'||typeof assisted!=='boolean'||!modes.includes(mode)||mode==='exam'&&(assisted||(!permanent&&day!=='2027-01-14')||permanent&&list.some(e=>e.cardId===cardId))||mode==='recall-exam'&&(assisted||!seenIds(history,list,seen).has(cardId)||recallBlocked(cardId,day,list,history))||mode==='memorize'&&(!assisted||!seenIds(history,list,seen).has(cardId))||list.length>=maxEvents)return list;
+   // One explicitly evaluated event per answer. Assistance is supplied by the UI and never inferred from old traces.
+   const outcome=ok?(assisted?'assisted':'autonomous'):'error';return [...list,{cardId,day,outcome,mode,rule:outcome==='error'?(RULES.includes(rule)?rule:'a-revoir'):null}];
+  }
+  function classify(id,response){const e=byId.get(id),actual=normalize(response);if(!e||!actual)return {ok:false,rule:'a-revoir'};if(e.answers.includes(actual))return {ok:true,rule:null};
+   if(e.answers.some(target=>strip(actual)===strip(target)))return {ok:false,rule:'accent'};
+   if(e.finite&&e.tense!=='impératif présent'&&e.answers.some(target=>pronoun(target)===actual))return {ok:false,rule:'pronom'};
+   const matches=data.filter(c=>c.verb===e.verb&&c.answers.includes(actual));
+   if(matches.length&&matches.every(c=>c.tense===e.tense&&c.person!==e.person))return {ok:false,rule:'personne'};
+   if(matches.length&&matches.every(c=>c.person===e.person&&c.tense!==e.tense))return {ok:false,rule:'temps'};
+   return {ok:false,rule:'a-revoir'};
+  }
+  function evidence(events){const byCard=new Map(),delays=[1,3,7];for(const e of clean(events)){
+    const previous=byCard.get(e.cardId)||{autonomous:0,assisted:0,errors:0,lastDay:null,stage:0,nextDay:null};
+    const q={...previous};q[e.outcome==='error'?'errors':e.outcome]++;
+    if(q.lastDay===null||e.day>=q.lastDay){
+     if(e.outcome==='autonomous'){if(q.stage===0||!q.nextDay||e.day>=q.nextDay){q.stage=Math.min(delays.length,q.stage+1);q.nextDay=add(e.day,delays[q.stage-1]);}}
+     else{q.stage=0;q.nextDay=add(e.day,1)}
+     q.lastDay=e.day;q.lastOutcome=e.outcome;
+    }
+    byCard.set(e.cardId,q);
+   }return byCard}
+  const cleanSeen=seen=>Array.isArray(seen)?[...new Set(seen.filter(id=>typeof id==='string'&&byId.has(id)))]:[];
+  const seenIds=(history,events,seen)=>{const all=new Set(cleanSeen(seen));for(const d of data){const h=old(history,d.card.id);if(h&&(h.tries>0||h.ok===true||h.independent===true||h.errors>0||permanent&&(h.reward34?.misses>0||['hint','explanation'].includes(h.reward34?.help))))all.add(d.card.id)}for(const e of clean(events))all.add(e.cardId);return all};
+  function exam({history={},events=[],seen=[],program}={}){
+   const p=resolveProgram(program);if(!p)return [];const used=seenIds(history,events,seen),result=[];
+   if(!permanent||defaultScope(p)){for(const {family,preferred} of slots){const e=[preferred,...family].find(x=>!used.has(x.card.id));if(e){used.add(e.card.id);result.push(e.card)}}if(!permanent||result.length===24)return result}
+   // Pour un objectif personnalisé, équilibrer les formes inédites disponibles
+   // par verbe, temps et famille, même s’il reste moins de 24 questions.
+   const pool=data.filter(d=>inProgram(d,p)&&!used.has(d.card.id)),byVerb=new Map(),byTense=new Map(),byFamily=new Map();
+   for(const c of result){const d=byId.get(c.id);for(const [m,k] of [[byVerb,d.verb],[byTense,d.tense],[byFamily,familyKey(d)]])m.set(k,(m.get(k)||0)+1);}
+   for(let i=result.length;i<24&&pool.length;i++){let best=0,bestScore=-Infinity;for(let j=0;j<pool.length;j++){const d=pool[j],score=-(byVerb.get(d.verb)||0)*25-(byTense.get(d.tense)||0)*20-(byFamily.get(familyKey(d))||0)*35;if(score>bestScore){best=j;bestScore=score}}const [d]=pool.splice(best,1);result.push(d.card);for(const [m,k] of [[byVerb,d.verb],[byTense,d.tense],[byFamily,familyKey(d)]])m.set(k,(m.get(k)||0)+1);}
+   return result;
+  }
+  // D35 only: an explicit non-novel, unrewarded assessment of studied forms.
+  // Never silently substitute it for the original unseen assessment.
+  function recallBlocked(id,day,list,history){
+   const h=old(history,id)?.reward34;
+   // Historical D33 help is dated, not timestamped. Don't imply a 5-minute
+   // delay we cannot prove; exclude actual corrections or errors of the day.
+   return !!(h?.day===day&&(h.misses>0||['hint','explanation'].includes(h.help)))||
+    list.some(e=>e.cardId===id&&e.day===day&&(['exam','recall-exam'].includes(e.mode)||e.mode==='practice'&&e.outcome!=='autonomous'||e.mode==='memorize'&&e.outcome==='error'));
+  }
+  function recallExam({history={},events=[],seen=[],program,day,exclude=[]}={}){
+   if(!academy||!checkDate(day))return [];const p=resolveProgram(program);if(!p)return [];
+   const used=seenIds(history,events,seen),skip=new Set(cleanSeen(exclude)),list=clean(events);
+   const pool=data.filter(d=>inProgram(d,p)&&used.has(d.card.id)&&!skip.has(d.card.id)&&!recallBlocked(d.card.id,day,list,history)),out=[],v=new Map(),t=new Map(),f=new Map();
+   for(let i=0;i<24&&pool.length;i++){let best=0,score=-Infinity;
+    for(let j=0;j<pool.length;j++){const d=pool[j],p=-(v.get(d.verb)||0)*25-(t.get(d.tense)||0)*20-(f.get(familyKey(d))||0)*35;if(p>score){best=j;score=p}}
+    const [d]=pool.splice(best,1);out.push(d.card);for(const [m,k] of [[v,d.verb],[t,d.tense],[f,familyKey(d)]])m.set(k,(m.get(k)||0)+1);
+   }return out;
+  }
+  const familyKey=d=>d.verb+'|'+d.tense;
+  function select({day,history={},events=[],seen=[],previousId=null,focusId=null,now=0,includeReserved=false,program}={}){
+   const scope=resolveProgram(program),schedule=programPlan(day,scope);if(!scope||!schedule.quantity)return null;
+   if(!permanent&&schedule.exam)return exam({history,events,seen})[0]||null;
+   const active=data.filter(d=>inProgram(d,scope));
+   const visited=new Set(Array.isArray(seen)?seen:[]),countsByVerb=new Map(),countsByTense=new Map(),familyErrors=new Map(),familySeen=new Map();
+   for(const id of visited){const d=byId.get(id);if(d){countsByVerb.set(d.verb,(countsByVerb.get(d.verb)||0)+1);countsByTense.set(d.tense,(countsByTense.get(d.tense)||0)+1);familySeen.set(familyKey(d),(familySeen.get(familyKey(d))||0)+1)}}
+   const byCard=evidence(events),focus=byId.get(focusId),prev=byId.get(previousId);
+   for(const d of active){const h=old(history,d.card.id),e=byCard.get(d.card.id);familyErrors.set(familyKey(d),(familyErrors.get(familyKey(d))||0)+Math.min(3,count(h?.errors)+count(e?.errors)));}
+   const fullProgram=includeReserved===true||schedule.phase==='free';
+   const hold=defaultScope(scope)?reserved:new Set([...groups.values()].filter(f=>inProgram(f[0],scope)&&f.length>1).map(f=>f.at(-1).card.id));
+   const available=active.filter(d=>fullProgram||!hold.has(d.card.id));
+   const pool=available.filter(d=>!visited.has(d.card.id)&&(permanent&&available.length===1||d.card.id!==previousId&&d.card.id!==focusId));
+   let best=null,bestScore=-Infinity;
+   for(const d of pool){const h=old(history,d.card.id),e=byCard.get(d.card.id),due=e?.nextDay&&e.nextDay<=day,oldDue=Number.isFinite(h?.masteryDue)&&Number.isFinite(now)&&now>0&&h.masteryDue<=now;
+    let score=-(countsByVerb.get(d.verb)||0)*25-(countsByTense.get(d.tense)||0)*15-(familySeen.get(familyKey(d))||0)*20;
+    if(!e&&!h)score+=16;else if(!e&&!h?.independent)score+=8;
+    if(due)score+=35;else if(oldDue)score+=16;
+    score+=Math.min(30,(familyErrors.get(familyKey(d))||0)*4);
+    if(e?.lastOutcome==='error'||e?.lastOutcome==='assisted')score+=16;
+    if(schedule.phase==='targeted'&&familyErrors.get(familyKey(d)))score+=10;
+    if(permanent&&scope.objective==='targeted'&&familyErrors.get(familyKey(d)))score+=20;
+    if(permanent&&scope.objective==='revision'&&(due||oldDue))score+=30;
+    if(prev&&prev.verb===d.verb)score-=6;if(prev&&prev.tense===d.tense)score-=4;
+    // Following an error, a different person of the same verb and tense is
+    // strongest; if unavailable, the same tense/person with a comparable verb.
+    if(focus){if(focus.verb===d.verb&&focus.tense===d.tense&&focus.person!==d.person)score+=1000;else if(focus.tense===d.tense&&focus.person===d.person&&focus.verb!==d.verb)score+=700;else if(focus.verb===d.verb&&focus.person===d.person)score+=300}
+    if(score>bestScore){best=d;bestScore=score}
+   }return best?.card||null;
+  }
+  function summarize({history={},events=[],day='2026-12-31',program}={}){
+   const scope=permanent&&program===null?null:resolveProgram(program),valid=!!scope||permanent&&program===null;
+   const list=clean(events),counts=evidence(list),totals=countBuckets(),verbBuckets=new Map((valid?(scope?.verbs||verbs):[]).map(v=>[v,countBuckets()])),tenses=new Map((valid?(scope?.tenses||TENSES):[]).map(t=>[t,countBuckets()])),persons=new Map(),weak=new Map(),rules=Object.fromEntries(RULES.map(r=>[r,0]));
+   const bucket=d=>{if(!persons.has(d.person))persons.set(d.person,countBuckets());if(!weak.has(d.card.id))weak.set(d.card.id,countBuckets());return [totals,verbBuckets.get(d.verb),tenses.get(d.tense),persons.get(d.person),weak.get(d.card.id)]};
+   for(const d of data){if(!valid||!inProgram(d,scope))continue;const h=old(history,d.card.id),q=counts.get(d.card.id);for(const b of bucket(d)){
+     if(h){b.historicalErrors+=count(h.errors);if(h.tries>0||h.ok===true||h.independent===true)b.historicalTried++;if(h.independent===true)b.historicalAutonomous++;else if(h.ok===true)b.historicalUnclassified++}
+     if(q?.nextDay&&q.nextDay<=day)b.due++;
+    }}
+   for(const e of list){const d=byId.get(e.cardId);if(!valid||!inProgram(d,scope))continue;if(e.rule!==null)rules[e.rule]++;for(const b of bucket(d)){b[e.outcome==='error'?'errors':e.outcome]++;if(e.mode==='exam')b[e.outcome==='error'?'examErrors':'examAutonomous']++;else if(academy&&e.mode==='recall-exam')b[e.outcome==='error'?'recallExamErrors':'recallExamAutonomous']++}}
+   const rows=(map,key)=>Array.from(map,([name,b])=>({[key]:name,...b}));
+   const weaknesses=Array.from(weak,([id,b])=>{const d=byId.get(id),q=counts.get(id);return {cardId:id,verb:d.verb,tense:d.tense,person:d.person,...b,nextDay:q?.nextDay||null}}).filter(r=>r.errors+r.historicalErrors>0||r.assisted>0).sort((a,b)=>(b.errors+b.historicalErrors+b.assisted)-(a.errors+a.historicalErrors+a.assisted));
+   const revisions=permanent?Array.from(counts,([id,q])=>{const d=byId.get(id);return {cardId:id,verb:d.verb,tense:d.tense,person:d.person,nextDay:q.nextDay,stage:q.stage,lastOutcome:q.lastOutcome};}).filter(r=>valid&&inProgram(byId.get(r.cardId),scope)&&r.nextDay).sort((a,b)=>a.nextDay.localeCompare(b.nextDay)):[];
+   return {totals,byVerb:rows(verbBuckets,'verb'),byTense:rows(tenses,'tense'),byPerson:rows(persons,'person'),weaknesses,rules,remainingCapacity:maxEvents-list.length,...(permanent?{revisions}: {})};
+  }
+  return Object.freeze({plan:programPlan,select,exam,record,classify,summarize,clean,...(academy?{recallExam}:{}),reservedIds:Object.freeze([...reserved]),cardCount:data.length,...(permanent?{catalog,defaultProgram,validateProgram,cleanProgram:validateProgram,programSize,cleanSeen,hasCard:id=>byId.has(id),verbs,tenses:TENSES,objectives,maxEvents}:{} )});
+ }
+ const build=school=>buildCore(school,false),buildPermanent=school=>buildCore(school,true),buildAcademy=school=>buildCore(school,true,true);
+ return Object.freeze({build,buildPermanent,buildAcademy,plan,VERBS,TENSES,MAX_EVENTS,PERMANENT_MAX_EVENTS});
+});
+</script>
+<script>/*
+ * Directive 35 — observation, restitution masquée et rappels indicatifs.
+ * Lire les événements D33 et l'historique existant : aucun second barème,
+ * aucune nouvelle attribution de monnaie, aucun contenu de réponse stocké.
+ * Une consolidation observée exige des réussites autonomes espacées et non
+ * une consultation/une copie ou une accumulation de points.
+ */
+(function(root,factory){'use strict';const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.AcademyStudy35=api})(globalThis,()=>{'use strict';
+ const DAY=86400000,MINUTE=60000,SHORT=5*MINUTE,MAX_ATTEMPTS=100000,MAX_EVENTS=4096;
+ const STATUS=Object.freeze(['unencountered','discovered','memorizing','assisted','autonomous','consolidated']);
+ const DEFAULT_VERBS=['cueillir','tenir','voir','recevoir'];
+ const TENSES=['indicatif présent','imparfait','futur simple','conditionnel présent','passé simple','passé composé','plus-que-parfait','infinitif présent','infinitif passé','participe présent','participe passé','impératif présent'];
+ const minTime=Date.parse('2000-01-01T00:00:00Z'),maxTime=Date.parse('2100-01-02T00:00:00Z')-1;
+ const time=t=>Number.isSafeInteger(t)&&t>=minTime&&t<=maxTime;
+ const date=d=>typeof d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d)&&d>='2000-01-01'&&d<='2099-12-31'&&Number.isFinite(Date.parse(d+'T00:00:00Z'))&&new Date(d+'T00:00:00Z').toISOString().slice(0,10)===d;
+ const dayUTC=d=>Date.parse(d+'T00:00:00Z');
+ const add=(d,n)=>new Date(dayUTC(d)+n*DAY).toISOString().slice(0,10);
+ const localDay=t=>{const d=new Date(t);return String(d.getFullYear()).padStart(4,'0')+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+ const count=n=>Number.isSafeInteger(n)&&n>=0&&n<=MAX_ATTEMPTS;
+ const object=v=>!!v&&typeof v==='object'&&!Array.isArray(v);
+ const empty=()=>({version:1,cards:{}});
+ const blankCounts=()=>Object.fromEntries(STATUS.map(s=>[s,0]));
+ const clock=(now,day)=>time(now)&&(day===undefined?date(localDay(now)):date(day));
+ const eventRule=['personne','temps','accent','pronom','a-revoir'];
+ const intervals=[1,3,7,14,14];
+ function build(school){
+  if(!school||!Array.isArray(school.cards))throw Error('Corpus de mémorisation invalide');
+  const byId=new Map(),data=[],verbs=new Set();
+  for(const card of school.cards){if(!card?.verb)continue;const parts=typeof card.id==='string'?card.id.split('|'):[],[verb,tense,num]=parts;
+   if(parts.length!==3||verb!==card.verb||!TENSES.includes(tense)||!/^\d$/.test(num)||byId.has(card.id)||typeof card.a!=='string'||!card.a.trim())throw Error('Forme de mémorisation invalide');
+   const d={card,cardId:card.id,verb,tense};data.push(d);byId.set(card.id,d);verbs.add(verb);
+  }
+  if(!data.length)throw Error('Catalogue de mémorisation vide');
+  function clean(raw){
+   const out=empty();if(!object(raw)||raw.version!==1||!object(raw.cards))return out;
+   // Parcourir uniquement les identifiants du catalogue, jamais les propriétés injectées.
+   for(const {cardId} of data){if(!Object.hasOwn(raw.cards,cardId))continue;const r=raw.cards[cardId];
+    if(!object(r)||!time(r.seenAt)||!time(r.observedAt)||r.observedAt<r.seenAt||!date(r.observedDay)||!count(r.memoryAttempts)||!count(r.memoryCorrect)||r.memoryCorrect>r.memoryAttempts)continue;
+    const none=r.memoryAttempts===0&&r.memoryCorrect===0&&r.lastMemoryAt===null&&r.lastMemoryDay===null&&r.lastMemoryOutcome===null;
+    const done=r.memoryAttempts>0&&time(r.lastMemoryAt)&&r.lastMemoryAt>=r.seenAt&&date(r.lastMemoryDay)&&['correct','error'].includes(r.lastMemoryOutcome)&&!(r.lastMemoryOutcome==='correct'&&r.memoryCorrect===0)&&!(r.lastMemoryOutcome==='error'&&r.memoryCorrect===r.memoryAttempts);
+    if(!none&&!done)continue;
+    out.cards[cardId]={seenAt:r.seenAt,observedAt:r.observedAt,observedDay:r.observedDay,memoryAttempts:r.memoryAttempts,memoryCorrect:r.memoryCorrect,lastMemoryAt:r.lastMemoryAt,lastMemoryDay:r.lastMemoryDay,lastMemoryOutcome:r.lastMemoryOutcome};
+   }return out;
+  }
+  function observe({state,cardIds,now,day}={}){
+   const next=clean(state);if(!clock(now,day)||!Array.isArray(cardIds))return next;day=day??localDay(now);
+   for(const id of new Set(cardIds.slice(0,data.length))){if(!byId.has(id))continue;const old=next.cards[id];
+    // Une horloge reculée ne permet pas de supprimer l'indice temporel.
+    if(old&&(now<old.observedAt||day<old.observedDay||old.lastMemoryAt!==null&&(now<old.lastMemoryAt||day<old.lastMemoryDay)))continue;
+    next.cards[id]=old?{...old,observedAt:now,observedDay:day}:{seenAt:now,observedAt:now,observedDay:day,memoryAttempts:0,memoryCorrect:0,lastMemoryAt:null,lastMemoryDay:null,lastMemoryOutcome:null};
+   }return next;
+  }
+  function recall({state,cardId,now,day,correct}={}){
+   const next=clean(state);if(!clock(now,day)||typeof correct!=='boolean'||!byId.has(cardId))return next;day=day??localDay(now);
+   const r=next.cards[cardId];if(!r||now<r.observedAt||day<r.observedDay||r.lastMemoryAt!==null&&(now<=r.lastMemoryAt||day<r.lastMemoryDay)||r.memoryAttempts>=MAX_ATTEMPTS)return next;
+   next.cards[cardId]={...r,memoryAttempts:r.memoryAttempts+1,memoryCorrect:r.memoryCorrect+Number(correct),lastMemoryAt:now,lastMemoryDay:day,lastMemoryOutcome:correct?'correct':'error'};
+   return next;
+  }
+  function isRecent(r,now,windowMs){
+   if(!r)return false;
+   if(!time(now)||!Number.isSafeInteger(windowMs)||windowMs<SHORT||windowMs>DAY)return true;
+   // Ne jamais réétiqueter une restitution juste après consultation/retour d'horloge.
+   const latest=Math.max(r.observedAt,r.lastMemoryAt??r.observedAt);
+   return now-latest<windowMs;
+  }
+  function recentExposure({state,cardId,now,windowMs=SHORT}={}){return isRecent(clean(state).cards[cardId],now,windowMs)}
+  function recentIds({state,now,windowMs=SHORT}={}){const normalized=clean(state);return data.filter(d=>isRecent(normalized.cards[d.cardId],now,windowMs)).map(d=>d.cardId)}
+  function wasExposedToday({state,cardId,now,day}={}){
+   const r=clean(state).cards[cardId];if(!r)return false;if(!clock(now,day))return true;day=day??localDay(now);
+   return now<r.observedAt||day<=r.observedDay||r.lastMemoryAt!==null&&(now<r.lastMemoryAt||day<=r.lastMemoryDay);
+  }
+  function programScope(program){
+   if(program===null)return {all:true,deadline:null};
+   if(program===undefined)return {verbs:DEFAULT_VERBS,tenses:TENSES,deadline:'2027-01-15'};
+   if(!object(program)||!Array.isArray(program.verbs)||!program.verbs.length||program.verbs.length>verbs.size||!Array.isArray(program.tenses)||!program.tenses.length||program.tenses.length>TENSES.length||
+    new Set(program.verbs).size!==program.verbs.length||new Set(program.tenses).size!==program.tenses.length||!Array.from(program.verbs).every(v=>verbs.has(v))||!Array.from(program.tenses).every(t=>TENSES.includes(t))||!(program.deadline===null||date(program.deadline)))return null;
+   return program;
+  }
+  function indexEvents(events,day){
+   const byCard=new Map();if(!Array.isArray(events))return byCard;
+   for(const e of events.slice(-MAX_EVENTS)){if(!object(e)||!byId.has(e.cardId)||!date(e.day)||e.day>day||!['practice','memorize','exam','recall-exam'].includes(e.mode)||!['autonomous','assisted','error'].includes(e.outcome)||!(e.rule===null||eventRule.includes(e.rule))||((e.outcome==='error')!==(e.rule!==null))||(['exam','recall-exam'].includes(e.mode)&&e.outcome==='assisted')||(e.mode==='memorize'&&e.outcome==='autonomous'))continue;
+    const list=byCard.get(e.cardId)||[];list.push(e);byCard.set(e.cardId,list);
+   }return byCard;
+  }
+  function evidence(list,old){
+   const acceptedDays=new Set(),setbackDays=new Set();let stage=-1,anchor=null,last=null,latestDay=null,autonomous=0,assisted=0,errors=0,ambiguous=0;
+   // Compter les résultats historiques, mais les événements injectés en retard
+   // (horloge remontée) ne font pas avancer une chaîne de consolidation.
+   for(const e of list){
+    if(e.outcome==='assisted')assisted++;else if(e.outcome==='error')errors++;
+    if(latestDay!==null&&e.day<latestDay){if(e.outcome==='autonomous')ambiguous++;continue}
+    latestDay=e.day;
+    // Une restitution masquée correctement effectuée est accompagnée, mais
+    // n'est pas une erreur ni une demande de correction explicite. Après un
+    // délai réel (géré par recentExposure), un exercice autonome le même
+    // jour est observable. Il ne fait jamais avancer deux étapes ce jour.
+    if(e.mode==='memorize'&&e.outcome==='assisted'){if(stage<0)last=e;continue}
+    if(e.outcome!=='autonomous'){setbackDays.add(e.day);last=e;stage=-1;anchor=null;continue}
+    // Un ancien journal peut contenir un rappel prétendument indépendant
+    // après avoir montré la réponse le même jour. Ne conserver que le
+    // résultat brut ambigu, sans fabriquer de consolidation.
+    if(setbackDays.has(e.day)){ambiguous++;continue}
+    autonomous++;acceptedDays.add(e.day);last=e;
+    if(stage<0){stage=0;anchor=e.day;continue}
+    // Un rappel trop précoce ne repousse ni n'avance l'échéance.
+    const spacing=intervals[Math.min(stage,intervals.length-1)];
+    if(e.day>=add(anchor,spacing)){stage=Math.min(stage+1,intervals.length-1);anchor=e.day}
+   }
+   const historicalAutonomous=old?.independent===true;
+   const historicalUnclassified=old?.ok===true&&!historicalAutonomous;
+   const historicalTried=Number.isFinite(old?.tries)&&old.tries>0;
+   return {stage,anchor,last,autonomous,assisted,errors,ambiguous,autonomousDays:acceptedDays.size,historicalAutonomous,historicalUnclassified,historicalTried};
+  }
+  function rowFor(d,r,ev,scope,now,day){
+   const observed=!!r,attempts=r?.memoryAttempts??0,memorized=r?.memoryCorrect??0;
+   let status='unencountered';
+   if(observed)status=attempts?'memorizing':'discovered';
+   if(ev.historicalTried||ev.historicalUnclassified)status='memorizing';
+   if(ev.last?.outcome==='error')status='memorizing';
+   else if(ev.last?.outcome==='assisted')status='assisted';
+   else if(ev.stage>=2)status='consolidated';
+   else if(ev.stage>=0||!ev.last&&ev.historicalAutonomous)status='autonomous';
+   let reviewDue=null,reviewDay=null,reviewKind=null,accelerated=false;
+   // Les jours du journal D33 sont des dates locales, non des heures. Pour un
+   // rappel à quelques minutes seules les observations D35 horodatées sont utilisées.
+   const memoryAfterEvent=observed&&r.lastMemoryAt!==null&&(!ev.last||r.lastMemoryDay>ev.last.day||r.lastMemoryDay===ev.last.day&&ev.last.outcome!=='autonomous');
+   if(memoryAfterEvent&&r.lastMemoryOutcome==='error'){reviewDue=r.lastMemoryAt+SHORT;reviewKind='minutes';if(ev.stage>=0&&r.lastMemoryDay>ev.last?.day)status='memorizing'}
+   else if(ev.stage>=0&&ev.anchor){reviewDay=add(ev.anchor,intervals[Math.min(ev.stage,intervals.length-1)]);reviewKind='espacé';}
+   else if(memoryAfterEvent){
+    // Même un rappel guidé juste après observation ne prouve pas une
+    // rétention : attendre quelques minutes avant une restitution libre.
+    reviewDue=r.lastMemoryAt+SHORT;reviewKind='minutes';
+   }else if(observed&&(!ev.last||r.observedDay>=ev.last.day)&&(!attempts||r.observedAt>r.lastMemoryAt)){reviewDue=r.observedAt+SHORT;reviewKind='minutes'}
+   else if(ev.last){reviewDay=add(ev.last.day,1);reviewKind='journée'}
+   else if(ev.historicalAutonomous||ev.historicalUnclassified||ev.historicalTried){reviewDay=day;reviewKind='révision'}
+   // Échéance scolaire : proposer un rappel ciblé au plus tard la veille,
+   // sans accélérer artificiellement les seuils de consolidation.
+   if(scope.deadline&&scope.deadline>day&&reviewDay&&reviewDay>=scope.deadline){reviewDay=add(scope.deadline,-1);accelerated=true}
+   const due=reviewDue!==null?time(reviewDue)&&now>=reviewDue:!!reviewDay&&day>=reviewDay;
+   return {cardId:d.cardId,verb:d.verb,tense:d.tense,status,observed,memoryAttempts:attempts,memoryCorrect:memorized,
+      autonomous:ev.autonomous,assisted:ev.assisted,errors:ev.errors,ambiguousAutonomous:ev.ambiguous,autonomousDays:ev.autonomousDays,
+      historicalAutonomous:ev.historicalAutonomous,historicalUnclassified:ev.historicalUnclassified,
+      spacedReviews:Math.max(0,ev.stage),reviewDue,reviewDay,reviewKind,due,accelerated};
+  }
+  function summarize({state,events=[],history={},program,now,day}={}){
+   const scope=programScope(program),result={valid:false,total:0,counts:blankCounts(),rows:[],dueCount:0};
+   if(!scope||!clock(now,day))return result;day=day??localDay(now);
+   const cleanState=clean(state),eventIndex=indexEvents(events,day);result.valid=true;
+   for(const d of data){if(!scope.all&&!(scope.verbs.includes(d.verb)&&scope.tenses.includes(d.tense)))continue;
+    const old=object(history)&&Object.hasOwn(history,d.cardId)&&object(history[d.cardId])?history[d.cardId]:null;
+    const r=cleanState.cards[d.cardId]; // Ne pas avancer via un état ensuite placé dans le futur par l'horloge.
+    const current=r&&r.observedAt<=now&&r.observedDay<=day&&(r.lastMemoryAt===null||r.lastMemoryAt<=now&&r.lastMemoryDay<=day)?r:null;
+    const row=rowFor(d,current,evidence(eventIndex.get(d.cardId)||[],old),scope,now,day);
+    result.rows.push(row);result.total++;result.counts[row.status]++;if(row.due)result.dueCount++;
+   }return result;
+  }
+  function pickReview(args={}){
+   const exclude=new Set(Array.isArray(args.exclude)||args.exclude instanceof Set?args.exclude:[]);
+   const rows=summarize(args).rows.filter(r=>r.due&&!exclude.has(r.cardId));
+   const urgency=r=>r.reviewDue??dayUTC(r.reviewDay);
+   rows.sort((a,b)=>urgency(a)-urgency(b)||STATUS.indexOf(a.status)-STATUS.indexOf(b.status)||a.cardId.localeCompare(b.cardId,'fr'));
+   return rows.length?byId.get(rows[0].cardId).card:null;
+  }
+  return Object.freeze({clean,observe,recall,recentExposure,recentIds,wasExposedToday,summarize,pickReview,hasCard:id=>byId.has(id),cardCount:data.length});
+ }
+ return Object.freeze({build,STATUS,SHORT,MAX_ATTEMPTS});
+});
+</script>
+<script>(function(){'use strict';
+const $=id=>document.getElementById(id),s=$('status'),results=$('results'),warn=$('warnings'),clear=$('clear'),actions=$('actions'),comparison=$('comparison'),sort=$('sort'),compareButton=$('showCompare');
+let state=null,selected=new Set();
+const unknown='Non renseigné',node=(tag,t)=>{const e=document.createElement(tag);if(t!==undefined)e.textContent=String(t);return e};
+const list=x=>x==null?unknown:x.length?x.join(' • '):'Aucun enregistré';
+const resources=x=>x==null?unknown:x.length?x.slice(0,32).map(([k,n])=>k+' : '+n).join(' • ')+(x.length>32?' • '+(x.length-32)+' autres ressources':''):'Aucune enregistrée';
+const displayProgress=p=>p.progress.map(l=>l.level+' · '+l.name+' ('+(l.finished?'terminé':l.unlocked?'débloqué d’après les acquis':'visité / enregistré')+')').join(' • ')||unknown;
+const powers=p=>list([...p.powers,...(p.unknownPowers?[p.unknownPowers+' autre(s) acquis non identifiés']:[])]);
+const clockTime=x=>typeof x==='number'&&Number.isFinite(x)?new Date(x).toLocaleString('fr-FR'):'Date indisponible';
+const dateLabel=p=>'Date et heure indisponibles',timeLabel=p=>'Durée indisponible';
+function line(dl,k,v){const d=node('div');d.append(node('dt',k),node('dd',v));dl.append(d)}
+function tag(t,c=''){const e=node('span',t);e.className='tag '+c;return e}
+function svg(tag,attrs){const el=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const [k,v] of Object.entries(attrs))el.setAttribute(k,String(v));return el}
+function illustration(p){
+ const fig=node('figure'),v=svg('svg',{viewBox:'0 0 320 112',role:'img','aria-label':'Illustration symbolique : '+p.realm,preserveAspectRatio:'xMidYMid slice'});
+ const palettes={forest:['#21454a','#436b59','#97b88d','#14382f'],desert:['#765149','#ba8a58','#e8c489','#513f37'],ice:['#274c70','#568aa3','#b7dfe9','#32536a'],jungle:['#1b4e43','#527445','#a2c272','#234338'],lava:['#432b44','#9b5140','#e39a65','#422e39'],cloud:['#475386','#8b9ac4','#e2dfed','#555b90'],dark:['#23213a','#57496c','#a991c1','#2c3049']};
+ const theme=['forest','desert','ice','ice','jungle','jungle','lava','cloud','dark','dark'][p.level-1]||'forest',[sky,far,light,near]=palettes[theme];
+ v.append(svg('rect',{width:320,height:112,fill:sky}),svg('circle',{cx:246,cy:27,r:17,fill:light,opacity:.85}),svg('path',{d:'M0 74L45 31L88 66L143 17L208 69L261 43L320 76V112H0Z',fill:far}),svg('path',{d:'M0 94L30 70L70 85L118 54L171 85L224 61L280 86L320 67V112H0Z',fill:near}));
+ if(['forest','jungle'].includes(theme)){for(const [x,y] of [[22,13],[71,4],[283,12]]){v.append(svg('path',{d:'M'+x+' '+y+' Q'+(x+10)+' 47 '+(x-1)+' 112 L'+(x+12)+' 112 Q'+(x+19)+' 47 '+(x+10)+' '+y+'Z',fill:'#122d29'}),svg('circle',{cx:x+4,cy:y,r:25,fill:near}))}}
+ if(theme==='desert')v.append(svg('path',{d:'M105 102V61H120V48H181V61H196V102H169V75H132V102Z',fill:light,opacity:.8}));
+ if(theme==='ice')v.append(svg('path',{d:'M55 108L69 56L88 108M226 112L247 37L268 112M275 112L290 76L301 112',fill:light,opacity:.75}));
+ if(theme==='lava')v.append(svg('path',{d:'M122 29L135 55L126 79L170 112H189L144 78L157 58L146 28Z',fill:light,opacity:.8}));
+ if(theme==='cloud')for(const [x,y] of [[25,60],[132,31],[261,72]])v.append(svg('ellipse',{cx:x,cy:y,rx:35,ry:9,fill:light,opacity:.8}));
+ if(theme==='dark')v.append(svg('path',{d:'M94 111V60L127 39L160 60V111H147V66H109V111Z M196 111V45L218 26L240 45V111Z',fill:'#1b1a2e'}));
+ if(theme==='forest'&&p.place&&/Grottes|Aquifère|Crypte|Galerie/.test(p.place))v.append(svg('path',{d:'M0 0H320V26L283 18L270 59L235 21L196 30L148 16L132 57L95 20L65 14L42 42L24 15L0 23Z',fill:'#133335'}));
+ if(theme==='forest'&&p.place&&/Ruines|Sanctuaire|Donjon|Arène/.test(p.place))v.append(svg('path',{d:'M110 100V61L160 32L210 61V100H192V67H170V100H150V67H128V100Z',fill:'#81928a'}));
+ v.append(svg('path',{d:'M0 106L26 99L66 104L102 98L137 105L179 100L213 106L258 98L320 105V112H0Z',fill:'#0e272b'}));
+ fig.append(v,node('figcaption','Illustration symbolique du royaume'));return fig;
 }
-document.getElementById('scan').addEventListener('click',()=>{s.textContent='Recherche locale…';try{render(AcademyRecovery43.scan(window.localStorage,AcademyProfiles,AcademySaves))}catch(e){results.replaceChildren();warn.replaceChildren();s.textContent='Stockage local inaccessible. Aucune modification effectuée.'}});
-clear.addEventListener('click',()=>{results.replaceChildren();warn.replaceChildren();s.textContent='Résultats masqués.';clear.hidden=true});
-})();
-</script></body></html>
+function checkbox(i,p){const label=node('label');label.className='comparecheck';const input=node('input');input.type='checkbox';input.dataset.compare=String(i);input.checked=selected.has(i);input.disabled=!input.checked&&selected.size>=2;input.addEventListener('change',()=>{if(input.checked){if(selected.size>=2){input.checked=false;return}selected.add(i)}else selected.delete(i);comparison.hidden=true;refreshCompare()});label.append(input,node('span','Ajouter à la comparaison'));return label}
+function refreshCompare(){compareButton.disabled=selected.size!==2;compareButton.textContent='Comparer les fiches sélectionnées ('+selected.size+'/2)';for(const el of results.querySelectorAll('input[data-compare]')){el.checked=selected.has(+el.dataset.compare);el.disabled=!el.checked&&selected.size>=2}}
+function details(p){const d=node('details'),head=node('summary','Détails de la progression'),body=node('div');body.className='detailbody';d.append(head,body);body.append(node('h3','Inventaire et exploration'));
+ const inv=node('dl');line(inv,'Pouvoirs / objets acquis',powers(p));line(inv,'Armes forgées',list([...p.forged,...(p.unknownForged?[p.unknownForged+' non identifiées']:[])]));line(inv,'Équipement actif',p.weapon||unknown);line(inv,'Minerais',resources(p.ore));line(inv,'Artefacts / ressources',resources(p.art));line(inv,'Niveaux visités, terminés ou débloqués',displayProgress(p)+(p.experimental?'':' · Accès libre dans la version stable d’origine : pas de déblocage attesté hors marqueurs.'));line(inv,'Boss vaincus (marqueurs enregistrés)',list(p.bosses));line(inv,'Quêtes accomplies (marqueurs enregistrés)',list(p.quests));line(inv,'Secrets / mécanismes retrouvés',list(p.secrets));body.append(inv,node('h3','Apprentissage'));
+ const edu=node('dl');line(edu,'Objectifs scolaires enregistrés',p.program? p.program.verbs.join(', ')+' — '+p.program.tenses.join(', ')+' · échéance : '+(p.program.deadline??'non définie'):unknown);
+ line(edu,'Dernière trace pédagogique (pas la date de sauvegarde)',p.pedagogicalDay||'Date indisponible');
+ line(edu,'Historique ancien (entrées / réussite autonome déclarée / réussite non classée)',p.historical?[p.historical.rows,p.historical.autonomous,p.historical.unclassified].join(' / '):unknown);
+ line(edu,'Réponses autonomes / accompagnées / erreurs (journal des exercices)',p.recorded?[p.recorded.autonomous,p.recorded.assisted,p.recorded.error].join(' / '):unknown);
+ line(edu,'Cartes d’étude enregistrées',p.studyCount??unknown);
+ line(edu,'Révisions calculées par le moteur de cette Académie',p.reviews?p.reviews.due+' à revoir · '+p.reviews.scheduled+' cartes avec une échéance indicative'+(p.reviews.upcoming.length?' • '+p.reviews.upcoming.map(r=>r.name+' : '+(r.day||clockTime(r.at))).join(' • '):''):'Non disponibles dans cette partie');
+ body.append(edu);if(p.contextAvailable||p.diagnosticAvailable)body.append(node('p','Contrôles en contexte / diagnostic présents (aucun écrit ou journal séparé affiché).'));body.append(node('p','Les entrées et réponses enregistrées ne sont pas des preuves de maîtrise. Une absence de marqueur n’établit pas l’absence d’une réussite.'));return d}
+function card(p,i){
+ const c=node('article');c.className='card'+(p.active===true?' active':'');c.append(illustration(p));const b=node('div');b.className='cardbody';const title=node('div');title.className='cardhead';const av=node('span',p.avatar||'◇');av.className='avatar';av.setAttribute('aria-label',p.avatar?'Avatar '+p.avatar:'Avatar non renseigné');title.append(av,node('h2',p.name));b.append(title);
+ if(p.active===true)b.append(tag('Profil actif dans cette édition','active'));else if(p.active===null)b.append(tag('Profil actif non renseigné'));
+ if(p.storage==='secours')b.append(tag('Sauvegarde de secours détectée','backup'));else b.append(tag('Sauvegarde principale'));
+ if(p.backupAvailable&&p.storage!=='secours')b.append(tag('Secours disponible'));
+ b.append(tag(p.experimental?'Aventure locale · édition expérimentale':'Aventure locale · édition stable'));
+ const source=node('p','Version : '+p.source+' · format '+p.format);source.className='source';b.append(source);const realm=node('h3',p.realm+' · niveau '+p.level);realm.className='realm';const place=node('p',p.place||'Lieu précis non renseigné');place.className='place';b.append(realm,place);
+ const facts=node('dl');facts.className='facts';line(facts,'Dernière sauvegarde',dateLabel(p));line(facts,'Temps de jeu',timeLabel(p));line(facts,'Pièces',p.money);line(facts,'Niveaux repérés',p.progress.length+' sur 10');b.append(facts,node('h3','Acquis'));
+ const row=node('div');row.className='powers';for(const k of p.powers) {const chip=node('span',k);chip.className='chip';row.append(chip)}if(p.unknownPowers)row.append(node('span',p.unknownPowers+' autre(s) acquis'));if(!p.powers.length&&!p.unknownPowers)row.append(node('span','Aucun acquis enregistré'));b.append(row,node('p','Ressources : '+resources(p.ore)));
+ if(p.pedagogicalDay){const a=node('p','Trace pédagogique : '+p.pedagogicalDay);a.className='note';b.append(a)}
+ b.append(details(p));const row2=node('div');row2.className='actionrow';
+ if(p.path){const a=node('a','Ouvrir cette édition d’origine');a.href=p.path;a.target='_blank';a.rel='noopener noreferrer';row2.append(a);b.append(row2,node('p',p.active===true?'Le profil actif de cette édition est identifié. Vérifie le nom dans le jeu avant de reprendre.':'Dans Profils, choisis « '+p.name+' ». Ouvrir le jeu ne sélectionne pas automatiquement cette partie.'))}else b.append(node('p','Récupération assistée nécessaire (profil non indexé, secours ou compatibilité à vérifier). Ne pas ouvrir ni supprimer.'));
+ if(p.compatibility==='verification-required')b.append(node('p','Compatibilité à vérifier avant toute récupération.'));
+ b.append(checkbox(i,p));c.append(b);return c;
+}
+function renderCards(){results.replaceChildren();if(!state)return;const entries=state.entries.map((p,i)=>({p,i}));if(sort.value==='name')entries.sort((a,b)=>a.p.name.localeCompare(b.p.name,'fr')||a.i-b.i);for(const {p,i} of entries)results.append(card(p,i));refreshCompare()}
+function renderCompare(){if(!state||selected.size!==2)return;const [a,b]=[...selected].map(i=>state.entries[i]);comparison.replaceChildren();const h=node('h2','Comparaison des deux aventures');h.tabIndex=-1;const g=node('div');g.className='comparegrid';
+ const rows=[['Profil',a.name,b.name],['Édition',a.source,b.source],['Profil actif dans son édition',a.active===true?'Oui':a.active===false?'Non':unknown,b.active===true?'Oui':b.active===false?'Non':unknown],['Type',a.storage,b.storage],['Date de sauvegarde',dateLabel(a),dateLabel(b)],['Temps de jeu',timeLabel(a),timeLabel(b)],['Royaume / lieu précis',a.realm+' / '+(a.place||unknown),b.realm+' / '+(b.place||unknown)],['Pouvoirs / objets',powers(a),powers(b)],['Niveaux',displayProgress(a),displayProgress(b)],['Pièces',a.money,b.money],['Minerais',resources(a.ore),resources(b.ore)],['Boss',list(a.bosses),list(b.bosses)],['Quêtes',list(a.quests),list(b.quests)],['Secrets',list(a.secrets),list(b.secrets)],['Trace pédagogique',a.pedagogicalDay||unknown,b.pedagogicalDay||unknown],['Réponses autonomes / aidées / erreurs',a.recorded?[a.recorded.autonomous,a.recorded.assisted,a.recorded.error].join(' / '):unknown,b.recorded?[b.recorded.autonomous,b.recorded.assisted,b.recorded.error].join(' / '):unknown]];
+ for(const r of rows)for(const x of r)g.append(node('div',x));const close=node('button','Fermer la comparaison');close.className='secondary';close.onclick=()=>{comparison.hidden=true;compareButton.focus()};comparison.append(h,node('p','Aucune sélection automatique, aucun transfert. Les traces ne désignent pas la partie la plus récente.'),g,close);comparison.hidden=false;h.focus();}
+function reset(){state=null;selected.clear();results.replaceChildren();warn.replaceChildren();comparison.replaceChildren();comparison.hidden=true;actions.hidden=true;clear.hidden=true}
+$('scan').addEventListener('click',()=>{s.textContent='Recherche locale…';reset();try{const helpers={jan:AcademyJan15.buildAcademy(AcademySchool),study:AcademyStudy35.build(AcademySchool),now:Date.now()};state=AcademyRecovery43.scan(window.localStorage,AcademyProfiles,AcademySaves,helpers);s.textContent=state.entries.length?state.entries.length+' aventure(s) retrouvée(s) sur '+state.editions+' éditions vérifiées.':'Aucune aventure reconnue ; vérifie le navigateur utilisé. Rien n’a été effacé.';clear.hidden=false;actions.hidden=!state.entries.length;sort.value='edition';renderCards();for(const w of state.warnings)warn.append(node('p',w))}catch(e){reset();s.textContent='Stockage local inaccessible. Aucune modification effectuée.'}});
+clear.addEventListener('click',()=>{reset();s.textContent='Résultats masqués.';$('scan').focus()});sort.addEventListener('change',renderCards);compareButton.addEventListener('click',renderCompare);
+// Standard gamepad only. Do not infer Nintendo mapping for unrecognised devices. Keyboard and touch continue unchanged.
+let padState=new Set(),padReady=false;
+function gamepad(){try{const p=Array.from(navigator.getGamepads?.()||[]).find(q=>q?.mapping==='standard');const b=p?.buttons||[],pressed=new Set();for(const k of [0,1,12,13,14,15])if(b[k]?.pressed)pressed.add(k);
+ if(!padReady){padReady=true;padState=pressed}else if(p&&document.hasFocus()){
+ const fresh=[...pressed].filter(i=>!padState.has(i));const controls=Array.from(document.querySelectorAll('button:not(:disabled),a[href],summary,select:not(:disabled),input[type=checkbox]:not(:disabled)')).filter(el=>el.getClientRects().length&&el.getBoundingClientRect().width>0&&el.getBoundingClientRect().height>0);
+ let i=controls.indexOf(document.activeElement);if(fresh.some(k=>k>=12)&&controls.length){const step=fresh.some(k=>k===12||k===14)?-1:1;const target=controls[(i<0?(step===1?0:controls.length-1):(i+step+controls.length)%controls.length)];target.focus({preventScroll:true});target.scrollIntoView({block:'nearest'});}
+ if(fresh.includes(1)&&document.activeElement?.matches('button,a,summary,input[type=checkbox]'))document.activeElement.click();
+ if(fresh.includes(0)){if(!comparison.hidden){comparison.hidden=true;compareButton.focus()}else{const d=document.activeElement?.closest('details');if(d?.open){d.open=false;d.querySelector('summary').focus()}}}
+ }padState=pressed;}catch(e){}requestAnimationFrame(gamepad)}requestAnimationFrame(gamepad);
+})();</script></body></html>

@@ -149,20 +149,70 @@ function readProgress(raw,saves){
   return {v,compatibility}
  }catch(e){return null}
 }
-function describe(v,legacy){
+const levelNames=Object.freeze(['Forêt des ruines','Désert des temples','Cavernes de glace','Titan de glace','Jungle verticale','Gardien des lianes','Volcan des forges','Archipel céleste','Labyrinthe des ombres','Seigneur des ombres']);
+const powerNames=Object.freeze({sword:'🗡️ Épée de feu',boots:'👢 Bottes du vent',dash:'⚡ Cristal de foudre',jump:'🪽 Plume magique',shield:'🛡️ Bouclier',magnet:'🧲 Aimant',lamp:'🏮 Lanterne',dive:'✦ Attaque plongeante',magic:'🔮 Orbe magique',healspell:'✚ Soin magique',climb:'🧗 Grimpe'});
+const weaponNames=Object.freeze({iron:'Épée de fer',frost:'Lame du Titan',vine:'Marteau des lianes',shadow:'Faux des ombres',obsidian:'Lame volcanique',copper:'Sabre de cuivre',sky:'Lance céleste'});
+const artNames=Object.freeze({ice:'Cœur du Titan',jungle:'Graine du Gardien',shadow:'Essence des ombres'});
+const roomNames=Object.freeze({A:'Clairière',R:'Ruines centrales',C:'Falaise',H:'Canopée des anciens',G:'Grottes des racines',S:'Sanctuaire oublié',D:'Donjon'});
+const roomBounds={A:[0,680],R:[680,2200],C:[2200,3840],H:[5940,6740],G:[7540,8340],S:[9140,9940],D:[3840,5140]};
+const metroRooms={A:['Clairière',[0,360,600,550]],R:['Ruines centrales',[600,360,600,550]],C0:['Pied de la falaise',[1200,360,350,550]],G:['Galeries des racines',[0,910,1550,410]],H:['Canopée des messagers',[0,0,2300,360]],C1:['Crête de la falaise',[1550,360,750,360]],G2:['Aquifère',[1550,720,750,600]],S:['Sanctuaire',[2300,0,1400,1320]],'D0-crypt':['Crypte',[3700,0,500,1320]],'D0-service':['Galerie du refuge',[0,1320,4200,340]],D1:['Chambre du Gardien',[4200,0,430,1660]],E:['Sortie vers le désert',[4630,0,470,1660]]};
+const requirements=['jump','dash','shield','sword','lamp','magnet','dive','magic','healspell'];
+const own=(o,k)=>Object.hasOwn(o,k);
+const named=(map,key,fallback)=>own(map,key)?map[key]:fallback;
+const unique=a=>[...new Set(a)];
+const avatar=x=>['⚔️','🛡️','🔮','🌿','🦊','⭐'].includes(x)?x:null;
+function precisePlace(v,saves,edition){
+ const w=v.world;if(!w||!saves.validWorld?.(w,v.level)||v.level!==0)return null;
+ const x=w.hero.x+13,y=w.hero.y+16,id=w.roomId;
+ if(edition.prefix==='academy-preview:metro31-s3-slice3:play:'){
+  if(w.graphRev!==33||w.revision!==33||typeof id!=='string'||!own(metroRooms,id))return null;
+  const [name,[bx,by,bw,bh]]=metroRooms[id];return x>=bx&&x<bx+bw&&y>=by&&y<by+bh?name:null;
+ }
+ if(![1,2].includes(w.graphRev)||typeof id!=='string'||!own(roomBounds,id))return null;
+ const [min,max]=roomBounds[id];return x>=min&&x<max?roomNames[id]:null;
+}
+function describe(v,legacy,saves,edition,helpers){
  const h=object(v.history)?v.history:null;
  const merged=h&&object(legacy)?{...legacy,...h}:h;
  const hist=merged?Object.values(merged).filter(r=>object(r)&&typeof r.ok==='boolean'&&number(r.tries)):null;
  const events=Array.isArray(v.jan15State?.events)?v.jan15State.events:null;
- const dates=events?events.filter(e=>object(e)&&day(e.day)).map(e=>e.day):[];
- const recognized=events?events.filter(e=>object(e)&&['autonomous','assisted','error'].includes(e.outcome)):null;
- return {level:v.level+1,money:v.money,powers:Array.isArray(v.owned)?v.owned.filter(x=>text(x,80)):null,ore:props(v.ore),art:props(v.art),weapon:text(v.weapon,80),historyRows:hist?.length??null,
+ let dates=[];
+ // An event day is not a timestamp of the save. Counts only accepted by the game engine.
+ let recognized=null,program=null,reviews=null;
+ try{
+  if(helpers?.jan&&events){
+   recognized=helpers.jan.clean(events);dates=recognized.map(e=>e.day);
+   if(own(v.jan15State,'program'))program=helpers.jan.validateProgram(v.jan15State.program);
+   if(program&&helpers.study&&object(v.study35State)&&helpers.now!==undefined){
+    const summary=helpers.study.summarize({state:v.study35State,events:recognized,history:h||{},program,now:helpers.now});
+    if(summary.valid){const due=summary.rows.filter(r=>r.reviewDay!==null||r.reviewDue!==null).map(r=>({name:r.verb+' · '+r.tense,day:r.reviewDay,at:r.reviewDue,due:r.due}));reviews={due:summary.dueCount,scheduled:due.length,upcoming:due.sort((a,b)=>(a.at??Date.parse(a.day+'T00:00:00Z'))-(b.at??Date.parse(b.day+'T00:00:00Z'))).filter(r=>!r.due).slice(0,5)}}
+   }
+  }
+ }catch(e){program=null;reviews=null}
+ const reward=new Set(v.rewards),owned=new Set(v.owned),knownPowers=[...owned].filter(k=>own(powerNames,k)).map(k=>powerNames[k]);
+ if(v.climb&&!owned.has('climb'))knownPowers.push(powerNames.climb);
+ const progress=levelNames.map((name,i)=>({name,level:i+1,finished:reward.has('cleared:'+i),visited:reward.has('visited:'+i)||v.level===i,
+  unlocked:edition.prefix!==''&&(i===0||(edition.prefix==='academy-preview:metro31-s3-slice3:play:'?i===1&&reward.has('cleared:0')&&owned.has('jump'):reward.has('cleared:'+(i-1))&&owned.has(requirements[i-1])))})).filter(l=>l.finished||l.visited||l.unlocked);
+ const bosses=[];if(reward.has('forest:donjon:guardian'))bosses.push('Gardien des racines');
+ for(const [i,name] of [[3,'Titan de glace'],[5,'Gardien des lianes'],[9,'Seigneur des ombres']])if(reward.has(i)||reward.has('cleared:'+i))bosses.push(name);
+ const questNames={0:'Lys, herboriste',1:'Sahir, cartographe',2:'Neva, archiviste',4:'Mousse, botaniste',6:'Brann, forgeron',7:'Aëla, messagère',8:'Ombrel, veilleur'};
+ const quests=Object.entries(questNames).filter(([id])=>reward.has('quest:'+id+':done')).map(([,name])=>name);
+ const secretNames={'secret:forest':'Coffre des ailes','secret:skyforest':'Relique céleste','puzzle:forest':'Stèle des trois runes','puzzle:forest:water':'Écho des racines','puzzle:forest:beacons':'Balises des messagers','puzzle:forest:prism':'Prisme du souvenir','puzzle:bridge':'Pont activé','forest:gate:opened':'Porte du donjon ouverte','branch:0:0:relic':'Relique de la Canopée','branch:0:1:relic':'Relique des grottes','branch:0:2:relic':'Relique du Sanctuaire'};
+ const secrets=Object.entries(secretNames).filter(([key])=>reward.has(key)).map(([,name])=>name);
+ const moreRewards=unique(v.rewards.filter(x=>typeof x==='string'&&/^branch:[1-9]:[0-2]:relic$/.test(x))).map(k=>{const [,l,b]=k.split(':');return 'Relique — '+levelNames[+l]+' · branche '+(+b+1)});
+ const historical=hist?{rows:hist.length,autonomous:hist.filter(r=>r.independent===true).length,unclassified:hist.filter(r=>r.ok===true&&r.independent!==true).length}:null;
+ return {level:v.level+1,realm:levelNames[v.level],place:precisePlace(v,saves,edition),money:v.money,powers:knownPowers,
+ unknownPowers:[...owned].filter(k=>!own(powerNames,k)).length,ore:props(v.ore),art:props(v.art)?.map(([id,n])=>[named(artNames,id,id),n]),weapon:v.weapon?named(weaponNames,v.weapon,'Équipement non identifié'):null,
+ forged:unique(v.forged).filter(k=>own(weaponNames,k)).map(k=>weaponNames[k]),unknownForged:unique(v.forged).filter(k=>!own(weaponNames,k)).length,
+ progress,bosses,quests,secrets:[...secrets,...moreRewards],historyRows:hist?.length??null,historical,
  pedagogicalDay:dates.length?dates.sort().at(-1):null,
  recorded:recognized?{autonomous:recognized.filter(e=>e.outcome==='autonomous').length,assisted:recognized.filter(e=>e.outcome==='assisted').length,error:recognized.filter(e=>e.outcome==='error').length}:null,
- studyCount:object(v.study35State?.cards)?Object.keys(v.study35State.cards).length:null,
- contextAvailable:object(v.context42State),diagnosticAvailable:object(v.diagnostic42State)};
+ studyCount:object(v.study35State?.cards)&&helpers.study?Object.keys(helpers.study.clean(v.study35State).cards).length:null,
+ contextAvailable:object(v.context42State),diagnosticAvailable:object(v.diagnostic42State),program,reviews,
+ // No historical edition persists total playtime or save timestamp. Do not derive either from tick, event dates or index order.
+ lastSavedAt:null,playTimeMs:null,format:v.schema};
 }
-function scan(storage,profiles,saves){
+function scan(storage,profiles,saves,helpers={}){
  if(!storage||typeof storage.getItem!=='function'||!profiles?.readIndex||!saves?.validateTransfer)throw Error('Inventaire non disponible');
  const entries=[],warnings=[];let keys=[];
  // Enumeration is bounded. Only exact known game-key values are subsequently read.
@@ -171,12 +221,13 @@ function scan(storage,profiles,saves){
   else for(let i=0;i<len;i++){const k=storage.key(i);if(typeof k==='string')keys.push(k)}
  }
  for(const edition of editions){
-  let listed=[],indexRaw=null;
+  let listed=[],indexRaw=null,activeRaw=null;
   const get=key=>storage.getItem(edition.prefix+key);
   const allowRead=key=>{if(key!=='academy-profiles-v1')throw Error('Clé index interdite');return get(key)};
   try{indexRaw=get('academy-profiles-v1');if(indexRaw!==null){const p=json(indexRaw);if(!Array.isArray(p)||p.length>MAX_PROFILES)throw Error('Index invalide');const idx=profiles.readIndex({getItem:allowRead});if(idx.raw!==indexRaw)throw Error('Index modifié');listed=idx.profiles.filter(p=>ID.test(p.id));}}
   catch(e){warnings.push(edition.label+' : liste des profils illisible ou modifiée, recherche des sauvegardes directes.');listed=[]}
-  const byId=new Map(listed.map(p=>[p.id,{id:p.id,name:text(p.name,30)||'Profil sans nom',indexed:true}]));
+  try{const raw=get('academy-active-v1');if(typeof raw==='string'&&ID.test(raw)&&listed.some(p=>p.id===raw))activeRaw=raw}catch(e){warnings.push(edition.label+' : profil actif indisponible.')}
+  const byId=new Map(listed.map(p=>[p.id,{id:p.id,name:text(p.name,30)||'Profil sans nom',avatar:avatar(p.avatar),indexed:true}]));
   if(!byId.has('legacy'))byId.set('legacy',{id:'legacy',name:'Mon aventure',indexed:false});
   const base=edition.prefix+'academy-game04-';
   for(const key of keys){if(!key.startsWith(base))continue;const candidate=key.slice(base.length).replace(/-backup$/,'');if(candidate!=='legacy'&&ID.test(candidate)&&!byId.has(candidate)&&byId.size<MAX_PROFILES)byId.set(candidate,{id:candidate,name:'Profil non indexé',indexed:false})}
@@ -189,7 +240,7 @@ function scan(storage,profiles,saves){
     const selected=a||b;let legacy=null;
     if(p.id==='legacy'){try{const raw=get('academy-school02');if(raw!==null){legacy=json(raw);if(!object(legacy))warnings.push(edition.label+' : ancien historique non lisible.')}}catch(e){warnings.push(edition.label+' : ancien historique non lisible.')}}
     // No data mutation, no recovery action, no transfer from scanner.
-    entries.push({name:p.name,source:edition.label,path:a&&selected.compatibility==='save-original'&&(p.indexed||p.id==='legacy')?edition.path:null,indexed:p.indexed||p.id==='legacy',storage:a?'principale':'secours',backupAvailable:!!b,compatibility:selected.compatibility,...describe(selected.v,legacy)});
+    entries.push({name:p.name,avatar:p.avatar??null,active:activeRaw===null?null:activeRaw===p.id,source:edition.label,experimental:edition.prefix!=='',path:a&&selected.compatibility==='save-original'&&(p.indexed||p.id==='legacy')?edition.path:null,indexed:p.indexed||p.id==='legacy',storage:a?'principale':'secours',backupAvailable:!!b,compatibility:selected.compatibility,...describe(selected.v,legacy,saves,edition,helpers)});
    }catch(e){warnings.push(edition.label+' / '+p.name+' : lecture impossible. Aucune modification.')}
   }
  }
