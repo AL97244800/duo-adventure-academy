@@ -65,3 +65,14 @@ test('D44 : manette standard simulée, déplacement spatial, confirmation et ret
  await page.locator('#homeSettings').focus();await press(1);await expect(page.locator('#home44SettingsView')).toBeVisible();await press(0);await expect(page.locator('#home44Main')).toBeVisible();
  expect(trace.errors).toEqual([]);expect(trace.network).toEqual([]);
 });
+
+test('D44 : date-heure réelle de sauvegarde courante, échec quota visible sans masquer la sauvegarde précédente',async({page})=>{
+ const trace=await setup(page);await page.locator('#homePlay').click();await page.locator('#gameMenu').click();
+ await expect(page.locator('#home44Save')).toContainText('Dernière sauvegarde de cette session :');
+ const before=await page.evaluate(k=>localStorage.getItem(k),key);
+ await page.evaluate(k=>{const original=Storage.prototype.setItem;Storage.prototype.setItem=function(name,value){if(name===k)throw new DOMException('Quota fictif','QuotaExceededError');return original.call(this,name,value)}},key);
+ await expect(page.locator('#home44Save')).toHaveText('⚠ Sauvegarde impossible',{timeout:5000});
+ await expect(page.locator('#home44Save')).toHaveAttribute('data-warning','true');
+ expect(await page.evaluate(k=>localStorage.getItem(k),key)).toBe(before);
+ expect(trace.errors).toEqual([]);expect(trace.network).toEqual([]);
+});

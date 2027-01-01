@@ -118,6 +118,10 @@ function organizeMenu44(){
  $('#profileCreate').querySelector('[type=submit]').textContent='Créer ma nouvelle partie';
  profilePanel.setAttribute('role','dialog');profilePanel.setAttribute('aria-modal','true');profilePanel.setAttribute('aria-labelledby','profile44Title');
  showMenu44View('main',false);
+ if(typeof MutationObserver!=='undefined'){
+  const observer=new MutationObserver(()=>{if(homeOpen&&home44View==='main')updateMenu44Summary()});
+  observer.observe($('#saveStatus'),{attributes:true,attributeFilter:['title'],childList:true,characterData:true,subtree:true});
+ }
 }
 function showMenu44View(view,focus=true){
  if(!menu44||!$('#home44Main'))return;
@@ -140,9 +144,9 @@ function updateMenu44Summary(){
  $('#home44Progress').textContent=name+' · '+Math.max(0,team.money)+' pièces · '+accounts[0].owned.size+' acquisitions';
  const play=$('#homePlay'),fresh=$('#homeNewGame'),study=$('#homeAcademy'),state=$('#home44Save');
  play.disabled=storageConflict||recoveryRequired;fresh.disabled=storageConflict;study.disabled=storageConflict||recoveryRequired;
- const warning=play.disabled;
+ const status=$('#saveStatus'),statusWarning=/^⚠/.test(status.textContent.trim()),warning=play.disabled||statusWarning;
  state.dataset.warning=String(warning);
- state.textContent=storageConflict?'Stockage indisponible ou conflit : recharge pour protéger les aventures.':recoveryRequired?'Sauvegarde illisible et protégée : choisis un autre profil ou une nouvelle partie.':$('#saveStatus').title||((profileToken?.primaryRaw||profileToken?.backupRaw)?'Sauvegarde locale présente · heure antérieure inconnue':'Prête à commencer · aucune sauvegarde antérieure.');
+ state.textContent=storageConflict?'Stockage indisponible ou conflit : recharge pour protéger les aventures.':recoveryRequired?'Sauvegarde illisible et protégée : choisis un autre profil ou une nouvelle partie.':statusWarning?status.textContent:status.title||((profileToken?.primaryRaw||profileToken?.backupRaw)?'Sauvegarde locale présente · date et heure antérieures inconnues':'Prête à commencer · aucune sauvegarde antérieure.');
  play.title=warning?state.textContent:'Reprendre le profil actif';
  $('#home44Title').textContent=home44Context==='pause'?'PAUSE · DUO ADVENTURE':'DUO ADVENTURE ACADEMY';
  $('#homePauseActions').hidden=home44Context!=='pause';
@@ -208,6 +212,8 @@ function menu44Capture(e){
   one("if(metroMode&&!$('#metroPrototypeNotice'))","if(!menu44&&metroMode&&!$('#metroPrototypeNotice'))");
   one("$('#shop').setAttribute('aria-label',$('#shop').textContent);}","$('#shop').setAttribute('aria-label',$('#shop').textContent);if(menu44){showMenu44View('main',false);(($('#homePlay').disabled)?$('#homeNewGame'):$('#homePlay')).focus({preventScroll:true})}}");
   one("function closeHome(){homeOpen=false;","function closeHome(){if(menu44)home44Started=true;homeOpen=false;");
+  // The actual write succeeded; date/time reflect this local session only.
+  one("$('#saveStatus').title='Dernière sauvegarde : '+new Date().toLocaleTimeString();","$('#saveStatus').title=menu44?'Dernière sauvegarde de cette session : '+new Date().toLocaleString('fr-FR'):'Dernière sauvegarde : '+new Date().toLocaleTimeString();");
   // Keep the old implementation for all historical editions; mount only D44.
   one("if(janCurriculum&&$('#homeParentGroup'))$('#homeParentGroup').append($('#jan15ParentButton'));if(!devMode&&!new URLSearchParams(location.search).has('autoplay'))showHome();","if(janCurriculum&&$('#homeParentGroup'))$('#homeParentGroup').append($('#jan15ParentButton'));if(menu44){organizeMenu44();root.addEventListener('keydown',menu44Capture,true)}if((menu44||!devMode)&&!new URLSearchParams(location.search).has('autoplay'))showHome('main');");
   // Existing prologue is mounted after home; move its trigger into Help.
