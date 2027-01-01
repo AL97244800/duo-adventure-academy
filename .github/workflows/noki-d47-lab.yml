@@ -1,0 +1,37 @@
+name: D47 D48 intégration Laboratoire
+on:
+  push:
+    branches: [noki-d47-lab]
+permissions:
+  contents: read
+jobs:
+  integration:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --ignore-scripts --no-audit --no-fund
+      - run: npm test && node --test tests/comparison47.test.cjs tests/remediation47.test.cjs tests/lab44-snapshot.test.cjs
+      - run: node tools/build-lab47.cjs /tmp/lab47-output
+      - run: sha256sum /tmp/lab47-output/index.html /tmp/lab47-output/jeu-test.html && git hash-object /tmp/lab47-output/index.html /tmp/lab47-output/jeu-test.html
+      - run: npx playwright install --with-deps chromium
+      - run: npx playwright test tests/d47-runtime.spec.cjs tests/comparison47.spec.cjs tests/lab44-isolation.spec.cjs --workers=2
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lab47-exact
+          path: /tmp/lab47-output
+          retention-days: 7
+  regression:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --ignore-scripts --no-audit --no-fund
+      - run: npx playwright install --with-deps chromium
+      - run: npx playwright test --workers=2 --grep-invert 'D47|D48'
