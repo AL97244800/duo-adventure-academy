@@ -1,0 +1,37 @@
+name: D44 intégration Laboratoire
+on:
+  push:
+    branches: [noki-d44-lab]
+permissions:
+  contents: read
+jobs:
+  integration:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --ignore-scripts --no-audit --no-fund
+      - run: npm test && node --test tests/lab44-snapshot.test.cjs
+      - run: node tools/build-lab44.cjs /tmp/lab44-output
+      - run: sha256sum /tmp/lab44-output/index.html /tmp/lab44-output/jeu-test.html && git hash-object /tmp/lab44-output/index.html /tmp/lab44-output/jeu-test.html
+      - run: npx playwright install --with-deps chromium
+      - run: npx playwright test tests/menu44.spec.cjs tests/d44-adventure.spec.cjs tests/settings44.spec.cjs tests/lab44-isolation.spec.cjs --workers=2
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lab44-exact
+          path: /tmp/lab44-output
+          retention-days: 7
+  regression:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 16
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --ignore-scripts --no-audit --no-fund
+      - run: npx playwright install --with-deps chromium
+      - run: npx playwright test --workers=2 --grep-invert 'D44|Six catégories et retour|Réglages réels|Grimoire : mêmes widgets|Manette standard simulée'
