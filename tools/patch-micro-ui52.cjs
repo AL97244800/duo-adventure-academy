@@ -69,7 +69,7 @@ function micro52Guide(){
 `);
  edit('janUpdatePlan();const day=janDay();\n const poolDay=',`janUpdatePlan();const day=janDay();
  if(micro52&&study35Mode==='practice'){
-  const picked=micro52Policy.next({...janProgramArgs(),history:schoolHistory,events:janEvents,state:study35State,now:Date.now(),day,seen:janSession,previousId:schoolCard?.id,deferredIds:micro52Deferred,includeReserved:$('#jan15All').checked});
+  const picked=micro52Policy.next({...janProgramArgs(),history:schoolHistory,events:janEvents,state:study35State,now:Date.now(),day,seen:janSession,previousId:schoolCard?.id,deferredIds:micro52Deferred,includeReserved:$('#jan15All').checked,plumeObjective:!has(0,'jump')&&!janGoalReady()});
   micro52Stage=picked?.stage||'diagnostic';const card=picked?.card||null;if(card&&!janSession.includes(card.id))janSession.push(card.id);janShowCard(card);return;
  }
  const poolDay=`);
