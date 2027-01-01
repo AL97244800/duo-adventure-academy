@@ -111,3 +111,6 @@ Aucun composant externe ajouté ni modèle téléchargé; aucun test d'IA ou d'O
 
 ## Complément fondateur : le Parent et l'Aventurier
 Le véritable duo est le parent et l'enfant. Le moteur local est complété par un flux hybride optionnel ChatGPT, initié par le parent à partir d'écrits/dictées/exercices/observations et échéances, avec minimisation, validation/correction/suppression et import versionné de résultats structurés. L'enfant voit des missions positives et son aventure, pas les documents bruts ni les étiquettes d'erreurs. Voir DUO_PARENT_AVENTURIER.md pour le contrat de données et les règles de confidentialité. Aucune transmission automatique, API payante ou dépendance ChatGPT pour jouer. Après aperçu adulte.
+
+## D42 — moteur pédagogique commun
+Le [plan directeur pédagogique D42](PLAN_DIRECTEUR_PEDAGOGIQUE_42.md) fixe le cadre d'unification progressive avec Jan15/D35 : corpus/compétences stables, preuve avec provenance/date/indépendance et formulation, aides et effort/récompenses séparés, diagnostic prudent, synthèse après saturation avant purge et transaction testée, consentement/assentiment et sécurité réelle bloquante. Les [écarts de la matrice](MATRICE_PEDAGOGIQUE_36.md) déterminent les lots. Aucun traitement réel dans les aperçus ni score de maîtrise inventé.

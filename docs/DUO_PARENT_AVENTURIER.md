@@ -166,3 +166,6 @@ Le parent doit pouvoir effectuer le cycle fictif sans manipuler de JSON ni conna
 
 ### 31 décembre — conditions bloquantes avant le réel
 Le modèle de sécurité et les tests négatifs futurs sont détaillés dans [NAL_SECURITE_REEL_31.md](NAL_SECURITE_REEL_31.md). Le jeu ne doit recevoir que des missions minimales autorisées, et l'espace aventure ne doit pas exposer les constats sources ni demander le secret Parent pour jouer. Aucune mise en service réelle à défaut d'origine isolée, frontière d'accès et politique de conservation/suppression démontrées gratuitement. La refonte fictive actuelle ne constitue pas un traitement de données scolaires réelles.
+
+## D40 dans le plan directeur D42
+L'accueil Parent vise cinq entrées : préparer un contrôle, ajouter un travail scolaire (fictif jusqu'aux protections), comprendre, personnaliser, suivre. [Plan D42](PLAN_DIRECTEUR_PEDAGOGIQUE_42.md) et [matrice](MATRICE_PEDAGOGIQUE_36.md) : missions coopératives papier/oral, participation distincte d'une preuve, validation parentale des hypothèses, assentiment enfant, sécurité réelle NAL31 impérative avant analyse de copies. Pas d'API payante ni transmission automatique. Le lot 1 ne dépend pas de cet approfondissement.
