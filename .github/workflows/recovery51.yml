@@ -1,0 +1,28 @@
+name: D51 cartes compactes
+on:
+  push:
+    branches: [noki-d51-recovery-cards]
+jobs:
+  recovery51:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          git rev-parse HEAD
+          sha256sum tools/recovery43.html
+          git fetch --depth=1 origin d164eb0de37d383a4158099d07a53482b7aa841c
+          git show FETCH_HEAD:aventurier/index.html > /tmp/d51-before.html
+          test "$(git hash-object /tmp/d51-before.html)" = 9a2a6822b8852977af36afcf1bed3578faa3fec2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --ignore-scripts --no-audit --no-fund
+      - run: npx playwright install --with-deps chromium
+      - run: npx playwright test tests/recovery43.spec.cjs tests/recovery45.spec.cjs tests/recovery51.spec.cjs --workers=1 --reporter=list
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: D51-comparatifs-fictifs
+          path: test-results/**/d51-*.png
+          retention-days: 7

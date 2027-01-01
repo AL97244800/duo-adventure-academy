@@ -8,6 +8,41 @@ const editions=Object.freeze([
     "sha": "168bb58576f1047fc7a2c563f6a092ff7b2e8af9"
   },
   {
+    "label": "Jalon 0.6.3",
+    "prefix": "academy-jalon06:",
+    "path": "../test-jalon-06/",
+    "sha": "b4adada9f9d13ecfbc83e4bcf8fcf1010131d0f8",
+    "sourceVersion": "0.6.3"
+  },
+  {
+    "label": "Progression 0.6.5",
+    "prefix": "academy-progression065:",
+    "path": "../test-progression/",
+    "sha": "5ba2f90f0aedd6e1422d8c2bd0c53fa0ec66863c",
+    "sourceVersion": "0.6.5"
+  },
+  {
+    "label": "Progression 0.6.8",
+    "prefix": "academy-progression068:",
+    "path": "../test-progression-068/",
+    "sha": "1d7a1f3f75ef5bffef171ba82966c92fc58fd84e",
+    "sourceVersion": "0.6.8"
+  },
+  {
+    "label": "Joy-Con 0.7a",
+    "prefix": "academy-joycon069:",
+    "path": "../test-joycon/",
+    "sha": "438a526ce5e9f0c9936c74bdd3b1560f2af1f7f8",
+    "sourceVersion": "0.7a"
+  },
+  {
+    "label": "Metroidvania 0.7p",
+    "prefix": "academy-metroidvania07:",
+    "path": "../test-metroidvania-07/",
+    "sha": "c1a04b38168abf4caf5272c42d2fef5b3e3866c8",
+    "sourceVersion": "0.7p"
+  },
+  {
     "label": "Forêt — aperçu 01",
     "prefix": "academy-preview:foret-adulte-01:play:",
     "path": "../test-foret-adulte-01/",
@@ -171,7 +206,26 @@ function precisePlace(v,saves,edition){
  if(![1,2].includes(w.graphRev)||typeof id!=='string'||!own(roomBounds,id))return null;
  const [min,max]=roomBounds[id];return x>=min&&x<max?roomNames[id]:null;
 }
-function describe(v,legacy,saves,edition,helpers){
+// Métadonnées de sauvegarde : une édition doit avoir été ajoutée à la liste
+// avec un écrivain D51 vérifié (SHA du HTML publié + namespace + identifiant).
+// Aucune des 26 éditions historiques n'en dispose. Un champ ajouté à un
+// ancien JSON, un résultat pédagogique ou une heure locale de lecture ne
+// peuvent jamais devenir une date de sauvegarde reconnue.
+function extractMetadata(v,edition,profileId,helpers={}){
+ const none={lastSavedAt:null,playTimeMs:null,observedPlayMs:null};
+ if(!edition||edition.meta51Writer!=='daa-d51-v1'||typeof edition.meta51Edition!=='string'||!edition.meta51Edition||typeof edition.sha!=='string'||!/^[a-f0-9]{40}$/.test(edition.sha)||typeof edition.prefix!=='string'||edition.prefix.includes(':dev:')||typeof helpers.meta51?.validate!=='function')return none;
+ const expectedPrefix=edition.meta51Edition==='root'?'':'academy-preview:'+edition.meta51Edition+':play:';if(edition.prefix!==expectedPrefix)return none;
+ try{
+  const verified=helpers.meta51.validate(v.saveMeta51,{profileId,sourceKind:'play',edition:edition.meta51Edition});
+  if(!verified||verified.writer!=='daa-d51-v1'||verified.profileId!==profileId||verified.sourceKind!=='play'||verified.edition!==edition.meta51Edition)return none;
+  const stamp=verified.lastSavedAt;
+  // Deux garde-fous supplémentaires à l'affichage, sans inventer d'heure.
+  const date=typeof stamp==='string'&&Number.isFinite(Date.parse(stamp))&&new Date(stamp).toISOString()===stamp?stamp:null;
+  const observed=Number.isSafeInteger(verified.observedPlayMs)&&verified.observedPlayMs>=0?verified.observedPlayMs:null;
+  return {lastSavedAt:date,playTimeMs:verified.playTimeComplete===true?observed:null,observedPlayMs:observed};
+ }catch(e){return none}
+}
+function describe(v,legacy,saves,edition,helpers,profileId){
  const h=object(v.history)?v.history:null;
  const merged=h&&object(legacy)?{...legacy,...h}:h;
  const hist=merged?Object.values(merged).filter(r=>object(r)&&typeof r.ok==='boolean'&&Number.isSafeInteger(r.tries)&&r.tries>=0):null;
@@ -193,7 +247,7 @@ function describe(v,legacy,saves,edition,helpers){
  if(v.climb)knownPowers.push(powerNames.climb);
  const metro=edition.prefix==='academy-preview:metro31-s3-slice3:play:';
  const progress=levelNames.map((name,i)=>({name,level:i+1,finished:reward.has('cleared:'+i),visited:reward.has('visited:'+i)||v.level===i,
-  unlocked:edition.prefix!==''&&(i===0||(edition.prefix==='academy-preview:metro31-s3-slice3:play:'?i===1&&reward.has('cleared:0')&&owned.has('jump'):reward.has('cleared:'+(i-1))&&owned.has(requirements[i-1])))})).filter(l=>(!metro||l.level<=2)&&(l.finished||l.visited||l.unlocked));
+  unlocked:edition.prefix!==''&&edition.sourceVersion!=='0.6.3'&&(i===0||(edition.prefix==='academy-preview:metro31-s3-slice3:play:'?i===1&&reward.has('cleared:0')&&owned.has('jump'):reward.has('cleared:'+(i-1))&&owned.has(requirements[i-1])))})).filter(l=>(!metro||l.level<=2)&&(l.finished||l.visited||l.unlocked));
  const bosses=[];if(reward.has('forest:donjon:guardian'))bosses.push('Gardien des racines');
  for(const [i,name] of [[3,'Titan de glace'],[5,'Gardien des lianes'],[9,'Seigneur des ombres']])if(!metro&&(reward.has(i)||reward.has('cleared:'+i)))bosses.push(name);
  const questNames={0:'Lys, herboriste',1:'Sahir, cartographe',2:'Neva, archiviste',4:'Mousse, botaniste',6:'Brann, forgeron',7:'Aëla, messagère',8:'Ombrel, veilleur'};
@@ -211,7 +265,7 @@ function describe(v,legacy,saves,edition,helpers){
  studyCount:object(v.study35State?.cards)&&helpers.study?Object.keys(helpers.study.clean(v.study35State).cards).length:null,
  contextAvailable:object(v.context42State),diagnosticAvailable:object(v.diagnostic42State),program,reviews,
  // No historical edition persists total playtime or save timestamp. Do not derive either from tick, event dates or index order.
- lastSavedAt:null,playTimeMs:null,format:v.schema};
+ ...extractMetadata(v,edition,profileId,helpers),format:v.schema};
 }
 function scan(storage,profiles,saves,helpers={}){
  if(!storage||typeof storage.getItem!=='function'||!profiles?.readIndex||!saves?.validateTransfer)throw Error('Inventaire non disponible');
@@ -241,11 +295,11 @@ function scan(storage,profiles,saves,helpers={}){
     const selected=a||b;let legacy=null;
     if(p.id==='legacy'){try{const raw=get('academy-school02');if(raw!==null){legacy=json(raw);if(!object(legacy))warnings.push(edition.label+' : ancien historique non lisible.')}}catch(e){warnings.push(edition.label+' : ancien historique non lisible.')}}
     // No data mutation, no recovery action, no transfer from scanner.
-    entries.push({name:p.name,avatar:p.avatar??null,active:activeDefault&&p.id==='legacy'&&!!a?true:activeRaw===null?null:activeRaw===p.id,activeDefault:activeDefault&&p.id==='legacy'&&!!a,source:edition.label,experimental:edition.prefix!=='',path:a&&indexOkay&&selected.compatibility==='save-original'&&!(edition.prefix==='academy-preview:metro31-s3-slice3:play:'&&selected.v.level>1)&&(p.indexed||p.id==='legacy')?edition.path:null,indexed:p.indexed||p.id==='legacy',storage:a?'principale':'secours',backupAvailable:!!b,compatibility:selected.compatibility,...describe(selected.v,legacy,saves,edition,helpers)});
+    entries.push({name:p.name,avatar:p.avatar??null,active:activeDefault&&p.id==='legacy'&&!!a?true:activeRaw===null?null:activeRaw===p.id,activeDefault:activeDefault&&p.id==='legacy'&&!!a,source:edition.label,experimental:edition.prefix!=='',path:a&&indexOkay&&selected.compatibility==='save-original'&&!(edition.prefix==='academy-preview:metro31-s3-slice3:play:'&&selected.v.level>1)&&(p.indexed||p.id==='legacy')?edition.path:null,indexed:p.indexed||p.id==='legacy',storage:a?'principale':'secours',backupAvailable:!!b,compatibility:selected.compatibility,...describe(selected.v,legacy,saves,edition,helpers,p.id)});
    }catch(e){warnings.push(edition.label+' / '+p.name+' : lecture impossible. Aucune modification.')}
   }
  }
  return {entries,warnings,editions:editions.length};
 }
-return Object.freeze({editions,scan});
+return Object.freeze({editions,scan,extractMetadata});
 });
