@@ -1,0 +1,18 @@
+Duo Adventure Academy — Académie de conjugaison 02 (D39 / D42)
+Aperçu pédagogique isolé. Validation adulte sur le matériel de l'enfant avant usage.
+
+Priorité : quatre verbes du contrôle du 15 janvier (cueillir, tenir, voir, recevoir), toutes les formes sélectionnées accessibles par défaut, sans réserver des formes au détriment de l'apprentissage.
+Noki → Ma mission du jour (suggestions facultatives 5, 10, 15 ou 25 minutes), Apprendre, Mémoriser, Réviser, Me mettre à l'épreuve, Mon programme. S'entraîner librement reste accessible. Les aides sont adaptées à la carte réellement travaillée et comptent comme accompagnées.
+La Plume : objectif d'entraînement distinct du programme libre et du prix de 20 pièces. Les conditions de diversité sont visibles ; aucun pourcentage de maîtrise scolaire. Un pouvoir déjà acquis demeure acquis. 
+Menu → Espace Parent → Préparer un contrôle : objectifs, programme, bilan local. Aucune entrée de copie scolaire réelle dans cet aperçu.
+Les contrôles contextualisés renouvelables, bonus espacés, diagnostic morphologique et usages des temps sont testés en laboratoire, pas encore activés dans cette édition. La reprise des contrôles D35 reste disponible.
+
+Pour reprendre une partie d'Académie01, Défis01 ou de Conjugaison du 15 janvier :
+1. Fermer l'ancienne édition sans effacer les données.
+2. Sur le même appareil et navigateur, ouvrir Académie02.
+3. Menu > Espace Parent > Copier une aventure de l'édition précédente. Choisir l'édition source, puis rechercher et confirmer la copie.
+4. Retour au menu > Profils, puis choisir la nouvelle copie. Original intact ; pas de synchronisation. Copie du jeu et des preuves de conjugaison, pas des coffres/journaux NAL séparés.
+Si aucune copie n'est proposée, continuer l'ancienne édition ; ne rien effacer.
+
+Test adulte : choisir un programme/temps, demander une aide cohérente, répondre, vérifier la progression et la distinction achat/objectif, ouvrir une mission 5 min, relancer et contrôler les acquis. Vérifier la lisibilité et la saisie sur le clavier réel. Chromium et WPE Linux ne valident pas Safari iPhone réel.
+Pseudonyme, aucune copie scolaire réelle ou donnée personnelle. Pas de transmission externe, aucune authentification Parent, QR/transfert externes désactivés. Namespace conjugaison-defis-academie-02. Anciennes éditions et stable préservées. Budget supplémentaire : 0 €.
