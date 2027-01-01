@@ -72,6 +72,9 @@ function lab44Init(e){
 window.addEventListener('message',lab44Init);
 parent.postMessage({type:'lab44-ready'},origin);
 })();`);
+ // A sandbox without allow-modals cannot show the old prompt/confirm.
+ // Expose an honest disabled state instead of silently ignoring those actions.
+ replaceOnce("for(const row of $('#profileList').children)for(const button of [...row.children].slice(1))button.hidden=!manage;","if(manage)$('#profile44Intro').textContent='Renommer ou supprimer un profil individuel : non disponible dans le Laboratoire. Les données fictives peuvent être effacées via Réinitialiser le test.';for(const row of $('#profileList').children)for(const button of [...row.children].slice(1)){button.hidden=!manage;button.disabled=true;button.title='Non disponible dans le Laboratoire';}");
  // Move the existing Dev tools into the dedicated submenu, but remove their
  // direct reset link: explicit reset is owned by the host and discards RAM.
  replaceOnce('root.prepend(panel);}',"panel.id='lab44LegacyTools';exit.remove();document.querySelector('#home44LabGroup').append(panel);}");

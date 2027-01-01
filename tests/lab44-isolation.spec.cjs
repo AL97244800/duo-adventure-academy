@@ -39,10 +39,12 @@ test('D44 origine opaque, jeu D42 réel, profils fictifs, erreurs, pouvoirs, res
  let freshInfo=JSON.parse(await newProfile.locator('#lab43Status').innerText());
  expect(freshInfo.errors).toBe(0);expect(freshInfo.powers).toBeLessThan(info.expected);
  await newProfile.locator('#home44Back').click();await newProfile.locator('#homeProfiles').click();
- await newProfile.locator('#profileList button').filter({hasText:'Mon aventure'}).click();
+ await newProfile.locator('#profile44Manage').click();await expect(newProfile.locator('#profile44Intro')).toContainText('non disponible dans le Laboratoire');await expect(newProfile.locator('#profile44Intro')).toContainText('Réinitialiser le test');
+ await expect(newProfile.getByRole('button',{name:'Renommer',exact:true})).toHaveCount(2);for(const button of await newProfile.getByRole('button',{name:'Renommer',exact:true}).all())await expect(button).toBeDisabled();
+ await newProfile.locator('#profile44BackChoose').click();await newProfile.locator('#profileList button').filter({hasText:'Mon aventure'}).click();
  await expect(page.frameLocator('#laboratoire').locator('#homeProfile')).toContainText('Mon aventure',{timeout:15000});
  expect(newProfile.isDetached()).toBe(true);
- const returned=find();await returned.locator('#homeLabNav').click();await returned.locator('#lab43Stats').click();freshInfo=JSON.parse(await returned.locator('#lab43Status').innerText());
+ const returned=find();await returned.locator('#homeProfiles').click();await returned.locator('#profile44Manage').click();await expect(returned.getByRole('button',{name:'Supprimer',exact:true})).toBeDisabled();await returned.locator('#profileClose').click();await returned.locator('#homeLabNav').click();await returned.locator('#lab43Stats').click();freshInfo=JSON.parse(await returned.locator('#lab43Status').innerText());
  expect(freshInfo.errors).toBe(100);expect(freshInfo.powers).toBe(info.expected);expect(freshInfo.coins).toBe(999);
 
  expect(await actor.evaluate(()=>Object.fromEntries(Object.keys(localStorage).sort().map(k=>[k,localStorage.getItem(k)])))).toEqual(before);
