@@ -1,0 +1,6 @@
+Duo Adventure Academy — Académie de conjugaison 03, aperçu expérimental.
+Objectif scolaire : cueillir, tenir, voir, recevoir ; échéance du 15 janvier 2027.
+Pour le parent : vérifier le confort de saisie, une correction, rechargement et bilan avant de laisser l'enfant pratiquer. Utiliser un pseudonyme ; ne pas importer de vrais travaux scolaires ou données personnelles.
+Le nouveau contrôle en contexte propose 392 formulations (deux pour chaque forme prioritaire). Les contrôles sont sans aide pendant l'épreuve, les corrections après. Une formulation nouvelle n'atteste pas à elle seule une maîtrise durable.
+Pour reprendre une aventure : sur le même appareil et navigateur, fermer l'ancienne édition ; Espace Parent > Copier une aventure de l'édition précédente > Académie de conjugaison 02 (ou édition antérieure), rechercher, choisir, confirmer, puis sélectionner la copie dans Profils. L'original reste intact, les copies ne sont pas synchronisées. Ce transfert ne concerne pas les journaux NAL ni les préférences séparées.
+Namespace : academy-preview:conjugaison-defis-academie-03:play: (jeu) / dev: (développement). Cet aperçu n'écrase pas la version stable ou les autres éditions. Un namespace n'est pas une barrière de confidentialité entre pages de même origine ; aucune donnée scolaire réelle. QR et transfert externe restent désactivés.
