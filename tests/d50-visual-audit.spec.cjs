@@ -193,3 +193,30 @@ test('D50 actual Chrome 125s wall-clock software-render soak',async()=>{
  const elapsed=Date.now()-start,frames=throughReload+await page.evaluate(()=>window.__d50FrameTotal);console.log('D50_REAL_SOAK '+JSON.stringify({elapsedMs:elapsed,iterations,transitions,reloaded,frames}));expect(elapsed).toBeGreaterThanOrEqual(125000);expect(reloaded).toBe(true);expect(transitions).toBeGreaterThan(0);await clean(p);
  }finally{await p.ctx.close()}
 });
+
+test('D50 WebKit real-time repeated natural respawn',async()=>{
+ test.skip(browserKind!=='webkit','Focused real-time WebKit rerun');test.setTimeout(180000);
+ const p=await setup('combined',fixture,true),page=p.page;
+ async function actualSample(label){
+  await page.evaluate(color=>{window.__d50Metrics=[];window.__d50Capture=true;window.__d50Poison=color},PINK);
+  await page.waitForTimeout(140);const m=await page.evaluate(()=>window.__d50Metrics.at(-1));expect(m,label).toBeTruthy();console.log('D50_WEBKIT_REAL '+JSON.stringify({label,...m}));
+  expect(m.sentinel).toBe(0);expect(m.notOpaque).toBe(0);expect(m.after.depth).toBe(0);return m
+ }
+ try{
+ const before=await save(page);
+ for(let round=1;round<=2;round++){
+  let reached=false;
+  for(let fall=0;fall<8;fall++){
+   if((await read(page)).hero.dead){reached=true;break}
+   await page.locator('#duo11>canvas').focus();await page.keyboard.down('d');
+   try{for(let i=0;i<80;i++){await page.waitForTimeout(70);const s=await read(page);if(s.hero.x>=630||s.hero.dead||s.hero.y>470)break}}finally{await page.keyboard.up('d')}
+   await page.waitForTimeout(700);const s=await read(page);console.log('D50_WEBKIT_FALL '+JSON.stringify({round,fall,state:s}));if(s.hero.dead){reached=true;break}
+  }
+  expect(reached,'normal falls reached death round '+round).toBe(true);
+  const dead=await actualSample('death-'+round);expect(dead.state.hero.hp).toBe(0);expect(dead.texts.some(x=>x.includes('LE HÉROS EST ÉLIMINÉ'))).toBe(true);
+  await page.waitForFunction(()=>window.__d50Read().hero.dead===0,{},{timeout:10000});
+  const alive=await actualSample('respawn-'+round);expect(alive.state.hero.hp).toBe(100);expect(alive.state.hero.dead).toBe(0);expect(alive.texts.some(x=>x.includes('LE HÉROS EST ÉLIMINÉ'))).toBe(false);expect(alive.state.visible==='true'&&/éliminé|reprise dans 3 secondes|retour dans 3 secondes|courage, on recommence/i.test(alive.state.message)).toBe(false);
+ }
+ const after=await save(page);expect(after.owned).toEqual(before.owned);expect(after.history).toEqual(before.history);expect(after.jan15State).toEqual(before.jan15State);await clean(p);
+ }finally{await p.ctx.close()}
+});
