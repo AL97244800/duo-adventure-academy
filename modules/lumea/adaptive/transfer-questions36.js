@@ -100,16 +100,17 @@
   // Séparation intentionnelle : la correction n'est pas dans la fiche de la
   // question. Une UI d'évaluation ne doit l'appeler qu'après le contrôle.
   function correction(variantId){const a=answers.get(variantId);return a?a.expected:null;}
-  function plan({program=verifier.defaultProgram,seen=[],count=24,mode='novel'}={}){
+  function plan({program=verifier.defaultProgram,seen=[],count=24,mode='novel',repeatOffset=0}={}){
    const p=verifier.validateProgram(program);
-   const invalid=!p||!validSeen(seen)||!Number.isInteger(count)||count<1||count>24||!['novel','repeat'].includes(mode);
+   const invalid=!p||!validSeen(seen)||!Number.isInteger(count)||count<1||count>24||!['novel','repeat'].includes(mode)||!Number.isSafeInteger(repeatOffset)||repeatOffset<0;
    const result=(status,selected=[],available=0,formsAvailable=0,unsupportedFamilies=[])=>Object.freeze({status,mode,questions:frozen(selected),available,formsAvailable,requested:count,formulationNovel:selected.length>0&&mode==='novel',ordered:true,unsupportedFamilies:frozen(unsupportedFamilies)});
    if(invalid)return result('invalid');
    const unsupported=[];
    for(const v of p.verbs)for(const t of p.tenses)if(!VERBS.includes(v)||!TENSES.includes(t))unsupported.push(v+'|'+t);
    const scope=questions.filter(q=>p.verbs.includes(q.verb)&&p.tenses.includes(q.tense));
    if(!scope.length)return result('unsupported',[],0,0,unsupported);
-   const used=new Set(seen),pool=scope.filter(q=>mode==='novel'?!used.has(q.variantId):used.has(q.variantId));
+   const used=new Set(seen);let pool=scope.filter(q=>mode==='novel'?!used.has(q.variantId):used.has(q.variantId));
+   if(mode==='repeat'&&pool.length){const offset=repeatOffset%pool.length;pool=[...pool.slice(offset),...pool.slice(0,offset)];}
    const available=pool.length,formsAvailable=new Set(pool.map(q=>q.cardId)).size;
    if(!available)return result(mode==='novel'?'exhausted':'no-repeat',[],0,0,unsupported);
    const selected=[],chosenForms=new Set(),byVerb=new Map(),byTense=new Map(),byFamily=new Map(),byPerson=new Map(),byVariant=new Map();
