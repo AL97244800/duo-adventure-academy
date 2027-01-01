@@ -20,7 +20,7 @@ for(const [width,height,touch] of [[1365,632,false],[390,844,true],[932,393,true
  const id=await s.locator('#schoolQuestion').getAttribute('data-card-id');expect(id).toBeTruthy();
  const answer=await f.evaluate(x=>AcademySchool.cards.find(c=>c.id===x).a,id);
  await s.locator('#schoolAnswer').fill('ERREUR FICTIVE D52');await s.locator('#schoolValidate').click();
- await s.locator('#micro52Guide').click();await expect(s.locator('#micro52GuidePanel')).toBeVisible();
+ await s.locator('#micro52Guide').click();await expect(s.locator('#micro52GuidePanel')).toBeVisible();await expect(s.locator('#micro52ReturnAnswer')).toBeInViewport();await s.locator('#micro52ReturnAnswer').click();await expect(s.locator('#schoolAnswer')).toBeFocused();
  await s.locator('#schoolAnswer').fill(answer);await s.locator('#schoolValidate').click();
  await expect(s.locator('#schoolFeedback')).not.toContainText('+10 points');
  await p.screenshot({path:info.outputPath('micro52.png')});
