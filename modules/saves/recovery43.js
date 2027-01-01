@@ -138,9 +138,14 @@ const day=x=> typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x)&&Number.isFinit
 function props(v){if(!object(v))return null;const out=[];for(const [k,n] of Object.entries(v))if(text(k,80)&&number(n))out.push([k,n]);return out}
 function readProgress(raw,saves){
  if(raw===null)return null;
- try{const v=json(raw);if(!object(v)||v.schema!==2||!number(v.money)||!Number.isInteger(v.level)||v.level<0||v.level>=10)return null;
+ try{const v=json(raw);if(!object(v)||v.schema!==2||!number(v.money)||!Number.isInteger(v.level)||v.level<0||v.level>=10||!['forged','owned','credited'].every(k=>Array.isArray(v[k])&&v[k].length<=6000&&v[k].every(x=>text(x,256)))||!Array.isArray(v.rewards)||v.rewards.length>6000||!v.rewards.every(x=>typeof x==='string'?!!text(x,256):[3,5,9].includes(x))||!['ore','art'].every(k=>object(v[k])&&Object.entries(v[k]).every(([id,n])=>text(id,256)&&number(n)))||!object(v.history)||Object.keys(v.history).length>2000||!Object.values(v.history).every(h=>object(h)&&typeof h.ok==='boolean'&&Number.isSafeInteger(h.tries)&&h.tries>=0)||typeof v.climb!=='boolean'||!(v.weapon===null||text(v.weapon,256))||!(v.world===null||object(v.world)))return null;
   let compatibility='save-original';
-  try{saves.validateTransfer({format:'duo-adventure-academy',version:1,profile:{name:'Inventaire local'},save:v})}catch(e){compatibility='verification-required'}
+  try{const transfer=saves.validateTransfer({format:'duo-adventure-academy',version:1,profile:{name:'Inventaire local'},save:v});if(transfer.save!==v)compatibility='verification-required'}catch(e){compatibility='verification-required'}
+  // Additive pedagogical fields are never normalized here. A malformed envelope must not make a game look safely resumable.
+  if(Object.hasOwn(v,'jan15State')&&(!object(v.jan15State)||!Array.isArray(v.jan15State.events)||!Array.isArray(v.jan15State.seen)))return null;
+  if(Object.hasOwn(v,'study35State')&&(!object(v.study35State)||v.study35State.version!==1||!object(v.study35State.cards)))return null;
+  if(Object.hasOwn(v,'context42State')&&(!object(v.context42State)||v.context42State.version!==1||!Array.isArray(v.context42State.seen)||!object(v.context42State.totals)))return null;
+  if(Object.hasOwn(v,'diagnostic42State')&&(!object(v.diagnostic42State)||v.diagnostic42State.version!==1||!object(v.diagnostic42State.forms)))return null;
   return {v,compatibility}
  }catch(e){return null}
 }
@@ -184,7 +189,7 @@ function scan(storage,profiles,saves){
     const selected=a||b;let legacy=null;
     if(p.id==='legacy'){try{const raw=get('academy-school02');if(raw!==null){legacy=json(raw);if(!object(legacy))warnings.push(edition.label+' : ancien historique non lisible.')}}catch(e){warnings.push(edition.label+' : ancien historique non lisible.')}}
     // No data mutation, no recovery action, no transfer from scanner.
-    entries.push({name:p.name,source:edition.label,path:p.indexed||p.id==='legacy'?edition.path:null,indexed:p.indexed||p.id==='legacy',storage:a?'principale':'secours',backupAvailable:!!b,compatibility:selected.compatibility,...describe(selected.v,legacy)});
+    entries.push({name:p.name,source:edition.label,path:a&&selected.compatibility==='save-original'&&(p.indexed||p.id==='legacy')?edition.path:null,indexed:p.indexed||p.id==='legacy',storage:a?'principale':'secours',backupAvailable:!!b,compatibility:selected.compatibility,...describe(selected.v,legacy)});
    }catch(e){warnings.push(edition.label+' / '+p.name+' : lecture impossible. Aucune modification.')}
   }
  }
