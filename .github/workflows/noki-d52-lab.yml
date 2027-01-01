@@ -1,0 +1,68 @@
+name: D52 Lab microcycles
+on:
+  push:
+    branches: [noki-d52-lab]
+permissions:
+  contents: read
+jobs:
+  focused:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --ignore-scripts --no-audit --no-fund
+      - name: Exact opaque Lab build
+        run: |
+          git rev-parse HEAD
+          node tools/build-lab52.cjs /tmp/noki-lab52
+          sha256sum /tmp/noki-lab52/*.html
+          git hash-object /tmp/noki-lab52/index.html /tmp/noki-lab52/jeu-test.html
+          wc -c /tmp/noki-lab52/*.html
+      - name: Node targeted
+        run: |
+          files=$(find tests -maxdepth 1 -name '*.test.cjs' | grep -Ei '52' | sort)
+          printf '%s\n' "$files"
+          test -n "$files"
+          node --test $files
+      - run: npx playwright install --with-deps chromium webkit
+      - name: D52 browser targeted
+        run: |
+          files=$(find tests -maxdepth 1 -name '*.spec.cjs' | grep -Ei '52' | sort)
+          printf '%s\n' "$files"
+          test -n "$files"
+          npx playwright test $files --workers=1 --output=test-results/d52
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: d52-lab-focused
+          path: |
+            /tmp/noki-lab52
+            test-results
+  regression:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 22
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --ignore-scripts --no-audit --no-fund
+      - name: Prior regessions Node
+        run: |
+          npm test
+          find tests -maxdepth 1 -name '*.test.cjs' | grep -E '(43|44|47|48|49|50|51)\.' | sort | xargs -r node --test
+      - run: npx playwright install --with-deps chromium firefox webkit
+      - name: Prior game, pedagogy, isolation and P0
+        run: |
+          files=$(find tests -maxdepth 1 -name '*.spec.cjs' | grep -Ei '(43|44|47|48|49|50|51|lab|forest|gameplay|profile|touch|controls|camera|shop|plume|reward|jan15|study|context|migration|academy|save|progress)' | grep -v '52' | sort)
+          printf '%s\n' "$files"
+          test -n "$files"
+          npx playwright test $files --workers=3 --output=test-results/regression
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: d52-regression
+          path: test-results
