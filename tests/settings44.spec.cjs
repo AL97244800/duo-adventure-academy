@@ -26,10 +26,14 @@ for(const size of [[1365,632],[844,390],[390,844],[768,1024],[320,568]]){
 test('Réglages réels, mémoire des préférences, Aucune perte de progression et source historique intacte',async({page})=>{
  await page.addInitScript(({prefix})=>{
   const old=window.localStorage;
-  if(!old.getItem('d44-old-sentinel')){old.setItem('d44-old-sentinel','inchangé');old.setItem('academy-preview:conjugaison-defis-academie-02:play:academy-game04','source historique fictive');old.setItem(prefix+'academy-motion-v1','reduce');old.setItem(prefix+'academy-graphics-v1','light')}
+  if(!old.getItem('d44-old-sentinel')){old.setItem('d44-old-sentinel','inchangé');old.setItem('academy-preview:conjugaison-defis-academie-02:play:academy-game04','source historique fictive');old.setItem(prefix+'academy-motion-v1','reduce');old.setItem(prefix+'academy-graphics-v1','light');old.setItem(prefix+'academy-game04',JSON.stringify({schema:2,world:null,level:0,money:15,ore:{},art:{},forged:[],owned:['jump'],weapon:null,climb:false,credited:[],rewards:[],history:{},jan15State:{events:[],seen:[],program:{verbs:['tenir'],tenses:['infinitif passé'],deadline:null,objective:'balanced'}}}))}
  },{prefix});const errors=[];page.on('pageerror',e=>errors.push(e.message));await boot(page);
  const root=page.locator('#duo11'),save=()=>page.evaluate(k=>{window.dispatchEvent(new Event('pagehide'));return JSON.parse(window.localStorage.getItem(k))},prefix+'academy-game04');
- const before=await save();
+ // Enregistrer une vraie tentative erronée puis corrigée, avec le moteur du jeu.
+ await page.locator('#homePlay').click();await page.locator('#noki').click();await page.locator('#study35Activities [data-study35=practice]').click();
+ await expect(page.locator('#schoolQuestion')).toHaveAttribute('data-card-id','tenir|infinitif passé|0');await page.locator('#schoolAnswer').fill('être tenu');await page.locator('#schoolValidate').click();await page.locator('#schoolAnswer').fill('avoir tenu');await page.locator('#schoolValidate').click();
+ await expect(page.locator('#schoolFeedback')).toContainText('+6 points');await page.locator('#schoolClose').click();await page.locator('#gameMenu').click();
+ const before=await save();expect(before.owned).toContain('jump');expect(before.jan15State.events.at(-1).outcome).toBe('assisted');expect(before.history['tenir|infinitif passé|0']).toBeTruthy();
  await open(page,'audio');await expect(panel(page,'audio').locator('#homeAudio')).toContainText('désactivée');await back(page,'audio');
  await open(page,'display');await expect(page.locator('#homeGraphics')).toHaveValue('light');await page.locator('#homeGraphics').selectOption('standard');await expect(root).toHaveAttribute('data-graphics','standard');await back(page,'display');
  await open(page,'controller');await page.locator('#homeRumble').click();await back(page,'controller');
@@ -38,7 +42,7 @@ test('Réglages réels, mémoire des préférences, Aucune perte de progression 
  await open(page,'accessibility');await expect(page.locator('#homeMotion')).toHaveValue('reduce');await page.locator('#homeMotion').selectOption('standard');await expect(root).toHaveAttribute('data-motion','standard');await back(page,'accessibility');
  await open(page,'difficulty');await page.locator('#homeDifficulty').selectOption('expert');await expect(page.locator('#homeDifficultyHint')).toContainText('plus résistants');await back(page,'difficulty');
  const after=await save();
- for(const key of ['money','owned','rewards','schoolHistory','school','janEvents','study35State','context42State','diagnostic42State'])expect(after[key]).toEqual(before[key]);
+ for(const key of ['money','owned','rewards','history','jan15State','credited','study35State','context42State','diagnostic42State'])expect(after[key]).toEqual(before[key]);
  await page.reload();await open(page,'touch');await expect(page.locator('#touchLayout')).toHaveValue('dpad');await expect(page.locator('#touchPref-joystickOpacity')).toHaveValue('65');await expect(page.locator('#touchAction-B')).toHaveValue('r');await back(page,'touch');
  await open(page,'difficulty');await expect(page.locator('#homeDifficulty')).toHaveValue('expert');await back(page,'difficulty');
  const preserved=await page.evaluate(()=>[window.localStorage.getItem('d44-old-sentinel'),window.localStorage.getItem('academy-preview:conjugaison-defis-academie-02:play:academy-game04')]);expect(preserved).toEqual(['inchangé','source historique fictive']);expect(errors).toEqual([])
@@ -54,5 +58,6 @@ test('Grimoire : mêmes widgets, une seule marche arrière par Échap, pas de da
 test('Manette standard simulée : ouvrir et revenir par les boutons de navigation',async({page})=>{
  await page.addInitScript(()=>{window.pad=Array.from({length:17},()=>({pressed:false}));Object.defineProperty(navigator,'getGamepads',{value:()=>[{id:'Manette fictive',mapping:'standard',buttons:window.pad,axes:[0,0]}]})});await boot(page);await page.bringToFront();
  const press=async i=>{await page.evaluate(i=>window.pad[i].pressed=true,i);await page.waitForTimeout(140);await page.evaluate(i=>window.pad[i].pressed=false,i);await page.waitForTimeout(120)};
- await cat(page,'audio').focus();await press(1);await expect(panel(page,'audio')).toBeVisible();await expect(panel(page,'audio').locator('[data-settings44-back]')).toBeFocused();await press(1);await expect(cat(page,'audio')).toBeFocused();await expect(panel(page,'audio')).toBeHidden()
+ for(let i=0;i<30&&!(await cat(page,'audio').evaluate(el=>el===document.activeElement));i++)await press(13);
+ await expect(cat(page,'audio')).toBeFocused();await press(1);await expect(panel(page,'audio')).toBeVisible();await expect(panel(page,'audio').locator('[data-settings44-back]')).toBeFocused();await press(1);await expect(cat(page,'audio')).toBeFocused();await expect(panel(page,'audio')).toBeHidden()
 });
