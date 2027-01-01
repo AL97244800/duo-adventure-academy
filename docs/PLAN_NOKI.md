@@ -101,3 +101,5 @@ Voir [plan directeur D42](PLAN_DIRECTEUR_PEDAGOGIQUE_42.md) et [matrice](MATRICE
 - **Directives 47–49 et P0 50** : [remédiation, espace de travail et rendu](REMEDIATION_47_48_49_RENDU_50.md). Priorité 15 janvier, correction Chrome avant promotion, preuves techniques et humaines distinctes.
 
 - **Directives 43–46–51** : [sauvegardes et affichage adaptatif](SAUVEGARDES_AFFICHAGE_51.md), [étude PWA iOS](PWA_IOS_51.md). P0 D50 reste ouvert ; priorité scolaire 15 janvier et versions préservées.
+
+- **D52 (retour réel du jeune joueur)** : [microcycles adaptatifs et plaisir d’apprendre](MICROCYCLES_52.md). Première tranche au Laboratoire, priorité contrôle du 15 janvier ; D42 unifié, pas de promotion enfant sans validation adulte.
