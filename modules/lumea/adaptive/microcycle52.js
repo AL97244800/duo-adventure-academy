@@ -19,7 +19,7 @@ function build(school,jan15,study35){
   return 'diagnostic';
  }
  function next(args={}){
-  const {events=[],history={},state,now,day,seen=[],previousId=null,deferredIds=[],includeReserved=false}=args;
+  const {events=[],history={},state,now,day,seen=[],previousId=null,deferredIds=[],includeReserved=false,plumeObjective=false}=args;
   const program=scope(args.program);if(!program)return null;
   const plan=jan15.plan(day,program);if(!plan.quantity)return null;
   const summary=study35.summarize({state,events,history,program,now,day});if(!summary.valid)return null;
@@ -43,13 +43,21 @@ function build(school,jan15,study35){
   if(!pool.length)return null;
   const prior=cards.get(previousId),priorTense=typeof previousId==='string'?previousId.split('|')[1]:null,priorFamily=fan(previousId);
   const others=pool.filter(x=>fan(x.cardId)!==priorFamily);if(others.length)pool=others;
+  const plumeVerbs=['cueillir','tenir','voir','recevoir'],goalIds=new Set();
+  if(plumeObjective===true){
+   for(const e of jan15.clean(events)){if(e.day<=day&&e.mode==='practice'&&e.outcome==='autonomous'&&plumeVerbs.includes(cards.get(e.cardId)?.verb))goalIds.add(e.cardId)}
+   for(const [id,c] of cards)if(plumeVerbs.includes(c.verb)&&history&&typeof history==='object'&&Object.hasOwn(history,id)&&history[id]?.jan15Autonomous===true)goalIds.add(id);
+  }
+  const goalVerbs=new Set([...goalIds].map(id=>id.split('|')[0])),goalTenses=new Set([...goalIds].map(id=>id.split('|')[1]));
+  const goalPending=plumeObjective===true&&(goalIds.size<8||goalVerbs.size<4||goalTenses.size<3);
   const score=r=>{
    const due=r.due?40:0,novel=r.status==='unencountered'?25:0;
    // Au début alterner découverte et rappel dû ; limiter l'effet d'une
    // famille abondante sans écarter un rappel réellement en retard.
    const mix=r.due&&session.length%3===2?10:r.status==='unencountered'&&session.length%3===1?10:0;
    const diversity=20*(verbs.get(r.verb)||0)+10*(tenses.get(r.tense)||0)+22*(familySeen.get(fan(r.cardId))||0);
-   return due+novel+mix-diversity-(prior?.verb===r.verb?7:0)-(priorTense===r.tense?5:0);
+   const goal=goalPending&&plumeVerbs.includes(r.verb)?(!goalVerbs.has(r.verb)?45:0)+(goalTenses.size<3&&!goalTenses.has(r.tense)?25:0)+(!goalIds.has(r.cardId)?8:0):0;
+   return due+novel+mix+goal-diversity-(prior?.verb===r.verb?7:0)-(priorTense===r.tense?5:0);
   };
   pool.sort((a,b)=>score(b)-score(a)||cmp(a.reviewDay||'',b.reviewDay||'')||cmp(a.cardId,b.cardId));
   const row=pool[0],phase=stage(row);
