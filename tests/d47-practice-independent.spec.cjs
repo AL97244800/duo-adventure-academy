@@ -48,3 +48,37 @@ test('D47/48 independent raw HTML literal and accepted normalized variant do not
  }finally{await c.close()}
  const c2=await browser.newContext();try{const p=await c2.newPage(),proof=await setup(p);await submit(p,'  AVOIR TENU  ');await expect(p.locator('#comparison47Panel')).toHaveCount(0);const s=await read(p);expect(s.money).toBe(18);expect(s.history[id].independent).toBe(true);await clean(p,proof)}finally{await c2.close()}
 });
+async function chooseProgram(page,verbs){
+ await page.locator('#study35Activities [data-study35=program]').click();
+ const fold=page.locator('#janProgramVerbs').locator('..');
+ await fold.locator('summary').click();
+ for(const v of verbs)await page.locator('#janProgramVerbs input[value="'+v+'"]').check();
+ for(const v of ['tenir','cueillir'])if(!verbs.includes(v))await page.locator('#janProgramVerbs input[value="'+v+'"]').uncheck();
+ await page.locator('#janProgramSave').click();
+}
+test('D48 independent: different hint example is itself a persisted exposure, not a later immediate first-attempt proof',async({page})=>{
+ const proof=await setup(page);await submit(page,'être tenu');await page.locator('#reward34Hint').click();
+ await expect(page.locator('#remediation48Panel')).toContainText('avoir cueilli');await expect(page.locator('#remediation48Panel')).not.toContainText('avoir tenu');
+ const exampleId='cueillir|infinitif passé|0',exposed=await read(page);expect(exposed.study35State.cards[exampleId]).toBeDefined();expect(exposed.jan15State.seen).toContain(exampleId);expect(exposed.history[exampleId]).toBeUndefined();
+ await chooseProgram(page,['cueillir']);await page.locator('#study35Activities [data-study35=practice]').click();await expect(page.locator('#schoolQuestion')).toHaveAttribute('data-card-id',exampleId);await submit(page,'avoir cueilli');
+ const after=await read(page);expect(after.money).toBe(16);expect(after.jan15State.events.at(-1)).toMatchObject({cardId:exampleId,outcome:'assisted'});expect(after.history[exampleId].independent).not.toBe(true);await clean(page,proof)
+});
+test('D48 independent: failed atomic hint persistence does not expose a target or other answer',async({page})=>{
+ const proof=await setup(page);await submit(page,'être tenu');
+ await page.evaluate(k=>{const original=Storage.prototype.setItem;Storage.prototype.setItem=function(name,value){if(name===k)throw new DOMException('fictif','QuotaExceededError');return original.apply(this,arguments)}},key);
+ await page.locator('#reward34Hint').click();await expect(page.locator('#schoolFeedback')).toContainText('Explication non affichée');await expect(page.locator('#remediation48Panel')).toHaveCount(0);await expect(page.locator('#schoolFeedback')).not.toContainText('avoir cueilli');
+ const s=await read(page);expect(s.history[id].reward34.help).toBe('none');expect(s.study35State?.cards['cueillir|infinitif passé|0']).toBeUndefined();expect(s.money).toBe(15);await clean(page,proof)
+});
+test('D47 independent: contextual control keeps raw responses volatile and reveal choice only at end',async({page})=>{
+ const proof=await setup(page);await chooseProgram(page,['tenir','cueillir']);
+ await page.locator('#study35Activities [data-study35=exam]').click();await page.locator('#context42Start').click();
+ const raw1='ZZFICTIF_D47_EXAM_1',raw2='ZZFICTIF_D47_EXAM_2';
+ await page.locator('#context42Answer').fill(raw1);await page.locator('#context42Validate').click();
+ await expect(page.locator('#context42Answer')).toBeVisible();await expect(page.locator('#comparison47ExamChoices')).toHaveCount(0);await expect(page.locator('#context42Panel')).not.toContainText(raw1);expect(JSON.stringify(await read(page))).not.toContain(raw1);
+ await page.locator('#context42Answer').fill(raw2);await page.locator('#context42Validate').click();
+ await expect(page.locator('#comparison47ExamChoices button')).toHaveCount(2);await expect(page.locator('#context42Panel')).not.toContainText(raw1);await expect(page.locator('#context42Panel')).not.toContainText(raw2);
+ const before=await read(page);expect(before.money).toBe(15);expect(before.context42State.totals.novel.incorrect).toBe(2);expect(JSON.stringify(before)).not.toContain(raw2);expect(before.history).toEqual({});
+ await page.locator('#correction47Exam-0').click();const panel=page.locator('#comparison47ExamPanel');expect(await panel.locator('.d47-sr-only p').first().textContent()).toBe('Ta réponse exacte : '+raw1);
+ const revealed=await read(page);expect(revealed.money).toBe(15);expect(revealed.context42State).toEqual(before.context42State);expect(revealed.history).toEqual(before.history);expect(Object.keys(revealed.study35State.cards)).toHaveLength(1);
+ await page.reload();await expect(page.locator('#comparison47ExamChoices')).toHaveCount(0);expect(JSON.stringify(await read(page))).not.toContain(raw1);expect(JSON.stringify(await read(page))).not.toContain(raw2);await clean(page,proof)
+});
