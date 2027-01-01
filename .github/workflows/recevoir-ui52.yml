@@ -1,0 +1,23 @@
+name: D52 Forge recevoir opaque UI
+on:
+  push:
+    branches: [noki-d52-recevoir-ui]
+permissions:
+  contents: read
+jobs:
+  forge:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --ignore-scripts --no-audit --no-fund
+      - run: npx playwright install --with-deps chromium
+      - run: npx playwright test tests/recevoir-ui52.spec.cjs --workers=1 --reporter=list
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: recevoir-ui52-captures
+          path: test-results/

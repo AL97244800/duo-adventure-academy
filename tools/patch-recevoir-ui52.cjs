@@ -9,7 +9,7 @@ function recevoir52Target(){return recevoir52&&schoolCard?.verb==='recevoir'&&sc
 function recevoir52Open(){if(!recevoir52Controller)return false;return recevoir52Controller.open(recevoir52Target()?schoolCard.id:null);}
 `);
  edit("$('#schoolExercise').append(host);}","$('#schoolExercise').append(host);if(recevoir52)host.append(micro52Button('recevoir52FromPractice','Forge · recevoir au futur',recevoir52Open));}");
- edit("if(guide.textContent!==label)guide.textContent=label;","const caption=recevoir52Target()?'Forge · apprendre recevoir au futur':label;if(guide.textContent!==caption)guide.textContent=caption;");
+ edit("if(guide.textContent!==label)guide.textContent=label;","const caption=recevoir52Target()?'Forge · apprendre recevoir au futur':label;if(guide.textContent!==caption)guide.textContent=caption;if(recevoir52&&$('#recevoir52FromPractice'))$('#recevoir52FromPractice').hidden=!recevoir52Target();");
  edit("guide.disabled=exhausted;","guide.disabled=recevoir52Target()?false:exhausted;");
  edit("function micro52Guide(){\n if(!micro52Active()||storageConflict||recoveryRequired)return;","function micro52Guide(){\n if(!micro52Active()||storageConflict||recoveryRequired)return;\n if(recevoir52Target()){recevoir52Open();return;}");
  edit("function remediation48Hint(){","function remediation48Hint(){\n if(recevoir52Target()){recevoir52Open();return true;}");

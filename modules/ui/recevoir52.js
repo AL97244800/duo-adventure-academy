@@ -42,12 +42,12 @@ function mount({panel,model,persist,canOpen,exit}){
 #recevoir52View :focus-visible{outline:3px solid #ffdc83;outline-offset:2px}
 `;document.head.append(style);
  let active=false,session=null,phase='',current=null,variant=0,attempt=0;
- const newSession=()=>({index:0,correct:0,written:0,skipped:0});
+ const newSession=()=>({index:0,correctIds:new Set(),written:0,skipped:0,resuming:false});
  function valid(){return active&&canOpen()}
  function mark(data){if(!valid()||!data||data.cardId!==current.id)return false;const ids=[...new Set([current.id,...(Array.isArray(data.exposedCardIds)?data.exposedCardIds:[])])];return persist(ids,current.id);}
  function frame(stage,title){
   phase=stage;view.dataset.phase=stage;view.replaceChildren();
-  const header=element('div','recevoir52-header'),heading=element('div','recevoir52-title','Forge des terminaisons · recevoir'),count=element('small','recevoir52-count',session.index+1+' / 6 · '+title);heading.append(count);
+  const header=element('div','recevoir52-header'),heading=element('div','recevoir52-title','Forge des terminaisons · recevoir'),count=element('small','recevoir52-count',(current?'Sujet : '+current.pronoun+' · ':'')+title);heading.append(count);if(session.correctIds.size)heading.append(element('small','recevoir52-count',session.correctIds.size+' forme'+(session.correctIds.size===1?' retrouvée':'s retrouvées')+' après apprentissage'));
   header.append(heading,button('recevoir52Exit','Retour au jeu',()=>{dismiss();exit()},'recevoir52-secondary'));view.append(header);
   const card=element('div','recevoir52-card'),footer=element('div','recevoir52-footer');view.append(card,footer);
   const status=element('small','recevoir52-note','Prototype fictif · aucun point, pièce ou preuve de maîtrise ajouté.');footer.append(status);
@@ -59,13 +59,13 @@ function mount({panel,model,persist,canOpen,exit}){
  function parts(radical,ending,empty=false){const box=element('div','recevoir52-forge');const part=(kind,label,value)=>{const el=element('div','recevoir52-block recevoir52-'+kind);el.append(element('strong',null,value),element('small',null,label));return el};box.append(part('radical','Radical',radical),part(empty?'empty':'ending','Terminaison',empty?'?':ending));return box;}
  function failure(){const {card,footer}=frame('blocked','Pause');const title=h(card,'Atelier suspendu');card.append(element('p',null,'La consultation n’a pas pu être enregistrée. Aucun modèle n’est affiché et rien n’est crédité.'));primary(footer,'Retour au jeu',()=>{dismiss();exit()});focus(title)}
  function lesson(){
-  if(!valid())return;current=model.cards[session.index];variant=0;attempt=0;const data=model.lesson(current.id);if(!mark(data)){failure();return}
+  if(!valid())return;current=model.cards[session.index];variant=0;attempt=0;const data=model.lesson(current.id);if(!data||!mark({...data,exposedCardIds:[...data.exposedCardIds,...model.cards.map(c=>c.id)]})){failure();return}
   const {card,footer}=frame('lesson','1 · Découvrir');const title=h(card,'Fabrique le futur');
-  card.append(element('div','recevoir52-person',data.pronoun),parts(data.radical,data.ending),element('p',null,data.rule),element('p',null,'Pour « '+data.pronoun+' », la terminaison est -'+data.ending+'.'),element('p',null,data.example));
+  card.append(element('div','recevoir52-person',data.pronoun),parts(data.radical,data.ending),element('p',null,'Pour « '+data.pronoun+' », la terminaison est -'+data.ending+'. Garde recevr- sans cédille.'),element('p',null,data.example));
   // The contrast is explicitly taught, only on the worked lesson screen.
   if(data.contrast&&current.pronoun==='je'){card.append(element('p','recevoir52-note','Nous recevrons → je recevrai : même radical recevr-, mais -ons devient -ai.'))}
   card.append(element('p','recevoir52-note','Terminaisons du futur : -ai · -as · -a · -ons · -ez · -ont.'));
-  primary(footer,'À moi de forger',forge);choosePerson(footer);focus(title);
+  primary(footer,'À moi de forger',forge);choosePerson(footer);if(session.resuming){footer.append(element('small','recevoir52-note','Sujet repris depuis le modèle ; bilan de séance conservé.'));session.resuming=false;}focus(title);
  }
  function choosePerson(footer){
   const details=element('details'),summary=element('summary',null,'Choisir une autre personne');details.append(summary);
@@ -74,7 +74,7 @@ function mount({panel,model,persist,canOpen,exit}){
   details.append(choices);footer.append(details);
  }
  function forge(){
-  if(!valid())return;const data=model.activity(current.id,'recognize',{variant});if(!data){failure();return}const contrastId=model.cards.find(c=>c.pronoun==='nous')?.id;const teaching=current.pronoun==='je'&&contrastId?{...data,exposedCardIds:[...data.exposedCardIds,contrastId]}:data;if(!mark(teaching)){failure();return}
+  if(!valid())return;const data=model.activity(current.id,'recognize',{variant});if(!data){failure();return}const contrastId=model.cards.find(c=>c.pronoun==='nous')?.id;const teaching={...data,exposedCardIds:[...data.exposedCardIds,...model.cards.map(c=>c.id),...(contrastId?[contrastId]:[])]};if(!mark(teaching)){failure();return}
   const {card,footer}=frame('forge','2 · Forger');const title=h(card,'Choisis la terminaison');card.append(element('div','recevoir52-person',current.pronoun),parts('recevr','',true));if(current.pronoun==='je')card.append(element('p',null,'Départ : nous recevrons. Transforme pour je : garde recevr-, change la terminaison.'));
   const options=element('div','recevoir52-choices');const endings=[...new Set(model.cards.map(c=>c.ending))];for(let i=0;i<endings.length;i++){const end=endings[i];options.append(button('recevoir52Ending-'+i,'-'+end,()=>{if(!valid()||phase!=='forge')return;if(end===current.ending)joined();else alternative(false)},'recevoir52-choice'))}card.append(options);focus(title);
  }
@@ -93,26 +93,26 @@ function mount({panel,model,persist,canOpen,exit}){
  function written(){
   if(!valid())return;const data=model.activity(current.id,'immediate',{variant});if(!data||data.cardId!==current.id){failure();return}
   const {card,footer}=frame('written','4 · Écrire');const title=h(card,'Une nouvelle phrase');
-  card.append(element('p',null,data.prompt),element('p','recevoir52-note','Écris la forme entière avec le sujet. Aucun modèle n’est affiché.'));
+  card.append(element('p',null,'Sujet : '+current.pronoun),element('p',null,data.prompt),element('p','recevoir52-note','Écris le sujet et le verbe au futur. Aucun modèle n’est affiché.'));
   const form=element('form'),input=element('input');input.id='recevoir52Answer';input.type='text';input.lang='fr';input.autocomplete='off';input.autocapitalize='none';input.spellcheck=false;input.setAttribute('autocorrect','off');input.enterKeyHint='done';input.maxLength=80;input.setAttribute('aria-label','Ta réponse écrite');input.placeholder='Ta réponse';
   const validate=element('button','recevoir52-primary','Valider');validate.id='recevoir52Validate';validate.type='submit';form.append(input,validate);card.append(form);
   form.onsubmit=e=>{e.preventDefault();if(!valid()||phase!=='written')return;if(!input.value.trim()){input.focus();return}const result=model.evaluate(current.id,input.value);input.value='';session.written++;
-   if(result?.ok){session.correct++;resultScreen(true)}else if(attempt++===0)alternative(true);else resultScreen(false)};
+   if(result?.ok){session.correctIds.add(current.id);resultScreen(true)}else if(attempt++===0)alternative(true);else resultScreen(false)};
   const more=element('details'),summary=element('summary',null,'Besoin d’une pause ?');more.append(summary,button('recevoir52Skip','Je ne sais pas encore',()=>{if(!valid())return;session.skipped++;resultScreen(null)},'recevoir52-secondary'));footer.prepend(more);
   focus(title);
  }
  function resultScreen(ok){
   if(!valid())return;const {card,footer}=frame('result','5 · Bilan');const title=h(card,ok?'Forme retrouvée après apprentissage !':ok===null?'On peut revenir plus tard.':'Cette forme peut encore mûrir.');
-  card.append(element('p',null,ok?'Réponse écrite sans modèle affiché, juste après apprentissage. C’est une réussite d’entraînement, pas une preuve de maîtrise durable.':'Aucune sanction. Tu peux reprendre le modèle une autre fois.'),element('p','recevoir52-status',session.correct+' réponse(s) écrite(s) juste(s) après apprentissage.'));
+  card.append(element('p',null,ok?'Réponse écrite sans modèle affiché, juste après apprentissage. C’est une réussite d’entraînement, pas une preuve de maîtrise durable.':'Aucune sanction. Tu peux reprendre le modèle une autre fois.'),element('p','recevoir52-status',session.correctIds.size+'/6 formes différentes retrouvées après apprentissage.'));
   if(session.index<5)primary(footer,'Personne suivante',()=>{session.index++;lesson()});else primary(footer,'Terminer la forge',summaryScreen);
   const next=element('details'),sum=element('summary',null,'Rappel demain (J+1)');next.append(sum,element('p',null,'Sur papier, écris les six formes de recevoir au futur sans modèle, puis une phrase nouvelle. Ton parent vérifie après. Ce rappel n’est pas encore mesuré dans le jeu.'));footer.prepend(next);choosePerson(footer);focus(title)
  }
  function summaryScreen(){
   if(!valid())return;const {card,footer}=frame('summary','Bilan de séance');const title=h(card,'Ta forge aujourd’hui');
-  card.append(element('p','recevoir52-status',session.correct+' réponse(s) écrite(s) juste(s) après apprentissage, '+session.written+' essai(s), '+session.skipped+' report(s).'),element('p',null,'Demain : sur papier, écris recevoir au futur avec les six personnes, puis une nouvelle phrase, sans regarder le modèle. Ton parent vérifie après. Ce rappel n’est pas mesuré ici.'));
+  card.append(element('p','recevoir52-status',session.correctIds.size+'/6 formes différentes retrouvées après apprentissage, '+session.written+' essai(s), '+session.skipped+' report(s).'),element('p',null,'Demain : sur papier, écris recevoir au futur avec les six personnes, puis une nouvelle phrase, sans regarder le modèle. Ton parent vérifie après. Ce rappel n’est pas mesuré ici.'));
   primary(footer,'Retour au jeu',()=>{session=null;dismiss();exit()});focus(title)
  }
- function open(cardId){if(!canOpen()||active)return false;if(!session)session=newSession();const wanted=model.cards.findIndex(c=>c.id===cardId);if(wanted>=0)session.index=wanted;active=true;panel.dataset.recevoir52='true';view.hidden=false;lesson();return true}
+ function open(cardId){if(!canOpen()||active)return false;if(!session)session=newSession();else session.resuming=true;const wanted=model.cards.findIndex(c=>c.id===cardId);if(wanted>=0)session.index=wanted;active=true;panel.dataset.recevoir52='true';view.hidden=false;lesson();return true}
  function dismiss(){if(!active)return;active=false;delete panel.dataset.recevoir52;view.hidden=true;view.replaceChildren();phase='';current=null}
  view.addEventListener('keydown',e=>{if(active&&e.key==='Escape'){e.preventDefault();e.stopPropagation();dismiss();exit()}});
  const reposition=()=>{if(active&&document.activeElement?.id==='recevoir52Answer')requestAnimationFrame(()=>{if(active){const field=view.querySelector('#recevoir52Answer');if(field)field.scrollIntoView({block:'center',inline:'nearest',behavior:'auto'})}});};

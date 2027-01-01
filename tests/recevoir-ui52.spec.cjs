@@ -1,0 +1,49 @@
+const {test,expect}=require('@playwright/test');const {renderHost,renderGame}=require('../tools/build-lab52-recevoir.cjs');
+const url='http://127.0.0.1:8080/forge52/',host=renderHost(),marker='requestAnimationFrame(frame);\nconst lab43Scenario=';
+const raw=renderGame();if(raw.split(marker).length!==2)throw Error('Ancre audit Forge absente');
+const game=raw.replace(marker,()=>`const realSaveForge=saveAcademy;window.__forgeTest={read:()=>JSON.parse(JSON.stringify({money:team.money,events:janEvents,history:schoolHistory,seen:janSeen,study:study35State,owned:[...accounts[0].owned],card:schoolCard?.id,program:janProgram})),fail:on=>{saveAcademy=on?()=>false:realSaveForge},reopen:id=>{const card=AcademySchool.cards.find(x=>x.id===id);if(!card||!schoolOpen||!janPractice()||janExam)throw Error('Fixture interdite');study35Mode='practice';janShowCard(card)}};`+marker);
+async function setup(browser,width,height,touch){
+ const cx=await browser.newContext({viewport:{width,height},hasTouch:touch,isMobile:touch,deviceScaleFactor:1}),page=await cx.newPage(),errors=[],network=[];
+ page.on('pageerror',e=>errors.push(e.message));await page.route('**/*',r=>{const u=r.request().url();if(u===url)return r.fulfill({contentType:'text/html; charset=utf-8',body:host});if(u===url+'jeu-test.html')return r.fulfill({contentType:'text/html; charset=utf-8',body:game});network.push(u);return r.abort()});
+ await page.goto(url);await page.evaluate(()=>localStorage.setItem('academy-game04','SENTINELLE REELLE FICTIVE'));const frame=page.frameLocator('#laboratoire');
+ await frame.locator('#homePlay').click();await frame.locator('#noki').click();await expect(frame.locator('#workspace49Back:visible, #recevoir52FromPractice:visible, #recevoir52FromAcademy:visible').first()).toBeVisible();
+ expect(await frame.locator('#duo11').evaluate(()=>self.origin)).toBe('null');await expect(page.locator('#laboratoire')).toHaveAttribute('sandbox','allow-scripts allow-forms');await expect(page.locator('header strong')).toContainText('TESTEUR');
+ return {cx,page,frame,errors,network};
+}
+const read=frame=>frame.locator('#duo11').evaluate(()=>window.__forgeTest.read());
+const phase=(frame,p)=>expect(frame.locator('#recevoir52View')).toHaveAttribute('data-phase',p);
+async function hit(frame,id){
+ const el=frame.locator(id);await expect(el).toBeVisible();const result=await el.evaluate(e=>{const r=e.getBoundingClientRect();return {w:r.width,h:r.height,y:r.y,bottom:r.bottom,viewport:[innerWidth,innerHeight],hit:e.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)),overflow:document.documentElement.scrollWidth>innerWidth+1}});console.log('FORGE HIT',id,JSON.stringify(result));expect(result.h).toBeGreaterThanOrEqual(44);expect(result.y).toBeGreaterThanOrEqual(-1);expect(result.bottom).toBeLessThanOrEqual(result.viewport[1]+1);expect(result.hit).toBe(true);expect(result.overflow).toBe(false)
+}
+async function prove(p){expect(p.errors).toEqual([]);expect(p.network.filter(x=>!x.endsWith('/favicon.ico'))).toEqual([]);expect(await p.page.evaluate(()=>localStorage.getItem('academy-game04'))).toBe('SENTINELLE REELLE FICTIVE')}
+async function forgeEntry(f){if(!await f.locator('#recevoir52FromPractice').isVisible()&&!await f.locator('#recevoir52FromAcademy').isVisible())await f.locator('#workspace49Back').click();return f.locator('#recevoir52FromPractice:visible, #recevoir52FromAcademy:visible').first();}
+async function enterForge(f){await (await forgeEntry(f)).click();await phase(f,'lesson')}
+for(const [width,height,touch] of [[1365,632,false],[320,568,true],[390,844,true],[844,390,true]])test('Forge recevoir vraie iframe '+width+'×'+height,async({browser},info)=>{
+ const p=await setup(browser,width,height,touch),f=p.frame,initial=await read(f);await enterForge(f);
+ await expect(f.locator('#recevoir52View')).toContainText('Pour « je », la terminaison est -ai.');await expect(f.locator('#recevoir52View')).toContainText('Nous recevrons → je recevrai');await expect(f.locator('.recevoir52-radical strong')).toHaveText('recevr');await expect(f.locator('.recevoir52-ending strong')).toHaveText('ai');
+ const exposed=await read(f);expect(exposed.seen).toContain('recevoir|futur simple|0');expect(exposed.seen).toContain('recevoir|futur simple|3');expect(exposed.study.cards['recevoir|futur simple|0'].observedAt).toBeGreaterThan(0);expect(exposed.events).toEqual(initial.events);expect(exposed.money).toBe(initial.money);
+ await hit(f,'#recevoir52Next');await p.page.screenshot({path:info.outputPath('1-lecon.png')});await f.locator('#recevoir52Next').click();await phase(f,'forge');await expect(f.locator('#recevoir52View')).toContainText('Départ : nous recevrons');await expect(f.locator('.recevoir52-ending')).toHaveCount(0);await hit(f,'#recevoir52Ending-0');await p.page.screenshot({path:info.outputPath('2-forge.png')});
+ if(width===844){await f.locator('#recevoir52Ending-1').click();await phase(f,'alternative');await expect(f.locator('#recevoir52View')).toContainText('terminaison -ai');}else{await f.locator('#recevoir52Ending-0').click();await phase(f,'joined');await expect(f.locator('#recevoir52View')).toContainText('je recevrai');}
+ await hit(f,'#recevoir52Next');await f.locator('#recevoir52Next').click();await phase(f,'written');await expect(f.locator('#recevoir52View')).not.toContainText('je recevrai');await expect(f.locator('#recevoir52View')).toContainText('Sujet : je');await expect(f.locator('.recevoir52-block')).toHaveCount(0);await expect(f.locator('#recevoir52Answer')).toHaveValue('');await hit(f,'#recevoir52Answer');await hit(f,'#recevoir52Validate');
+ await f.locator('#recevoir52Answer').focus();await expect(f.locator('#recevoir52Answer')).toBeFocused();await hit(f,'#recevoir52Answer');await p.page.screenshot({path:info.outputPath('3-ecriture.png')});await f.locator('#recevoir52Answer').fill('je recevrai');await f.locator('#recevoir52Validate').click();await phase(f,'result');await expect(f.locator('#recevoir52View')).toContainText('Forme retrouvée après apprentissage');await expect(f.locator('#recevoir52View')).toContainText('pas une preuve de maîtrise durable');await expect(f.locator('#recevoir52View')).toContainText('1/6 formes différentes retrouvées après apprentissage');await p.page.screenshot({path:info.outputPath('4-bilan.png')});
+ const after=await read(f);expect(after.events).toEqual(initial.events);expect(after.money).toBe(initial.money);expect(after.owned).toEqual(initial.owned);expect(after.history['recevoir|futur simple|0']?.jan15Autonomous).not.toBe(true);
+ await f.locator('#recevoir52View summary').filter({hasText:'Choisir une autre personne'}).click();await f.locator('#recevoir52Person-3').click();await phase(f,'lesson');await expect(f.locator('#recevoir52View')).toContainText('Pour « nous », la terminaison est -ons.');await hit(f,'#recevoir52Exit');await f.locator('#recevoir52Exit').click();await expect(f.locator('#schoolPanel')).toBeHidden();
+ await f.locator('#noki').click();await enterForge(f);await expect(f.locator('#recevoir52View')).toContainText('Pour « nous », la terminaison est -ons.');await f.locator('#recevoir52Exit').click();await prove(p);await p.cx.close();
+});
+async function setTarget(f){
+ if(await f.locator('#workspace49Back').isVisible())await f.locator('#workspace49Back').click();
+ await f.locator('[data-study35="program"]').click();
+ for(const [id,value] of [['janProgramVerbs','recevoir'],['janProgramTenses','futur simple']]){
+  const group=f.locator('#'+id);const fold=group.locator('xpath=..');if(await fold.getAttribute('open')===null)await fold.locator('summary').click();
+  const inputs=group.locator('input');for(let i=0;i<await inputs.count();i++){const input=inputs.nth(i),want=await input.getAttribute('value')===value;if(await input.isChecked()!==want)await input.setChecked(want)}
+ }
+ await f.locator('#janProgramSave').click();await f.locator('#study39DirectPractice').click();await expect(f.locator('#schoolQuestion')).toHaveAttribute('data-card-id',/^recevoir\|futur simple\|/);
+}
+test('Forge remplace aide réelle recevoir futur, aucune fausse preuve après retour',async({browser})=>{
+ const p=await setup(browser,1365,632,false),f=p.frame;await setTarget(f);const before=await read(f),id=before.card;await f.locator('#reward34Hint').click();await phase(f,'lesson');
+ const state=await read(f);expect(state.seen).toContain(id);expect(state.events).toEqual(before.events);expect(state.history[id].reward34).toBeTruthy();expect(state.money).toBe(before.money);
+ await f.locator('#recevoir52Exit').click();await f.locator('#noki').click();await f.locator('#duo11').evaluate((id)=>window.__forgeTest.reopen(id),id);const answer=await f.locator('#duo11').evaluate(id=>AcademySchool.cards.find(x=>x.id===id).a,id);await f.locator('#schoolAnswer').fill(answer);await f.locator('#schoolValidate').click();await expect(f.locator('#schoolFeedback')).toContainText('Réussite accompagnée');const after=await read(f);expect(after.events.at(-1)).toMatchObject({cardId:id,outcome:'assisted'});expect(after.history[id].jan15Autonomous).not.toBe(true);await prove(p);await p.cx.close();
+});
+test('Forge garde-fou refus save avant affichage, aucun modèle ni crédit',async({browser})=>{
+ const p=await setup(browser,390,844,true),f=p.frame,before=await read(f);const entry=await forgeEntry(f);await f.locator('#duo11').evaluate(()=>window.__forgeTest.fail(true));await entry.click();await phase(f,'blocked');await expect(f.locator('#recevoir52View')).toContainText('Aucun modèle n’est affiché');await expect(f.locator('.recevoir52-block')).toHaveCount(0);const after=await read(f);expect(after.events).toEqual(before.events);expect(after.money).toBe(before.money);expect(after.history).toEqual(before.history);expect(after.seen).toEqual(before.seen);await f.locator('#recevoir52Exit').click();await prove(p);await p.cx.close();
+});

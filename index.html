@@ -809,7 +809,7 @@ function micro52Sync(){
  const exhausted=micro52GuideStep>=methods.length;
  const guide=$('#micro52Guide'),defer=$('#micro52Defer');
  const label=exhausted?'Mini-défis parcourus':recommend?'Changer de méthode · mini-défi':['guided','memory'].includes(micro52Stage)?'Découvrir avec un mini-défi':'Un mini-défi pour apprendre';
- const caption=recevoir52Target()?'Forge · apprendre recevoir au futur':label;if(guide.textContent!==caption)guide.textContent=caption;
+ const caption=recevoir52Target()?'Forge · apprendre recevoir au futur':label;if(guide.textContent!==caption)guide.textContent=caption;if(recevoir52&&$('#recevoir52FromPractice'))$('#recevoir52FromPractice').hidden=!recevoir52Target();
  guide.disabled=recevoir52Target()?false:exhausted;guide.style.background=recommend&&!exhausted?'#326d58':'';guide.style.fontWeight=recommend&&!exhausted?'700':'';
  defer.style.background=recommend&&exhausted?'#326d58':'';defer.style.fontWeight=recommend&&exhausted?'700':'';
  if(recommend&&$('#schoolValidate').textContent==='Réessayer')$('#schoolValidate').textContent='Réessayer sans nouvel indice';
