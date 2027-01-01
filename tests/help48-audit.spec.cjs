@@ -21,7 +21,7 @@ async function open(page,{pad=false,withoutVoice=false}={}){
 async function check(page,p){expect(p.errors).toEqual([]);expect(p.network).toEqual([]);expect(await page.evaluate(k=>localStorage.getItem(k),sentinel)).toBe(fake);expect(await p.child.evaluate(()=>{try{window.localStorage.getItem('academy-game04');return false}catch(e){return e.name==='SecurityError'}})).toBe(true)}
 async function chooseOnly(p,verb,tense){
  const l=p.loc;
- await l.locator('#study35Activities [data-study35=program]').click();
+ await l.locator('#study35Activities [data-study35=program]').click();await l.locator('#janProgramDetails > details').nth(0).locator('summary').click();await l.locator('#janProgramDetails > details').nth(1).locator('summary').click();
  for(const x of await l.locator('#janProgramVerbs input').all()){const value=await x.getAttribute('value');if(value===verb)await x.check();else if(await x.isChecked())await x.uncheck()}
  for(const x of await l.locator('#janProgramTenses input').all()){const value=await x.getAttribute('value');if(value===tense)await x.check();else if(await x.isChecked())await x.uncheck()}
  await l.locator('#janProgramSave').click();
@@ -41,8 +41,8 @@ for(const [width,height] of [[390,844],[844,390]])test('D48 audit page de grimoi
 });
 test('D48 audit manette : choix du programme ne bascule pas au bouton A, clavier oui',async({page})=>{
  const p=await open(page,{pad:true}),l=p.loc;
- await l.locator('#study35Activities [data-study35=program]').click();const field=l.locator('#janProgramVerbs input[value=tenir]');
- await expect(field).toBeChecked();await field.focus();await page.bringToFront();
+ await l.locator('#study35Activities [data-study35=program]').click();await l.locator('#janProgramDetails > details').nth(0).locator('summary').click();const field=l.locator('#janProgramVerbs input[value=tenir]');
+ await expect(field).toBeChecked();await page.bringToFront();await field.focus();
  async function press(i){await p.child.evaluate(i=>window.pad48[i].pressed=true,i);await page.waitForTimeout(160);await p.child.evaluate(i=>window.pad48[i].pressed=false,i);await page.waitForTimeout(160)}
  await press(1);await expect(field).toBeFocused();await expect(field).toBeChecked();
  await page.keyboard.press('Space');await expect(field).not.toBeChecked();
