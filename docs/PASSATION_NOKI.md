@@ -277,3 +277,6 @@ Indépendamment : [pont NAL de lecture](https://github.com/AL97244800/duo-advent
 
 
 **Priorité P0 (1er janvier) :** [Directive 43 — continuité Aventurier et laboratoire](DIRECTIVE_43_CONTINUITE.md). Ne plus multiplier les liens et copies ; récupération non destructive, isolement réel, promotion explicite. Académie 03 et toutes anciennes versions conservées ; préparation Jan15 maintenue.
+
+
+D43 livraison initiale : [preuve, liens permanents et reste à réaliser](DIRECTIVE_43_CONTINUITE.md#livraison-initiale-du-1er-janvier-12h28). 24 URL exactes, récupération en lecture seule et laboratoire RAM isolé ; migration permanente et paramètres avancés non activés. 0 €.
