@@ -2956,7 +2956,22 @@ function janShowCard(card,exam=false){
  $('#plumeLesson').hidden=true;if(academy39)$('#plumeLesson').replaceChildren();schoolCard=card;schoolDone=false;schoolMistake=false;questionStarted=Date.now();if(janPermanent)$('#janStartPractice').hidden=!!card;
  $('#schoolValidate').disabled=!card;$('#schoolValidate').textContent=exam?'Valider et continuer':'Valider';$('#schoolValidate').classList.remove('nextExercise');
  $('#schoolAnswer').value='';caret=[0,0];$('#schoolAnswer').disabled=!card;$('#schoolFeedback').textContent='';$('#schoolListen').hidden=true;
- if(card){renderSchoolQuestion(card);if(!janSeen.includes(card.id)){janSeen.push(card.id);const saved=saveAcademy();if(exam&&!saved){janExam=null;schoolCard=null;$('#schoolAnswer').disabled=true;$('#schoolValidate').disabled=true;$('#schoolFeedback').textContent='Évaluation interrompue : sauvegarde indisponible.';schoolStats();janExamChrome(false);return}}}
+ if(card&&micro52&&!exam&&!janExam&&!context42Queue&&study35Mode==='practice'&&card.id?.split('|')[1]==='infinitif présent'){
+  // Recognition is not autonomous conjugation. The cue is another genuine
+  // form, and both its exposure and the assisted target must be durable
+  // BEFORE presentation. The historical records and exams are untouched.
+  const cue=AcademySchool.cards.find(x=>x.id===card.verb+'|indicatif présent|2');
+  const ids=[...new Set([card.id,...(cue&&study35.hasCard(cue.id)?[cue.id]:[])])];
+  if(!correction47PersistExposure(ids,card.id,'hint')){
+   schoolCard=null;delete $('#schoolQuestion').dataset.cardId;$('#schoolQuestion').textContent='Défi guidé non affiché : sauvegarde indisponible.';
+   $('#schoolAnswer').value='';$('#schoolAnswer').disabled=true;$('#schoolValidate').disabled=true;$('#schoolFeedback').textContent='Aucune réponse attendue. Tu peux reprendre plus tard sans perte d’acquis.';schoolStats();janExamChrome(false);return;
+  }
+  schoolMistake=true;
+ }
+ if(card){renderSchoolQuestion(card);if(micro52&&!exam&&!janExam&&study35Mode==='practice'&&card.id?.split('|')[1]==='infinitif présent'){
+  const label=document.createElement('p');label.id='micro52Recognition';label.textContent='Reconnaissance guidée : retrouve l’infinitif à partir de la forme donnée. Ce défi ne compte pas comme réussite autonome pour la Plume.';$('#schoolQuestion').append(label);
+ }
+ if(!janSeen.includes(card.id)){janSeen.push(card.id);const saved=saveAcademy();if(exam&&!saved){janExam=null;schoolCard=null;$('#schoolAnswer').disabled=true;$('#schoolValidate').disabled=true;$('#schoolFeedback').textContent='Évaluation interrompue : sauvegarde indisponible.';schoolStats();janExamChrome(false);return}}}
  else {if(micro52){delete $('#schoolQuestion').dataset.cardId;$('#schoolQuestion').textContent='Tu as parcouru les défis proposés pour cette séance. Fais une pause, choisis une autre activité ou reviens plus tard pour consolider.';}else $('#schoolQuestion').textContent='Toutes les formes disponibles ont été parcourues. Ferme l’atelier puis reprends plus tard.';}
  schoolStats();janExamChrome(exam);
  if(exam&&janExam)$('#jan15Plan').textContent=(janExam.kind==='recall-exam'?'Contrôle de restitution sans aide · ':'Évaluation blanche sans aide · ')+(janExam.index+1)+'/'+janExam.queue.length+'. Correction à la fin seulement.';
