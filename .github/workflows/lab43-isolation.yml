@@ -1,0 +1,19 @@
+name: D43 laboratoire isolation
+on:
+  push:
+    branches: [noki-d43-isolation]
+permissions:
+  contents: read
+jobs:
+  isolation:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --ignore-scripts --no-audit --no-fund
+      - run: npx playwright install --with-deps chromium
+      - run: npx playwright test tests/lab43-isolation.spec.cjs --workers=1
+      - run: node tools/build-lab43.cjs /tmp/lab43-output
