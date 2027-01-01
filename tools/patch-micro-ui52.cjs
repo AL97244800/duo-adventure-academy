@@ -71,6 +71,7 @@ function micro52Guide(){
   micro52Stage=picked?.stage||'diagnostic';const card=picked?.card||null;if(card&&!janSession.includes(card.id))janSession.push(card.id);janShowCard(card);return;
  }
  const poolDay=`);
+ edit("else $('#schoolQuestion').textContent='Toutes les formes disponibles ont été parcourues. Ferme l’atelier puis reprends plus tard.';",`else {if(micro52){delete $('#schoolQuestion').dataset.cardId;$('#schoolQuestion').textContent='Tu as parcouru les défis proposés pour cette séance. Fais une pause, choisis une autre activité ou reviens plus tard pour consolider.';}else $('#schoolQuestion').textContent='Toutes les formes disponibles ont été parcourues. Ferme l’atelier puis reprends plus tard.';}`);
  edit('function closeSchool(){','function closeSchool(){if(micro52){micro52Deferred=[];micro52Stage=\'diagnostic\';}');
  edit('function janShowCard(card,exam=false){','function janShowCard(card,exam=false){\n if(micro52)micro52GuideStep=0;');
  edit("if(academy35)study35Chrome()}\nfunction renderSchoolQuestion", "if(academy35)study35Chrome();if(micro52)micro52Sync()}\nfunction renderSchoolQuestion");

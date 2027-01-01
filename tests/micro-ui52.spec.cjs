@@ -11,7 +11,7 @@ async function open(page){
  await page.route('**/*',r=>r.request().url()===url?r.fulfill({contentType:'text/html; charset=utf-8',body:html}):(network.push(r.request().url()),r.abort()));
  await page.addInitScript(({key,seed,sentinels})=>{window.__ACADEMY_MENU44__=true;window.__ACADEMY_CORRECTION47__=true;window.__ACADEMY_WORKSPACE49__=true;window.__ACADEMY_VIEWPORT51__=true;window.__ACADEMY_MICROCYCLE52__=true;for(const [k,v] of Object.entries(sentinels))if(!localStorage.getItem(k))localStorage.setItem(k,v);if(!localStorage.getItem(key))localStorage.setItem(key,JSON.stringify(seed));},{key,seed,sentinels});
  await page.clock.install({time:new Date('2027-01-01T12:00:00Z')});
- await page.goto(url);await page.locator('#homePlay').click();await page.locator('#noki').click();await page.locator('#study39DirectPractice').click();
+ await page.goto(url);await page.locator('#homePlay').click();await page.locator('#noki').click();await expect(page.locator('#micro52Guide:visible, #study39DirectPractice:visible').first()).toBeVisible();if(await page.locator('#study39DirectPractice').isVisible())await page.locator('#study39DirectPractice').click();
  await expect(page.locator('#micro52Guide')).toBeVisible();await expect(page.locator('#micro52Defer')).toBeVisible();
  return {errors,network};
 }
