@@ -39,7 +39,7 @@ test('D42 mobile reload reserves unseen variant, partial abandon, previously acq
  expect(second.context42State.seen.length).toBe(2);expect(second.context42State.latest.items[0].ok).toBe(true);
  await page.reload();await page.locator('#homePlay').click();await page.locator('#noki').click();await act(page,'exam');await expect(page.locator('#context42Summary')).toContainText('interrompu, résultat partiel');await page.locator('#context42Start').click();const third=await read(page);
  expect(third.context42State.seen.length).toBe(3);expect(second.context42State.seen).not.toContain(third.context42State.latest.items[0].id);
- const box=await page.locator('#context42Answer').boundingBox();expect(box.width).toBeLessThanOrEqual(390);expect(box.height).toBeGreaterThanOrEqual(44);
+ const box=await page.locator('#context42Answer').boundingBox();expect(box.width).toBeGreaterThanOrEqual(220);expect(box.width).toBeLessThanOrEqual(390);expect(box.height).toBeGreaterThanOrEqual(44);expect(box.height).toBeLessThanOrEqual(64);const submit=await page.locator('#context42Validate').boundingBox();expect(submit.width).toBeGreaterThanOrEqual(220);expect(submit.height).toBeGreaterThanOrEqual(44);expect(submit.height).toBeLessThanOrEqual(72);
  await page.locator('#context42Abort').click();await expect(page.locator('#context42Panel')).toContainText('0 justes sur 0 réponses');expect(evidence(await read(page))).toEqual(evidence(first));await check(page,proof);
 });
 test('D42 exhaustion: explicitly repeat existing contextual formulations; no false novel claim',async({page})=>{
