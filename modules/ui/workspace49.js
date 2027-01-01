@@ -16,7 +16,7 @@ function mount({panel,state,goMission,goOther}){
  const overview=el('div','workspace49Overview'),work=el('div','workspace49Work'),left=el('div','workspace49Left'),right=el('aside','workspace49Right'),secondary=el('div','workspace49Secondary');
  right.setAttribute('aria-label','Aide et correction');secondary.setAttribute('aria-label','Programme, progression et autres savoirs');
  const caption=el('h3','workspace49HelpLabel','À ton rythme'),placeholder=el('p','workspace49HelpPlaceholder','Tu peux essayer seul, puis demander une explication ou comparer ta réponse.');
- const examProgress=el('p','workspace49ExamProgress');examProgress.setAttribute('aria-live','polite');
+ const goal=el('small','workspace49Goal');caption.append(goal);const examProgress=el('p','workspace49ExamProgress');examProgress.setAttribute('aria-live','polite');
  const detailsHeading=el('h3','workspace49DetailsHeading','Programme, progression et autres savoirs');
  secondary.append(detailsHeading);
  move(overview,['study35Activities','study35Content']);
@@ -44,7 +44,7 @@ function mount({panel,state,goMission,goOther}){
   if(previous!==identity)detailsOpen=false;
   const view=s.context?'context':detailsOpen&&!s.exam?'details':question?'question':'overview';
   const viewChanged=view!==previousView;
-  expose(opened,view);panel.dataset.workspace49Result=String(s.mode==='examResult');
+  expose(opened,view);panel.dataset.workspace49Result=String(s.mode==='examResult');const v=window.visualViewport;panel.dataset.workspace49Keyboard=String(!!v&&window.innerHeight-v.height>70);
   setHidden(backButton,s.exam||s.context&&s.contextActive||view==='overview'&&s.mode==='mission'&&!s.context);
   const backLabel=view==='details'?'← Retour à l’activité':'← Académie';if(backButton.textContent!==backLabel)backButton.textContent=backLabel;
   setHidden(detailsButton,s.exam||s.context||concentrate||view==='overview'&&s.mode==='program');
@@ -52,7 +52,7 @@ function mount({panel,state,goMission,goOther}){
   const detailLabel=view==='details'?'Revenir à l’activité':'Programme et progression';if(detailsButton.textContent!==detailLabel)detailsButton.textContent=detailLabel;
   setHidden(concentration,view!=='question'||s.exam);
   concentration.setAttribute('aria-pressed',String(concentrate));
-  setHidden(caption,s.exam);
+  setHidden(caption,s.exam);const mastery=q('masteryPoints')?.textContent||'',status=q('masteryStatus')?.textContent||'',count=mastery.match(/^\d+\/\d+/)?.[0];const goalText=s.jan?(status.startsWith('✓ Pouvoir acquis')?'Plume acquise':count?'Objectif Plume · '+count+' formes autonomes':''):'';if(goal.textContent!==goalText)goal.textContent=goalText;setHidden(goal,s.exam||concentrate||!goalText);
   const feedback=q('schoolFeedback');
   setHidden(placeholder,s.exam||!!feedback?.textContent?.trim()||!q('plumeLesson')?.hidden);
   setHidden(examProgress,!s.exam);
@@ -88,7 +88,7 @@ function mount({panel,state,goMission,goOther}){
   const end=z.bottom-a.top<=section.clientHeight-12?z.bottom:a.bottom;
   if(a.top<b.top+6)section.scrollTop+=a.top-b.top-6;else if(end>b.bottom-6)section.scrollTop+=end-b.bottom+6;
  });}
- window.visualViewport?.addEventListener('resize',contextKeyboard);window.visualViewport?.addEventListener('scroll',contextKeyboard);
+ const onViewport=()=>{sync(false);contextKeyboard()};window.visualViewport?.addEventListener('resize',onViewport);window.visualViewport?.addEventListener('scroll',onViewport);window.addEventListener('resize',()=>sync(false));
  panel.addEventListener('focusin',contextKeyboard);panel.addEventListener('keydown',e=>{if(e.key==='Escape'&&!e.repeat&&!e.defaultPrevented&&back()){e.preventDefault();e.stopPropagation();}});
  sync(false);return Object.freeze({back,sync});
 }

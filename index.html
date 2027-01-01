@@ -618,9 +618,25 @@ body>h2,#keyboardHint{display:none}
  #duo11 #schoolPanel[data-workspace49="true"] #schoolQuestion .cueVerb strong{font-size:23px}
  #duo11 #schoolPanel[data-workspace49="true"] #schoolQuestion .cueTense strong,#duo11 #schoolPanel[data-workspace49="true"] #schoolQuestion .cuePerson strong{font-size:17px}
 }
-#duo11[data-dialog-compact="true"] #schoolPanel[data-workspace49="true"][data-workspace49-view="question"]>section{display:block;height:auto;max-height:100%;overflow:auto}
-#duo11[data-dialog-compact="true"] #schoolPanel[data-workspace49="true"][data-workspace49-view="question"] #workspace49Work{grid-template-columns:minmax(0,1fr);display:grid;overflow:visible}
-#duo11[data-dialog-compact="true"] #schoolPanel[data-workspace49="true"] :is(#workspace49Left,#workspace49Right){overflow:visible;max-height:none}
+#duo11 #schoolPanel[data-workspace49="true"][data-workspace49-keyboard="true"][data-workspace49-view="question"]>section{display:block;height:auto;max-height:100%;overflow:auto}
+#duo11 #schoolPanel[data-workspace49="true"][data-workspace49-keyboard="true"][data-workspace49-view="question"] #workspace49Work{grid-template-columns:minmax(0,1fr);display:grid;overflow:visible}
+#duo11 #schoolPanel[data-workspace49="true"][data-workspace49-keyboard="true"] :is(#workspace49Left,#workspace49Right){overflow:visible;max-height:none}
+/* Compact landscape keeps the complete task and aids side by side. A
+ * reduced keyboard visual viewport restores vertical inner scrolling. */
+@media(min-width:550px) and (max-height:519px){
+ #duo11 #schoolPanel[data-workspace49="true"][data-workspace49-view="question"]:not([data-workspace49-keyboard="true"])>section{display:flex;flex-direction:column;height:min(570px,100%);max-height:100%;overflow:hidden;width:min(1120px,100%)}
+ #duo11 #schoolPanel[data-workspace49="true"][data-workspace49-view="question"]:not([data-workspace49-keyboard="true"])>section>.row{flex:none}
+ #duo11 #schoolPanel[data-workspace49="true"][data-workspace49-view="question"]:not([data-workspace49-keyboard="true"]) #workspace49Work{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr);flex:1;min-height:0;gap:7px;overflow:hidden}
+ #duo11 #schoolPanel[data-workspace49="true"][data-workspace49-view="question"]:not([data-workspace49-keyboard="true"]) :is(#workspace49Left,#workspace49Right){max-height:100%;overflow:auto;overscroll-behavior:contain}
+ #duo11 #schoolPanel[data-workspace49="true"][data-workspace49-view="question"]>section>.row>b{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+ #duo11 #schoolPanel[data-workspace49="true"] #workspace49HeaderActions{justify-content:flex-end;gap:3px}#duo11 #schoolPanel[data-workspace49="true"] #workspace49HeaderActions button{font-size:12px;padding:4px 6px;min-height:44px}
+}
+@media(max-width:370px){
+ #duo11 #schoolPanel[data-workspace49="true"][data-workspace49-view="question"]>section>.row>b{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+ #duo11 #schoolPanel[data-workspace49="true"][data-workspace49-view="question"] #schoolForm{grid-template-columns:minmax(0,1fr) auto}
+ #duo11 #schoolPanel[data-workspace49="true"][data-workspace49-keyboard="true"] #schoolForm{grid-template-columns:minmax(0,1fr)}
+}
+#workspace49HelpLabel{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px}#workspace49Goal{font-size:12px;font-weight:500;line-height:1.2;color:#c9e8c3}#workspace49Goal[hidden]{display:none!important}
 </style>
 <div class="row" id="gameToolbar"><select id="level"><option value="0">1 · Forêt des ruines</option><option value="1">2 · Désert des temples</option><option value="2">3 · Cavernes de glace</option><option value="3">4 · Titan de glace</option><option value="4">5 · Jungle verticale</option><option value="5">6 · Gardien des lianes</option><option value="6">7 · Volcan des forges</option><option value="7">8 · Archipel céleste</option><option value="8">9 · Labyrinthe des ombres</option><option value="9">10 · Seigneur des ombres</option><option value="11">🛒 · Boutique</option></select><span id="score" title="Cristaux collectés dans ce niveau">💎 0/22</span><button id="noki" aria-label="Défi de français">✦ Noki</button><button id="journal" title="Journal (J)" aria-label="Journal de Noki">📖 Journal</button><button id="inventory" title="Inventaire (I)" aria-label="Inventaire">🎒 Sac</button><button id="worldMap" title="Carte (M)" aria-label="Carte des royaumes">🗺 Carte</button><button id="fitScreen" title="Rétablir l’affichage">⛶</button><button id="runeInteract" hidden>✧ Examiner</button><button id="shop" aria-label="Boutique de Merlin">🛒</button><button id="audio">🔇 Musique</button><button id="profiles">👤 Profils</button><button id="reset" title="Reprendre au départ du niveau" aria-label="Reprendre au départ du niveau">↻</button><small id="saveStatus" role="status" style="color:#a1edbd;font-size:10px">Sauvegarde…</small></div>
 <div class="row"><div class="hud" id="h0">100 / 100 PV · 🪙 5<div class="track"><div style="height:100%;width:100%;background:#65d995"></div></div><div class="track" style="height:4px"><div style="height:100%;width:100%;background:#58cfff"></div></div><small>Épée classique</small></div><span id="pickupFeedback" data-visible="false" aria-hidden="true"></span><span class="pickupAnnouncement" id="pickupAnnouncement" role="status" aria-live="polite"></span></div>
