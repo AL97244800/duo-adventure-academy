@@ -3,20 +3,36 @@ on:
   push:
     branches: [noki-d51-viewport]
 jobs:
-  viewport:
+  regression:
     runs-on: ubuntu-24.04
-    timeout-minutes: 12
+    timeout-minutes: 18
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
       - run: npm install --ignore-scripts --no-package-lock --no-audit --no-fund
-      - run: npx playwright install --with-deps chromium webkit
-      - run: npx playwright test tests/viewport51.spec.cjs --browser=chromium --workers=1 --output=test-results/chromium
-      - run: npx playwright test tests/viewport51.spec.cjs --browser=webkit --workers=1 --output=test-results/webkit
+      - name: Exact candidate Lab bundle
+        run: |
+          node tools/build-lab51.cjs /tmp/noki-lab51
+          sha256sum /tmp/noki-lab51/*.html
+          git hash-object /tmp/noki-lab51/index.html /tmp/noki-lab51/jeu-test.html
+          wc -c /tmp/noki-lab51/*.html
+      - name: Regression Node
+        run: |
+          npm test
+          find tests -maxdepth 1 -name '*.test.cjs' | grep -E '(43|44|47|48|49|50|51)\.' | sort | xargs -r node --test
+      - run: npx playwright install --with-deps chromium firefox webkit
+      - name: Regression navigation, isolation, progression, correction and rendering
+        run: |
+          files=$(find tests -maxdepth 1 -name '*.spec.cjs' | grep -Ei '(43|44|47|48|49|50|lab|forest|gameplay|profile|touch|controls|camera|shop|plume|reward|jan15|study|context|migration|academy|save|progress)' | grep -v 'viewport51' | sort)
+          printf '%s\n' "$files"
+          test -n "$files"
+          npx playwright test $files --workers=3 --output=test-results/regression
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: viewport51
-          path: test-results
+          name: viewport51-regression
+          path: |
+            test-results
+            /tmp/noki-lab51

@@ -12,8 +12,11 @@ function patchRender50(s,undo=false){
   ctx.fillStyle='#192e35';ctx.fillRect(0,0,w,h);
  }
  `;
+ // D51 changes viewport before beginning a frame; keep this independent oracle
+ // exact for both old and adaptive rendering without removing camera code.
+ const adaptive=s.includes("function draw(){updateViewport51();"),drawPrefix=adaptive?"function draw(){updateViewport51();":"function draw(){",drawBody=adaptive?"g.save();g.translate(sceneOffset,0);forestLabels.length=0;":"forestLabels.length=0;";
  const changes=[
- ["function draw(){forestLabels.length=0;",contract+"function draw(){beginCanvasFrame(g,c);forestLabels.length=0;"],
+ [drawPrefix+drawBody,contract+drawPrefix+"beginCanvasFrame(g,c);"+drawBody],
  ["detailCtx.drawImage(c,x,y,240,100,0,0,240,100);","beginCanvasFrame(detailCtx,detailCanvas);detailCtx.drawImage(c,x,y,240,100,0,0,240,100);"],
  ["if(prologue.isOpen()){last=t;acc=0;if(root.isConnected)requestAnimationFrame(frame);return}","if(prologue.isOpen()||(typeof g.isContextLost==='function'&&g.isContextLost())){last=t;acc=0;if(root.isConnected)requestAnimationFrame(frame);return}"]
  ];
