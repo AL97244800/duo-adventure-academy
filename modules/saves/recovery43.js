@@ -213,7 +213,7 @@ function precisePlace(v,saves,edition){
 // peuvent jamais devenir une date de sauvegarde reconnue.
 function extractMetadata(v,edition,profileId,helpers={}){
  const none={lastSavedAt:null,playTimeMs:null,observedPlayMs:null};
- if(!edition||edition.meta51Writer!=='daa-d51-v1'||typeof edition.meta51Edition!=='string'||!edition.meta51Edition||typeof edition.sha!=='string'||!/^[a-f0-9]{40}$/.test(edition.sha)||typeof edition.prefix!=='string'||edition.prefix.includes(':dev:')||typeof helpers.meta51?.validate!=='function')return none;
+ if(!v||v.schema!==2||!edition||edition.meta51Writer!=='daa-d51-v1'||typeof edition.meta51Edition!=='string'||!edition.meta51Edition||typeof edition.sha!=='string'||!/^[a-f0-9]{40}$/.test(edition.sha)||typeof edition.prefix!=='string'||edition.prefix.includes(':dev:')||typeof helpers.meta51?.validate!=='function')return none;
  const expectedPrefix=edition.meta51Edition==='root'?'':'academy-preview:'+edition.meta51Edition+':play:';if(edition.prefix!==expectedPrefix)return none;
  try{
   const verified=helpers.meta51.validate(v.saveMeta51,{profileId,sourceKind:'play',edition:edition.meta51Edition});

@@ -46,3 +46,23 @@ for(const [width,height,hasTouch] of [[1365,632,false],[390,844,true],[844,390,t
  await expect(named.locator('details')).not.toHaveAttribute('open','');await named.locator('summary').click();await expect(named.locator('.detailbody')).toBeVisible();await expect(named).toContainText('Date et heure indisponibles');await expect(named).toContainText('2027-01-02');await expect(named).toContainText('Épée de fer');await named.locator('summary').click();
  const otherCard=b.locator('.card').filter({has:b.getByRole('heading',{name:'Pionnier fictif',exact:true})});await named.locator('input[data-compare]').check();await otherCard.locator('input[data-compare]').check();await b.locator('#showCompare').click();await expect(b.locator('#comparison')).toContainText('Héros fictif <script>');await expect(b.locator('#comparison')).toContainText('Pionnier fictif');await expect(b.locator('#comparison')).toContainText('Date et heure indisponibles');await b.screenshot({path:info.outputPath('d51-compare-'+width+'x'+height+'.png')});await b.getByRole('button',{name:'Fermer la comparaison'}).click();await prove(b,q);await ctx2.close();
 });
+
+// The writer is not published. Only this in-memory HTML fixture marks one
+// existing fake edition descriptor as trusted; the production candidate
+// remains fail-closed for every one of its 26 historical editions.
+const sheetEdition='conjugaison-defis-academie-03';
+const metadata=(profileId,stamp,extra={})=>({schema:1,adventureId:profileId===id?'a9db0054-4a80-4c22-8d14-ba32e9c99775':'c9db0054-4a80-4c22-8d14-ba32e9c99775',profileId,sourceKind:'play',edition:sheetEdition,writer:'daa-d51-v1',origin:'new',createdAt:'2027-01-01T10:00:00.000Z',lastSavedAt:stamp,lastSessionStartedAt:'2027-01-01T10:00:00.000Z',sessionId:profileId===id?'b9db0054-4a80-4c22-8d14-ba32e9c99775':'d9db0054-4a80-4c22-8d14-ba32e9c99775',observedPlayMs:7800000,playTimeComplete:true,saveKind:'automatic',sequence:3,clockFloorMs:Date.parse(stamp),backup:null,...extra});
+test('D51 date connue uniquement dans fixture de futur écrivain, heure française et inconnues après',async({browser})=>{
+ const ctx=await browser.newContext({viewport:{width:390,height:844},locale:'fr-FR',timezoneId:'Europe/Paris'}),page=await ctx.newPage();
+ const needle='"label": "Académie de conjugaison 03",';
+ expect(candidate.split(needle).length).toBe(2);
+ const fixtureHtml=candidate.replace(needle,needle+' "meta51Writer":"daa-d51-v1","meta51Edition":"'+sheetEdition+'",');
+ const values={...fixtures,[ns+'academy-game04-'+id]:JSON.stringify({...save,saveMeta51:metadata(id,'2027-01-03T22:04:00.000Z')}),[ns+'academy-game04-'+other]:JSON.stringify({...save,saveMeta51:metadata(other,'2027-01-02T21:15:00.000Z',{origin:'legacy',createdAt:null,observedPlayMs:720000,playTimeComplete:false})}),['academy-game04']:JSON.stringify({...JSON.parse(fixtures['academy-game04']),saveMeta51:metadata('legacy','2099-12-30T12:00:00.000Z',{edition:'root'})})};
+ const proof=await boot(page,fixtureHtml,values);await expect(page.locator('#sort option[value=recent]')).toBeEnabled();await expect(page.locator('#sort')).toHaveValue('edition');
+ const named=page.locator('.card').filter({has:page.getByRole('heading',{name:'Héros fictif <script>',exact:true})});await expect(named.locator('.dateLine')).toContainText('03/01/2027 23:04');await expect(named.locator('.dateLine')).toContainText('2 h 10 min');
+ const otherCard=page.locator('.card').filter({has:page.getByRole('heading',{name:'Deuxième aventure fictive',exact:true})});await expect(otherCard.locator('.dateLine')).toContainText('02/01/2027 22:15');await expect(otherCard.locator('.dateLine')).toContainText('Durée inconnue');
+ await page.locator('#sort').selectOption('recent');
+ await expect(page.locator('.card h2').nth(0)).toHaveText('Héros fictif <script>');await expect(page.locator('.card h2').nth(1)).toHaveText('Deuxième aventure fictive');await expect(page.locator('.card .dateLine').nth(2)).toContainText('Date inconnue');await expect(page.locator('#results')).not.toContainText('2099-12-30');
+ await otherCard.locator('summary').click();await expect(otherCard).toContainText('Temps observé depuis l’instrumentation : 12 min (incomplet)');
+ await prove(page,proof,values);await ctx.close();
+});
