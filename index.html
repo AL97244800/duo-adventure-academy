@@ -813,11 +813,11 @@ let loot=[],n,L,P,A,E,G,B,S,tick,cam,split,views,saved,mode,wait,gate,particles,
 let sceneWidth=800,sceneLeft=0,sceneRight=800,sceneOffset=0,viewport51Dirty=true,viewport51Desired=800;
 function updateViewport51(){
  if(!viewport51)return;
- if(viewport51Dirty){const r=c.getBoundingClientRect();viewport51Desired=r.width>r.height&&r.height>0?cl(Math.round(460*r.width/r.height),560,1920):800;viewport51Dirty=false}
+ if(viewport51Dirty){const r=c.getBoundingClientRect();const landscape=matchMedia('(orientation:landscape)').matches,touchPortrait=matchMedia('(pointer:coarse) and (orientation:portrait)').matches;viewport51Desired=r.height>0&&(landscape||touchPortrait)?cl(Math.round(460*r.width/r.height),landscape?560:480,landscape?1920:800):800;viewport51Dirty=false}
  const w=soloAdventure()?viewport51Desired:800;
  if(w===sceneWidth&&c.width===w)return;
  sceneWidth=w;sceneOffset=(w-800)/2;sceneLeft=-sceneOffset;sceneRight=800+sceneOffset;
- if(c.width!==w)c.width=w;touchLaneDirty=true;
+ if(c.width!==w)c.width=w;touchLaneDirty=true;layoutPortraitDetail();
 }
 if(viewport51){
  const dirty=()=>{viewport51Dirty=true;touchLaneDirty=true};
@@ -978,10 +978,10 @@ function drawForestBackdrop(){
  const paint=()=>{
   const drawPanel=r=>AcademyForestArt.draw(g,r?.id,Math.max(0,camY),restored(r?.id),r?r.bounds.minX-cam:0,r?r.bounds.maxX-r.bounds.minX:800);
   if(bounds&&cam+sceneLeft<bounds.minX){
-   const edge=bounds.minX-cam;g.save();g.translate(2*edge,0);g.scale(-1,1);drawPanel(panels[0]);g.restore();
+   const edge=bounds.minX-cam,r=panels[0],w=r.bounds.maxX-r.bounds.minX;for(let k=1;k<=(viewport51?Math.min(4,Math.ceil((edge-sceneLeft)/w)):1);k++){g.save();if(k%2){g.translate(2*edge-(k-1)*w,0);g.scale(-1,1)}else g.translate(-k*w,0);drawPanel(r);g.restore();}
   }
   if(bounds&&cam+sceneRight>bounds.maxX){
-   const edge=bounds.maxX-cam;g.save();g.translate(2*edge,0);g.scale(-1,1);drawPanel(panels.at(-1));g.restore();
+   const edge=bounds.maxX-cam,r=panels.at(-1),w=r.bounds.maxX-r.bounds.minX;for(let k=1;k<=(viewport51?Math.min(4,Math.ceil((sceneRight-edge)/w)):1);k++){g.save();if(k%2){g.translate(2*edge+(k-1)*w,0);g.scale(-1,1)}else g.translate(k*w,0);drawPanel(r);g.restore();}
   }
   if(room?.legacyBranch!=null||!room){drawPanel(room);return}
   // World-anchored panels and small spatial crossfades at real boundaries.
@@ -2043,9 +2043,9 @@ function drawForestSigns(){
    for(const word of text.split(' ')){const candidate=current?current+' '+word:word;if(current&&g.measureText(candidate).width>178){lines.push(current);current=word}else current=candidate}
    if(current)lines.push(current);
    const w=Math.ceil(Math.max(...lines.map(v=>g.measureText(v).width)))+20,h=lines.length*17+10;
-   const bx=cl(x-w/2,8,792-w);
+   const bx=cl(x-w/2,sceneLeft+8,sceneRight-8-w);
    let placement=null;for(const [dx,dy] of [[0,0],[0,-32],[-48,0],[48,0],[-88,-32],[88,-32],[0,-64],[0,32],[0,64],[0,-96],[0,96],[0,-128],[0,128]]){
-     const box=[cl(bx+dx,8,792-w),cl(y-h/2+dy,38,444-h),w,h];if(!occupied.some(r=>rect(r,box))){placement=box;break}
+     const box=[cl(bx+dx,sceneLeft+8,sceneRight-8-w),cl(y-h/2+dy,38,444-h),w,h];if(!occupied.some(r=>rect(r,box))){placement=box;break}
    }
    if(!placement)continue;
    g.globalAlpha=reduceMotion?1:Math.max(.55,Math.min(1,(180-Math.abs(wx-p.x-13))/45));rr(...placement,6,'#182a34e8');
@@ -3519,7 +3519,7 @@ padHeld.clear();for(const k of keys)padHeld.add(k);padEdges.clear();for(const k 
 const detailDock=$('#portraitDetail'),detailButton=$('#portraitDetailToggle'),detailCanvas=$('#portraitDetailCanvas'),detailCtx=detailCanvas.getContext('2d');
 const detailMedia=matchMedia('(pointer:coarse) and (orientation:portrait)');let detailEnabled=false;
 function layoutPortraitDetail(){
- const r=c.getBoundingClientRect(),b=root.getBoundingClientRect(),scale=Math.min(r.width/800,r.height/460),spare=(r.height-460*scale)/2;
+ const r=c.getBoundingClientRect(),b=root.getBoundingClientRect(),scale=Math.min(r.width/sceneWidth,r.height/460),spare=(r.height-460*scale)/2;
  // A 44px control plus a detail at least 76px high requires 132px blank.
  const fits=detailMedia.matches&&scale>0&&spare>=132;
  detailDock.hidden=!fits;if(!fits)return;
@@ -3530,7 +3530,7 @@ function layoutPortraitDetail(){
 }
 function drawPortraitDetail(){
  if(detailDock.hidden||!detailEnabled||!detailCtx||!P[0]||L.shop||split>0)return;
- const p=P[0],x=cl(p.x+12-cam-120,0,560),y=cl(p.y+15-camY-50,0,360);
+ const p=P[0],x=cl(p.x+12-cam+sceneOffset-120,0,sceneWidth-240),y=cl(p.y+15-camY-50,0,360);
  beginCanvasFrame(detailCtx,detailCanvas);detailCtx.drawImage(c,x,y,240,100,0,0,240,100);
 }
 detailButton.onclick=()=>{detailEnabled=!detailEnabled;detailButton.textContent=detailEnabled?'Loupe : oui':'Loupe : non';detailButton.setAttribute('aria-pressed',String(detailEnabled));detailCanvas.hidden=!detailEnabled;c.focus({preventScroll:true});};

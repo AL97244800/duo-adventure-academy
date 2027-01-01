@@ -77,6 +77,15 @@ for(const edition of ['A03','Lab'])test('D51 viewport actual '+edition+' '+brows
  const m=await measure(page,frame,edition,view);
  if(edition==='Lab'&&w>h){expect(m.paint.widthPct,id).toBeGreaterThan(97);expect(m.paint.areaPct,id).toBeGreaterThanOrEqual(h<300?80:85);expect(m.inner.intrinsic.h).toBe(460);expect(Math.abs(m.paint.w-m.inner.canvas.w)).toBeLessThan(2);expect(Math.abs(m.paint.h-m.inner.canvas.h)).toBeLessThan(2)}
  if(edition==='Lab')await gameplay(page,frame,m,view);
+ if(edition==='Lab'&&id==='phone932'&&browserKind==='chrome'){
+  const cdp=await ctx.newCDPSession(page);
+  try{await cdp.send('Emulation.setSafeAreaInsetsOverride',{insets:{top:0,right:48,bottom:21,left:48}});await page.waitForTimeout(300);
+  const hostSafe=await page.evaluate(()=>{const screen=document.querySelector('#screen'),r=screen.getBoundingClientRect(),cs=getComputedStyle(screen);return {x:r.x,w:r.width,y:r.y,h:r.height,margin:[cs.marginLeft,cs.marginRight,cs.marginBottom],header:getComputedStyle(document.querySelector('header')).paddingLeft}});
+  console.log('D51_SAFE_SIM '+JSON.stringify(hostSafe));if(hostSafe.margin[0]==='48px'){expect(hostSafe.margin).toEqual(['48px','48px','21px']);expect(hostSafe.x).toBe(48);expect(hostSafe.w).toBe(w-96);await measure(page,frame,edition,['safeAreaSim932',w,h,true]);}
+  await cdp.send('Emulation.setSafeAreaInsetsOverride',{insets:{top:0,right:0,bottom:0,left:0}});await page.waitForTimeout(200);
+  }catch(e){if(String(e).includes('expect('))throw e;console.log('D51_SAFE_SIM unavailable '+String(e).slice(0,200))}
+  await cdp.detach();
+ }
  if(touch&&id==='phone844'){await page.setViewportSize({width:390,height:844});await page.waitForTimeout(200);const rot=await measure(page,frame,edition,['rotation',390,844,true]);expect(rot.inner.intrinsic.h).toBeGreaterThan(0);await page.setViewportSize({width:w,height:h});await page.waitForTimeout(200);await measure(page,frame,edition,['rotationBack',w,h,true]);}
  expect(errors).toEqual([])
  }finally{await ctx.close()}
