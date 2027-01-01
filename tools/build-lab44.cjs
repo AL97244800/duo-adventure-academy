@@ -16,7 +16,7 @@ function validateSnapshot(snapshot){
  }
  return out;
 }
-function activeOf(snapshot){const id=snapshot.find(x=>x[0]==='academy-active-v1')?.[1]||'legacy';return /^(?:legacy|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/.test(id)?id:null;}
+function activeOf(snapshot){const marker=snapshot.find(x=>x[0]==='academy-active-v1'),id=marker?marker[1]:'legacy';return /^(?:legacy|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/.test(id)?id:null;}
 function renderGame(){
  let html=renderGame43();
  const replaceOnce=(from,to)=>{if(html.split(from).length!==2)throw Error('Substitution D44 ambiguë : '+from.slice(0,80));html=html.replace(from,()=>to)};
@@ -53,7 +53,7 @@ function lab44Reload(){
  try{lab44Port.postMessage({type:'lab44-restart',snapshot})}catch{lab44Refuse()}
 }
 lab44Port.onmessage=e=>{if(e.data?.type==='lab44-refused')lab44Refuse()};
-if(storageConflict||!profileToken)throw Error('Profil fictif invalide');
+if(storageConflict||recoveryRequired||!profileToken)throw Error('Profil fictif invalide ou à récupérer');
 lab44Port.postMessage({type:'lab44-booted',active:activeProfile});
 }
 let lab44Started=false;

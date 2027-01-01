@@ -67,11 +67,16 @@ test('D44 redémarrage : validation négative, erreur de démarrage et profil pr
  // Ordinary forged message and duplicate ready cannot establish/replace a port.
  await f.evaluate(()=>{parent.postMessage({type:'lab44-restart',snapshot:[]},'*');parent.postMessage({type:'lab44-ready'},'*')});
  await expect(scope.locator('#homeProfile')).toContainText('Mon aventure');
- const invalids=[ [['academy-preview:secret','fake']], [['academy-game04','fake'],['academy-game04','duplicate']], [['academy-active-v1','outside']], [['academy-game04','é'.repeat(1000001)]], [['academy-game04',42]] ];
+ const invalids=[ [['academy-preview:secret','fake']], [['academy-game04','fake'],['academy-game04','duplicate']], [['academy-active-v1','outside']],[['academy-active-v1','']], [['academy-game04','é'.repeat(1000001)]], [['academy-game04',42]] ];
  for(const bad of invalids){
   const result=await f.evaluate(snapshot=>new Promise((resolve,reject)=>{const port=window.__d44TestPort,fn=e=>{if(e.data?.type==='lab44-refused'){clearTimeout(timer);port.removeEventListener('message',fn);resolve(e.data.type)}};const timer=setTimeout(()=>reject(Error('refus absent')),3000);port.addEventListener('message',fn);port.start();port.postMessage({type:'lab44-restart',snapshot})}),bad);
   expect(result).toBe('lab44-refused');expect(f.isDetached()).toBe(false);await expect(page.locator('#laboratoire-pending')).toHaveCount(0)
  }
+ // A structurally valid but unreadable selected save must fail staged boot,
+ // never replace a running test frame with a recovery-required adventure.
+ const corrupt=[['academy-profiles-v1',JSON.stringify([{id:'legacy',name:'Fictif',avatar:'⚔️'}])],['academy-active-v1','legacy'],['academy-game04','{"schema":999}']];
+ const refused=await f.evaluate(snapshot=>new Promise((resolve,reject)=>{const port=window.__d44TestPort,fn=e=>{if(e.data?.type==='lab44-refused'){clearTimeout(timer);port.removeEventListener('message',fn);resolve(e.data.type)}};const timer=setTimeout(()=>reject(Error('refus absent')),12000);port.addEventListener('message',fn);port.start();port.postMessage({type:'lab44-restart',snapshot})}),corrupt);
+ expect(refused).toBe('lab44-refused');expect(f.isDetached()).toBe(false);await expect(page.locator('#laboratoire-pending')).toHaveCount(0);
  await f.locator('#homeLabNav').click();await f.locator('#lab43All').click();await f.locator('#lab43Stats').click();
  const before=JSON.parse(await f.locator('#lab43Status').innerText());expect(before.coins).toBe(999);
  await f.locator('#home44Back').click();await f.locator('#homeNewGame').click();await f.locator('#profileName').fill('Profil de panne fictif');
@@ -93,7 +98,7 @@ for(const [width,height,touch] of [[1365,632,false],[390,844,true],[320,568,true
    expect(rect.w,id).toBeGreaterThanOrEqual(44);expect(rect.h,id).toBeGreaterThanOrEqual(44);expect(rect.visible,id).toBe(true);expect(rect.hit,id).toBe(true)
   }
   await s.locator('#homeSettings').click();await expect(s.locator('#settings44List')).toBeVisible();await expect(s.locator('#touchPreferences')).toBeHidden();
-  await s.locator('[data-settings44-category=touch]').click();await expect(s.locator('#touchPreferences')).toBeVisible();await s.locator('[data-settings44-back]').click();await s.locator('#home44Back').click();
+  await s.locator('[data-settings44-category=touch]').click();await expect(s.locator('#touchPreferences')).toBeVisible();await s.locator('#settings44-touch [data-settings44-back]').click();await s.locator('#home44Back').click();
   await s.locator('#homePlay').click();await expect(s.locator('#academyHome')).toBeHidden();await expect(s.locator('#gameToolbar')).toBeVisible();expect(errors).toEqual([])
  }finally{await context.close()}
 });
