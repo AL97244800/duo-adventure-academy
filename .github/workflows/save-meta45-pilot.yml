@@ -1,0 +1,20 @@
+name: D45 save metadata pilot
+on:
+  push:
+    branches: [noki-d45-metadata]
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: git rev-parse HEAD
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --ignore-scripts --no-audit --no-fund --no-package-lock
+      - run: node --test tests/save-meta45.test.cjs tests/legacy43.test.cjs tests/continuity43.test.cjs tests/jan-transfer.test.cjs
+      - run: npx playwright install --with-deps chromium
+      - run: npx playwright test tests/save-meta45.spec.cjs --workers=1
