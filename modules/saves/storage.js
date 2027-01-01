@@ -69,12 +69,27 @@ function validSave(v){
 function readSave(storage,key){for(const k of [key,key+'-backup']){try{const v=JSON.parse(storage.getItem(k)||'null');if(validSave(v))return v}catch(e){}}return null}
 // Do not rotate a corrupt primary into the only good backup. Write backup first;
 // if either write fails, let the caller report that the save was unsuccessful.
-function writeSave(storage,key,raw){
+function writeSave(storage,key,raw,decorate){
   const next=JSON.parse(raw);
   if(!validSave(next))throw Error('Sauvegarde invalide.');
   const worldSaved=next.world==null||validWorld(next.world,next.level);
   if(!worldSaved){next.world=null;raw=JSON.stringify(next)}
   const previous=storage.getItem(key);
+  // D51: the new primary contains the metadata of this exact successful
+  // write. No second metadata key can advance if primary setItem fails.
+  // Backup remains the previous byte-exact snapshot. Its rotation happens
+  // first (legacy behavior); if primary fails, the old primary is unchanged.
+  if(decorate!==undefined){
+    if(typeof decorate!=='function'||!root.AcademySaveMeta51)throw Error('Métadonnées indisponibles.');
+    const backupRaw=storage.getItem(key+'-backup');let rotate=false,old=null;
+    try{old=JSON.parse(previous);if(!validSave(old)||old.world!=null&&!validWorld(old.world,old.level))old=null}catch(e){}
+    if(old){let fullBackup=false;try{const b=JSON.parse(backupRaw);fullBackup=validSave(b)&&b.world!=null&&validWorld(b.world,b.level)}catch(e){}rotate=old.world!=null||!fullBackup}
+    const meta=decorate({previousRaw:previous,backupRaw,rotate});
+    if(!root.AcademySaveMeta51.validate(meta))throw Error('Métadonnées de sauvegarde invalides.');
+    next.saveMeta51=meta;raw=JSON.stringify(next);
+    if(rotate)storage.setItem(key+'-backup',previous);
+    storage.setItem(key,raw);return worldSaved;
+  }
   if(previous&&previous!==raw){let valid=false;try{const old=JSON.parse(previous);valid=validSave(old)&&(old.world==null||validWorld(old.world,old.level))}catch(e){}if(valid){const old=JSON.parse(previous);let fullBackup=false;try{const backup=JSON.parse(storage.getItem(key+'-backup')||'null');fullBackup=validSave(backup)&&backup.world!=null&&validWorld(backup.world,backup.level)}catch(e){}if(old.world!=null||!fullBackup)storage.setItem(key+'-backup',previous);}}
   storage.setItem(key,raw);
   return worldSaved;

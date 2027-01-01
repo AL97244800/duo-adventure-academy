@@ -20,7 +20,7 @@ function gameId(k){const m=/^academy-game04-([0-9a-f-]{36})(?:-backup)?$/.exec(k
 function touchId(k){const m=/^academy-touch-preferences-v1:([0-9a-f-]{36})$/.exec(k);return m&&UUID.test(m[1])?m[1]:null}
 function fictionKey(k){const m=/^academy-nal-(?:vault-)?fiction-v1:([0-9a-f-]{36})$/.exec(k);return !!m&&UUID.test(m[1]);}
 const permitted=k=>typeof k==='string'&&(k===INDEX||k===ACTIVE||devices.includes(k)||gameId(k)!==null||touchId(k)!==null);
-function build({legacy,continuity,touch,validateMetadata=null}={}){
+function build({legacy,continuity,touch,validateMetadata=null,displayMetadata=null}={}){
  if(!legacy||typeof legacy.validate!=='function'||!continuity||!touch)fail('Modules de continuité indisponibles.');
  const verified=new WeakMap();
  function validateGame(raw,id){
@@ -112,7 +112,7 @@ function build({legacy,continuity,touch,validateMetadata=null}={}){
    else{validateRecord(k,v);if(draft.records[k]!==v){draft.records[k]=v;dirty=true;}}
   }
   const storage=Object.freeze({getItem,setItem:(k,v)=>change(k,String(v)),removeItem:k=>change(k,'',true),atomic});
-  function summary(){current();const rows=own(catalog.records,INDEX)?json(catalog.records[INDEX],60000):[];return {profiles:rows.map(p=>({...p,hasSave:own(catalog.records,gameKey(p.id)),active:catalog.records[ACTIVE]===p.id})),adoptions:Object.entries(catalog.adoptions).map(([id,a])=>({id,...a}))};}
+  function summary(){current();const rows=own(catalog.records,INDEX)?json(catalog.records[INDEX],60000):[];return {profiles:rows.map(p=>{const key=gameKey(p.id),hasSave=own(catalog.records,key);let metadata=null;if(hasSave&&typeof displayMetadata==='function'){const v=json(catalog.records[key],maxPart);metadata=displayMetadata(v.saveMeta51,{profileId:p.id,sourceKind:'play',edition:'aventurier51'});}return {...p,hasSave,active:catalog.records[ACTIVE]===p.id,metadata};}),adoptions:Object.entries(catalog.adoptions).map(([id,a])=>({id,...a}))};}
   function install(selection){
    current();const proof=verified.get(selection);if(!proof)fail('Archive locale vérifiée requise ; fichier ou test refusé.');
    const id=selection.id,old=Object.entries(catalog.adoptions).find(([,a])=>a.sourceId===proof.prefs.profile.id);
