@@ -20,7 +20,7 @@ async function wrong(page){await page.locator('#schoolAnswer').fill('zzzz');awai
 for(const [width,height,touch] of [[1365,632,false],[390,844,true]])test('D52 aide et changement de méthode '+width+'×'+height,async({browser})=>{
  const cx=await browser.newContext({viewport:{width,height},hasTouch:touch,isMobile:touch,deviceScaleFactor:1}),page=await cx.newPage(),p=await open(page);
  const first=await card(page),before=await read(page);expect(first).toMatch(/^(tenir|voir)\|/);
- await wrong(page);await wrong(page);await expect(page.locator('#micro52Guide')).toContainText('Changer de méthode');
+ await wrong(page);await wrong(page);await expect(page.locator('#micro52Guide')).toContainText('Changer de méthode');await expect(page.locator('#micro52Guide')).toBeFocused();await expect(page.locator('#schoolValidate')).toHaveText('Réessayer sans nouvel indice');
  const errors=await read(page);expect(errors.jan15State.events).toHaveLength(before.jan15State.events.length+2);expect(errors.money).toBe(before.money);
  await page.locator('#micro52Guide').click();await expect(page.locator('#micro52GuidePanel')).toBeVisible();await expect(page.locator('#micro52GuidePanel')).toContainText('Mini-défi guidé');
  const afterGuide=await read(page);expect(afterGuide.jan15State.events).toEqual(errors.jan15State.events);expect(afterGuide.money).toBe(errors.money);

@@ -17,9 +17,15 @@ function micro52Sync(){
  if(!visible)return;
  const count=correction47Attempt?.id===schoolCard.id?correction47Attempt.count:0;
  const policy=micro52Policy.afterError({cardId:schoolCard.id,attempts:count});
- const label=policy?.offerGuide&&count>=2?'Changer de méthode · mini-défi':['guided','memory'].includes(micro52Stage)?'Découvrir avec un mini-défi':'Un mini-défi pour apprendre';
- if($('#micro52Guide').textContent!==label)$('#micro52Guide').textContent=label;
- $('#micro52Guide').disabled=!micro52Content.methods(schoolCard.id)?.some(m=>['worked','assembly','transform','correction'].includes(m));
+ const methods=['worked','assembly','transform','correction'].filter(m=>micro52Content.methods(schoolCard.id)?.includes(m));
+ const recommend=policy?.offerGuide&&count>=2;
+ const exhausted=micro52GuideStep>=methods.length;
+ const guide=$('#micro52Guide'),defer=$('#micro52Defer');
+ const label=exhausted?'Mini-défis parcourus':recommend?'Changer de méthode · mini-défi':['guided','memory'].includes(micro52Stage)?'Découvrir avec un mini-défi':'Un mini-défi pour apprendre';
+ if(guide.textContent!==label)guide.textContent=label;
+ guide.disabled=exhausted;guide.style.background=recommend&&!exhausted?'#326d58':'';guide.style.fontWeight=recommend&&!exhausted?'700':'';
+ defer.style.background=recommend&&exhausted?'#326d58':'';defer.style.fontWeight=recommend&&exhausted?'700':'';
+ if(recommend&&$('#schoolValidate').textContent==='Réessayer')$('#schoolValidate').textContent='Réessayer sans nouvel indice';
 }
 function micro52Defer(){
  if(!micro52Active())return;
@@ -35,7 +41,8 @@ function micro52Guide(){
  if(!micro52Active()||storageConflict||recoveryRequired)return;
  const id=schoolCard.id,methods=['worked','assembly','transform','correction'].filter(m=>micro52Content.methods(id)?.includes(m));
  if(!methods.length)return;
- const method=methods[micro52GuideStep%methods.length],activity=micro52Content.activity(id,method,{variant:micro52GuideStep});
+ if(micro52GuideStep>=methods.length)return;
+ const method=methods[micro52GuideStep],activity=micro52Content.activity(id,method,{variant:micro52GuideStep});
  if(!activity||activity.cardId!==id||activity.assisted!==true)return;
  // Persist the target as helped as well as all displayed examples BEFORE revealing.
  const ids=[...new Set([id,...activity.exposedCardIds])];
@@ -55,7 +62,7 @@ function micro52Guide(){
   tiles.append(micro52Button('micro52ClearTiles','Recommencer l’assemblage',()=>{if(!micro52Active()||schoolCard.id!==id)return;input.value='';buttons.forEach(b=>b.disabled=false);caret=[0,0];}));panel.append(tiles);
  }
  add('p','Écris ensuite la forme demandée (tu peux modifier ta réponse). Cet essai est accompagné ; il ne valide pas à lui seul ton autonomie.');
- feedback.append(panel);input.focus({preventScroll:true});
+ feedback.append(panel);micro52Sync();input.focus({preventScroll:true});
 }
 `);
  edit('janUpdatePlan();const day=janDay();\n const poolDay=',`janUpdatePlan();const day=janDay();
@@ -67,8 +74,9 @@ function micro52Guide(){
  edit('function closeSchool(){','function closeSchool(){if(micro52){micro52Deferred=[];micro52Stage=\'diagnostic\';}');
  edit('function janShowCard(card,exam=false){','function janShowCard(card,exam=false){\n if(micro52)micro52GuideStep=0;');
  edit("if(academy35)study35Chrome()}\nfunction renderSchoolQuestion", "if(academy35)study35Chrome();if(micro52)micro52Sync()}\nfunction renderSchoolQuestion");
- edit("if(eventLost)$('#schoolFeedback').textContent+=' Bilan détaillé saturé : tentative non ajoutée au journal.';",`if(micro52Active()&&!ok&&correction47Attempt?.count>=2){const note=document.createElement('p');note.textContent='On peut changer de méthode : essaie un mini-défi guidé ou laisse cette difficulté pour plus tard.';$('#schoolFeedback').append(note);}
+ edit("if(eventLost)$('#schoolFeedback').textContent+=' Bilan détaillé saturé : tentative non ajoutée au journal.';",`if(micro52Active()&&!ok&&correction47Attempt?.count>=2){const note=document.createElement('p');note.textContent='Changeons de méthode : choisis un mini-défi concret ou laisse cette difficulté pour plus tard. Tu peux aussi réessayer sans nouvel indice.';$('#schoolFeedback').append(note);}
  if(eventLost)$('#schoolFeedback').textContent+=' Bilan détaillé saturé : tentative non ajoutée au journal.';`);
+ edit(' schoolStats();\n}\nif(janPermanent){\n const box=document.createElement'," schoolStats();if(micro52Active()&&!ok&&correction47Attempt?.count>=2)($('#micro52Guide').disabled?$('#micro52Defer'):$('#micro52Guide')).focus({preventScroll:true});\n}\nif(janPermanent){\n const box=document.createElement");
  return s;
 }
 module.exports={patchIndex};
