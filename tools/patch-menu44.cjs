@@ -217,6 +217,17 @@ function menu44Capture(e){
   one("else if(L.shop)leave();return}if(homeOpen||schoolOpen||profileOpen||runeOpen)return;","else if(L.shop)leave();else if(menu44&&!homeOpen)showHome('pause');return}if(homeOpen||schoolOpen||profileOpen||runeOpen)return;");
   // Separate profile selection / creation also when invoked by legacy toolbar.
   one("$('#profiles').onclick=showProfiles;","$('#profiles').onclick=menu44?()=>{home44ProfileMode='choose';showProfiles()}:showProfiles;");
+  // D44 directional navigation follows the visible 2x2 home cards;
+  // synchronize focus on fresh input after mouse or keyboard interaction.
+  one("if(!controls.includes(menuFocus))menuFocus=controls.includes(document.activeElement)?document.activeElement:controls[0];","if(menu44&&(dir||confirm||back)&&controls.includes(document.activeElement))menuFocus=document.activeElement;else if(!controls.includes(menuFocus))menuFocus=controls.includes(document.activeElement)?document.activeElement:controls[0];");
+  one("menuFocus=controls[(i+(dir==='up'||dir==='left'?-1:1)+controls.length)%controls.length]","menuFocus=menu44&&homeOpen&&home44View==='main'&&!profileOpen&&!schoolOpen&&!runeOpen?menu44Direction(controls,menuFocus,dir)||controls[(i+(dir==='up'||dir==='left'?-1:1)+controls.length)%controls.length]:controls[(i+(dir==='up'||dir==='left'?-1:1)+controls.length)%controls.length]");
+  one("function menu44Capture(e){",`function menu44Direction(controls,active,dir){
+ const origin=active.getBoundingClientRect(),horizontal=dir==='left'||dir==='right',sign=dir==='left'||dir==='up'?-1:1,cx=origin.x+origin.width/2,cy=origin.y+origin.height/2;
+ let best=null,score=Infinity;
+ for(const el of controls){if(el===active)continue;const r=el.getBoundingClientRect(),dx=r.x+r.width/2-cx,dy=r.y+r.height/2-cy,along=(horizontal?dx:dy)*sign,across=Math.abs(horizontal?dy:dx);if(along<=2||across>along*1.6)continue;const d=along+across*2.7;if(d<score){score=d;best=el}}
+ return best;
+}
+function menu44Capture(e){`);
   // Return from gamepad menus via precise same actions, preserving text entry.
   one("else if(profileOpen)closeProfiles();else if(schoolOpen)closeSchool();else if(collectionPanel.style.display==='grid')closeCollection();","else if(profileOpen){if(menu44&&home44ProfileMode==='manage'){home44ProfileMode='choose';renderProfile44()}else closeProfiles()}else if(schoolOpen){if(menu44)closeSchool44();else closeSchool()}else if(collectionPanel.style.display==='grid'){if(!(menu44&&typeof settings44!=='undefined'&&settings44?.back()))closeCollection()}");
   one("else if(homeOpen)closeHome();else if(L.shop)leave();menuFocus=null","else if(homeOpen){if(menu44)backHome44();else closeHome()}else if(L.shop)leave();menuFocus=null");

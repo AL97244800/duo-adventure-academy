@@ -50,3 +50,18 @@ test('D44 : Nouvelle partie distincte, annulation et retour clavier, Académie d
 test('D44 : ancien chemin Académie 03 sans drapeau inchangé',async({page})=>{
  const trace=await setup(page,{gate:false});await expect(page.locator('#homePlay')).toHaveText('▶ Jouer / Continuer');await expect(page.locator('#homeNewGame')).toHaveCount(0);await page.locator('#homeProfiles').click();await expect(page.locator('#profileCreate')).toBeVisible();expect(trace.errors).toEqual([]);
 });
+
+test('D44 : manette standard simulée, déplacement spatial, confirmation et retour, changement de focus clavier',async({page})=>{
+ await page.addInitScript(()=>{window.pad44=Array.from({length:17},()=>({pressed:false}));Object.defineProperty(navigator,'getGamepads',{value:()=>[{id:'Manette fictive',mapping:'standard',buttons:window.pad44,axes:[0,0]}]})});
+ const trace=await setup(page);await page.bringToFront();
+ async function press(i){await page.evaluate(i=>window.pad44[i].pressed=true,i);await page.waitForTimeout(130);await page.evaluate(i=>window.pad44[i].pressed=false,i);await page.waitForTimeout(130)}
+ await expect(page.locator('#homePlay')).toBeFocused();
+ await press(15);await expect(page.locator('#homeNewGame')).toBeFocused();
+ await press(1);await expect(page.locator('#profile44Title')).toHaveText('Nouvelle partie');await expect(page.locator('#profileCreate [type=submit]')).toBeFocused();await expect(page.locator('#profileName')).toHaveValue(/^Aventurier /);
+ await press(0);await expect(page.locator('#homeNewGame')).toBeFocused();
+ // Mixed device focus: current visible control must win over the previous pad focus.
+ await page.locator('#homePlay').focus();await press(13);await expect(page.locator('#homeAcademy')).toBeFocused();
+ await press(1);await expect(page.locator('#schoolPanel')).toBeVisible();await press(0);await expect(page.locator('#home44Main')).toBeVisible();
+ await page.locator('#homeSettings').focus();await press(1);await expect(page.locator('#home44SettingsView')).toBeVisible();await press(0);await expect(page.locator('#home44Main')).toBeVisible();
+ expect(trace.errors).toEqual([]);expect(trace.network).toEqual([]);
+});
