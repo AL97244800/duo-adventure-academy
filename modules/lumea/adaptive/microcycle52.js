@@ -42,7 +42,6 @@ function build(school,jan15,study35){
   // famille appellent une pause/une méthode volontaire, jamais une boucle.
   if(!pool.length)return null;
   const prior=cards.get(previousId),priorTense=typeof previousId==='string'?previousId.split('|')[1]:null,priorFamily=fan(previousId);
-  const others=pool.filter(x=>fan(x.cardId)!==priorFamily);if(others.length)pool=others;
   const plumeVerbs=['cueillir','tenir','voir','recevoir'],goalIds=new Set();
   if(plumeObjective===true){
    for(const e of jan15.clean(events)){if(e.day<=day&&e.mode==='practice'&&e.outcome==='autonomous'&&plumeVerbs.includes(cards.get(e.cardId)?.verb))goalIds.add(e.cardId)}
@@ -50,6 +49,11 @@ function build(school,jan15,study35){
   }
   const goalVerbs=new Set([...goalIds].map(id=>id.split('|')[0])),goalTenses=new Set([...goalIds].map(id=>id.split('|')[1]));
   const goalPending=plumeObjective===true&&(goalIds.size<8||goalVerbs.size<4||goalTenses.size<3);
+  // Pour le défi Plume, l'infinitif présent est déjà donné par le nom du verbe.
+  // Choisir une vraie restitution si le programme offre une autre forme disponible.
+  // Ne pas effacer de preuve passée ni interdire un entraînement explicite à cet infinitif.
+  if(goalPending){const genuine=pool.filter(r=>r.tense!=='infinitif présent');if(genuine.length)pool=genuine;}
+  const others=pool.filter(x=>fan(x.cardId)!==priorFamily);if(others.length)pool=others;
   const score=r=>{
    const due=r.due?40:0,novel=r.status==='unencountered'?25:0;
    // Au début alterner découverte et rappel dû ; limiter l'effet d'une
