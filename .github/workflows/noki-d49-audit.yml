@@ -1,0 +1,21 @@
+name: D49 independent Academy baseline
+on:
+  push:
+    branches: [noki-d49-audit]
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm install --ignore-scripts --no-audit --no-fund
+      - run: npx playwright install --with-deps chromium --only-shell
+      - run: npx playwright test tests/d49-layout-audit.spec.cjs --workers=1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: d49-layout-captures
+          path: test-results
+          retention-days: 7
