@@ -1,1 +1,60 @@
-<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; frame-src 'self'; base-uri 'none'; form-action 'none'"><title>Laboratoire Noki · Testeur</title><style>body{margin:0;background:#101827;color:white;font:16px system-ui;display:grid;grid-template-rows:auto minmax(0,1fr);height:100vh;height:100dvh}header{background:#522d20;padding:8px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}strong{color:#ffd49f}button{min-height:44px;padding:8px;font:inherit}iframe{width:100%;height:100%;border:0}</style></head><body><header><strong>⚠ TESTEUR · données fictives</strong><span>Session volatile, aucun accès aux aventures.</span><button id="reset">Réinitialiser le test</button></header><iframe id="laboratoire" title="Jeu expérimental fictif" sandbox="allow-scripts allow-forms" referrerpolicy="no-referrer" src="jeu-test.html"></iframe><script>document.getElementById("reset").onclick=()=>{const old=document.getElementById("laboratoire");old.replaceWith(old.cloneNode(false))}</script></body></html>
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; frame-src 'self'; base-uri 'none'; form-action 'none'"><title>Laboratoire Noki · Testeur</title><style>body{margin:0;background:#101827;color:white;font:16px system-ui;display:grid;grid-template-rows:auto minmax(0,1fr);height:100vh;height:100dvh}header{background:#522d20;padding:6px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}strong{color:#ffd49f}button{min-height:44px;padding:8px;font:inherit}@media(max-height:420px) and (orientation:landscape){header{padding:3px 6px;flex-wrap:nowrap}header strong{font-size:12px;max-width:145px}#lab44HostNote{font-size:11px;flex:1;min-width:0}header button{font-size:12px;min-width:105px}}#screen{position:relative;min-height:0}iframe{position:absolute;inset:0;width:100%;height:100%;border:0}</style></head><body><header><strong>⚠ TESTEUR · données fictives</strong><span id="lab44HostNote" role="status">Session volatile, aucun accès aux aventures.</span><button id="reset">Réinitialiser le test</button></header><main id="screen"></main><script>function validateSnapshot(snapshot){
+ const uuid='[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}';
+ const keyPattern=new RegExp('^(?:academy-(?:profiles-v1|active-v1|school02|motion-v1|graphics-v1)|pad-rumble|academy-game04(?:-'+uuid+')?(?:-backup)?|academy-touch-preferences-v1:(?:legacy|'+uuid+')|academy-nal-(?:vault-)?fiction-v1:'+uuid+')$');
+ if(!Array.isArray(snapshot)||snapshot.length>256)return null;
+ const seen=new Set(),out=[];let total=0;const bytes=s=>{let n=0;for(const char of s){const c=char.codePointAt(0);n+=c<=0x7f?1:c<=0x7ff?2:c<=0xffff?3:4}return n};
+ for(const entry of snapshot){
+  if(!Array.isArray(entry)||entry.length!==2||typeof entry[0]!=='string'||typeof entry[1]!=='string'||entry[0].length>120||!keyPattern.test(entry[0])||seen.has(entry[0])||entry[1].length>2000000)return null;
+  total+=bytes(entry[0])+bytes(entry[1]);if(total>2000000)return null;
+  seen.add(entry[0]);out.push([entry[0],entry[1]]);
+ }
+ return out;
+}
+function activeOf(snapshot){const marker=snapshot.find(x=>x[0]==='academy-active-v1'),id=marker?marker[1]:'legacy';return /^(?:legacy|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/.test(id)?id:null;}
+(function hostRuntime(){
+ let current=null,pending=null;
+ const screen=document.getElementById('screen'),note=document.getElementById('lab44HostNote');
+ const clear=(record)=>{if(!record)return;clearTimeout(record.timer);if(record.port){record.port.onmessage=null;record.port.close();record.port=null}record.snapshot=null;record.frame.remove()};
+ function refuse(){
+  if(!pending)return;
+  clear(pending);pending=null;
+  note.textContent='Redémarrage refusé : la partie de test reste en mémoire.';
+  current?.port?.postMessage({type:'lab44-refused'});
+ }
+ function frame(snapshot,old=null){
+  const iframe=document.createElement('iframe');iframe.title='Jeu expérimental fictif';iframe.setAttribute('sandbox','allow-scripts allow-forms');iframe.referrerPolicy='no-referrer';
+  iframe.id=old?'laboratoire-pending':'laboratoire';if(old){iframe.style.visibility='hidden';iframe.style.pointerEvents='none';iframe.setAttribute('aria-hidden','true');iframe.tabIndex=-1}
+  const record={frame:iframe,port:null,snapshot,expected:activeOf(snapshot),timer:null,booted:false};
+  if(old)pending=record;else current=record;
+  record.timer=setTimeout(()=>{if(pending===record)refuse();else if(current===record&&!record.booted){record.snapshot=null;note.textContent='Démarrage impossible : réinitialise le test.'}},10000);
+  iframe.src='jeu-test.html';screen.append(iframe);return record
+ }
+ function receive(record,data){
+  if(!data||typeof data!=='object'||Array.isArray(data))return;
+  if(data.type==='lab44-booted'&&Object.keys(data).length===2&&!record.booted){
+   if(data.active!==record.expected){if(record===pending)refuse();return}
+   if(record!==current&&record!==pending)return;
+   record.booted=true;clearTimeout(record.timer);record.snapshot=null;
+   if(record===pending){const old=current;current=record;pending=null;clear(old);
+    record.frame.id='laboratoire';record.frame.style.visibility='';record.frame.style.pointerEvents='';record.frame.removeAttribute('aria-hidden');record.frame.removeAttribute('tabindex');
+   }
+   note.textContent='Session volatile, aucun accès aux aventures.';return
+  }
+  if(data.type==='lab44-failed'&&record===pending){refuse();return}
+  // Only current, booted child via the dedicated capability, never ordinary
+  // window messages, stale frames, actor windows, or the inactive candidate.
+  if(data.type!=='lab44-restart'||record!==current||!record.booted)return;
+  const snapshot=Object.keys(data).length===2?validateSnapshot(data.snapshot):null;
+  if(pending||!snapshot||!activeOf(snapshot)){record.port.postMessage({type:'lab44-refused'});return}
+  note.textContent='Redémarrage du profil de test…';frame(snapshot,record)
+ }
+ window.addEventListener('message',e=>{
+  if(e.origin!=='null'||e.data?.type!=='lab44-ready'||Object.keys(e.data).length!==1)return;
+  const record=[current,pending].find(r=>r?.frame.contentWindow===e.source);
+  if(!record||record.port||record.snapshot===null)return;
+  const channel=new MessageChannel();record.port=channel.port1;record.port.onmessage=event=>receive(record,event.data);
+  record.frame.contentWindow.postMessage({type:'lab44-init',snapshot:record.snapshot},'*',[channel.port2])
+ });
+ document.getElementById('reset').onclick=()=>{if(!window.confirm('Réinitialiser le Laboratoire ? Toutes les parties fictives de cette séance seront effacées. Les aventures Aventurier restent intactes.'))return;clear(pending);clear(current);pending=current=null;note.textContent='Session volatile, aucun accès aux aventures.';frame([])};
+ frame([])
+})()</script></body></html>
