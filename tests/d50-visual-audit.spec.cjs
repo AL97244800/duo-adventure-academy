@@ -181,30 +181,11 @@ test('D50 actual Chrome 125s wall-clock software-render soak',async()=>{
   }
   if(iterations===6){
    const state=await read(page),regions=[[0,'Forêt des ruines'],[1,'Désert des temples'],[8,'Labyrinthe des ombres']],next=regions[(regions.findIndex(x=>x[0]===state.n)+1)%regions.length];
-   await page.waitForFunction(()=>window.__d50Read().hero.dead===0,{},{timeout:10000});
-   await page.locator('#worldMap').click({timeout:5000});
-   const mapState=await read(page),mapLabels=await page.locator('#collectionContent button').allTextContents();
-   console.log('D50_REAL_MAP '+JSON.stringify({iteration:iterations,next:next[1],state:mapState,labels:mapLabels}));
-   const destination=page.locator('#collectionContent button').filter({hasText:new RegExp('^'+next[1]+'
+   await page.waitForFunction(()=>window.__d50Read().hero.dead===0,{},{timeout:10000});await page.locator('#worldMap').click({timeout:5000});console.log('D50_REAL_MAP '+JSON.stringify({state:await read(page),labels:await page.locator('#collectionContent button').allTextContents()}));await page.locator('#collectionContent button').filter({hasText:new RegExp('^'+next[1]+'$')}).click({timeout:5000});await page.waitForTimeout(250);expect((await read(page)).n).toBe(next[0]);transitions++;
    await page.setViewportSize(iterations%12===0?{width:1365,height:632}:{width:1920,height:1080});
   }
   if(!reloaded&&Date.now()-start>=60000){
    await page.waitForFunction(()=>window.__d50Read().hero.dead===0,{},{timeout:10000});
-   const old=await save(page);throughReload=await page.evaluate(()=>window.__d50FrameTotal);
-   await page.reload();await page.waitForTimeout(400);const restored=await save(page);for(const field of ['owned','history','jan15State','money'])expect(restored[field]).toEqual(old[field]);reloaded=true
-  }
-  if(iterations%3===0)await actualSample('step-'+iterations,iterations%2?PINK:CYAN);
- }
- const after=await save(page);await actualSample('final',CYAN);expect(after.owned).toEqual(before.owned);expect(after.history).toEqual(before.history);expect(after.jan15State).toEqual(before.jan15State);
- const elapsed=Date.now()-start,frames=throughReload+await page.evaluate(()=>window.__d50FrameTotal);console.log('D50_REAL_SOAK '+JSON.stringify({elapsedMs:elapsed,iterations,transitions,reloaded,frames}));expect(elapsed).toBeGreaterThanOrEqual(125000);expect(reloaded).toBe(true);expect(transitions).toBeGreaterThan(0);await clean(p);
- }finally{await p.ctx.close()}
-});
-)});
-   if(await destination.count()===1&&await destination.isEnabled()){await destination.click({timeout:5000});await page.waitForTimeout(250);expect((await read(page)).n).toBe(next[0]);transitions++}
-   else{console.log('D50_REAL_MAP_UNAVAILABLE '+JSON.stringify({iteration:iterations,requested:next[1],labels:mapLabels}));if(await page.locator('#collectionClose').isVisible())await page.locator('#collectionClose').click({timeout:5000});}
-   await page.setViewportSize(iterations%12===0?{width:1365,height:632}:{width:1920,height:1080});
-  }
-  if(!reloaded&&Date.now()-start>=60000){
    const old=await save(page);throughReload=await page.evaluate(()=>window.__d50FrameTotal);
    await page.reload();await page.waitForTimeout(400);const restored=await save(page);for(const field of ['owned','history','jan15State','money'])expect(restored[field]).toEqual(old[field]);reloaded=true
   }
