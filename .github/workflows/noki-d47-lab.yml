@@ -1,4 +1,4 @@
-name: D47 D48 intégration Laboratoire
+name: D47 D48 D49 intégration Laboratoire
 on:
   push:
     branches: [noki-d47-lab]
@@ -7,22 +7,22 @@ permissions:
 jobs:
   integration:
     runs-on: ubuntu-24.04
-    timeout-minutes: 12
+    timeout-minutes: 14
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
       - run: npm install --ignore-scripts --no-audit --no-fund
-      - run: npm test && node --test tests/comparison47.test.cjs tests/remediation47.test.cjs tests/lab44-snapshot.test.cjs
-      - run: node tools/build-lab47.cjs /tmp/lab47-output
-      - run: sha256sum /tmp/lab47-output/index.html /tmp/lab47-output/jeu-test.html && git hash-object /tmp/lab47-output/index.html /tmp/lab47-output/jeu-test.html
+      - run: npm test && node --test tests/comparison47.test.cjs tests/remediation47.test.cjs tests/lab44-snapshot.test.cjs tests/d47-didactic-audit.test.cjs tests/d47-comparison-independent.test.cjs
+      - run: node tools/build-lab49.cjs /tmp/lab49-output
+      - run: sha256sum /tmp/lab49-output/index.html /tmp/lab49-output/jeu-test.html && git hash-object /tmp/lab49-output/index.html /tmp/lab49-output/jeu-test.html
       - run: npx playwright install --with-deps chromium
-      - run: npx playwright test tests/d47-runtime.spec.cjs tests/comparison47.spec.cjs tests/lab44-isolation.spec.cjs --workers=2
+      - run: npx playwright test tests/d47-runtime.spec.cjs tests/comparison47.spec.cjs tests/lab44-isolation.spec.cjs tests/workspace49.spec.cjs tests/d49-lab-integration.spec.cjs tests/d47-practice-independent.spec.cjs tests/d47-white-audit.spec.cjs --workers=2
       - uses: actions/upload-artifact@v4
         with:
-          name: lab47-exact
-          path: /tmp/lab47-output
+          name: lab49-exact
+          path: /tmp/lab49-output
           retention-days: 7
   regression:
     runs-on: ubuntu-24.04
@@ -34,4 +34,4 @@ jobs:
           node-version: '22'
       - run: npm install --ignore-scripts --no-audit --no-fund
       - run: npx playwright install --with-deps chromium
-      - run: npx playwright test --workers=2 --grep-invert 'D47|D48'
+      - run: npx playwright test --workers=2 --grep-invert 'D47|D48|D49'
