@@ -85,6 +85,15 @@ const pairs=[
 ["moved(settings,'fitScreen','⛶ Rétablir l’affichage');","moved(settings,'fitScreen',viewport51?'⛶ Plein écran / quitter':'⛶ Rétablir l’affichage');"]
 ];
 for(const [a,b] of pairs)once(a,b);
+
+once("viewport51Desired=r.width>r.height&&r.height>0?cl(Math.round(460*r.width/r.height),560,1920):800;","const landscape=matchMedia('(orientation:landscape)').matches,touchPortrait=matchMedia('(pointer:coarse) and (orientation:portrait)').matches;viewport51Desired=r.height>0&&(landscape||touchPortrait)?cl(Math.round(460*r.width/r.height),landscape?560:480,landscape?1920:800):800;");
+once("if(c.width!==w)c.width=w;touchLaneDirty=true;","if(c.width!==w)c.width=w;touchLaneDirty=true;layoutPortraitDetail();");
+once("const edge=bounds.minX-cam;g.save();g.translate(2*edge,0);g.scale(-1,1);drawPanel(panels[0]);g.restore();","const edge=bounds.minX-cam,r=panels[0],w=r.bounds.maxX-r.bounds.minX;for(let k=1;k<=(viewport51?Math.min(4,Math.ceil((edge-sceneLeft)/w)):1);k++){g.save();if(k%2){g.translate(2*edge-(k-1)*w,0);g.scale(-1,1)}else g.translate(-k*w,0);drawPanel(r);g.restore();}");
+once("const edge=bounds.maxX-cam;g.save();g.translate(2*edge,0);g.scale(-1,1);drawPanel(panels.at(-1));g.restore();","const edge=bounds.maxX-cam,r=panels.at(-1),w=r.bounds.maxX-r.bounds.minX;for(let k=1;k<=(viewport51?Math.min(4,Math.ceil((sceneRight-edge)/w)):1);k++){g.save();if(k%2){g.translate(2*edge+(k-1)*w,0);g.scale(-1,1)}else g.translate(k*w,0);drawPanel(r);g.restore();}");
+once("const bx=cl(x-w/2,8,792-w);","const bx=cl(x-w/2,sceneLeft+8,sceneRight-8-w);");
+once("cl(bx+dx,8,792-w)","cl(bx+dx,sceneLeft+8,sceneRight-8-w)");
+once("scale=Math.min(r.width/800,r.height/460),spare=(r.height-460*scale)/2;","scale=Math.min(r.width/sceneWidth,r.height/460),spare=(r.height-460*scale)/2;");
+once("x=cl(p.x+12-cam-120,0,560)","x=cl(p.x+12-cam+sceneOffset-120,0,sceneWidth-240)");
 return html
 };
 module.exports={patchViewport51};

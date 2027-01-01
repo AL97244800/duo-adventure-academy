@@ -8,7 +8,8 @@ function renderGame(){
  html=once(html,'window.__ACADEMY_WORKSPACE49__=true;','window.__ACADEMY_WORKSPACE49__=true;\nwindow.__ACADEMY_VIEWPORT51__=true;');
  // Do not fullscreen the opaque child: the permanent TESTEUR badge must not disappear.
  html=once(html,"viewport51?'⛶ Plein écran / quitter':'⛶ Rétablir l’affichage'","viewport51?'⛶ Plein écran : bandeau du Laboratoire':'⛶ Rétablir l’affichage'");
- html=once(html,"if(!root.requestFullscreen)throw Error('not supported');await root.requestFullscreen()","throw Error('Utiliser le bandeau du Laboratoire')");
+ html=once(html,"if(document.fullscreenEnabled&&typeof root.requestFullscreen==='function')","if(window.top===window&&document.fullscreenEnabled&&typeof root.requestFullscreen==='function')");
+ html=once(html,"if(document.fullscreenElement){await document.exitFullscreen();return}if(!root.requestFullscreen)throw Error('not supported');await root.requestFullscreen()","throw Error('Utiliser le bandeau du Laboratoire')");
  html=once(html,"Le navigateur ne permet pas le plein écran. Le mode immersif reste actif.","Utilise le bouton Plein écran dans le bandeau du Laboratoire. Le mode immersif reste actif.");
  return html;
 }
