@@ -14,7 +14,7 @@
  const rawOk=raw=>typeof raw==='string'&&raw.length>0&&raw.length<=MAX_RAW;
  const fail=message=>{throw Error(message)};
  const sameJson=(a,b)=>a===b||(Array.isArray(a)&&Array.isArray(b)&&a.length===b.length&&a.every((x,i)=>sameJson(x,b[i])))||(obj(a)&&obj(b)&&Object.keys(a).length===Object.keys(b).length&&Object.keys(a).every(k=>own(b,k)&&sameJson(a[k],b[k])));
- const sourceLabel=v=>v===39?'de l’Académie 02':v===35?'de l’Académie 01':v===33?'des défis':'du 15 janvier';
+ const sourceLabel=v=>v===42?'de l’Académie 03':v===39?'de l’Académie 02':v===35?'de l’Académie 01':v===33?'des défis':'du 15 janvier';
  const sourceSupported=v=>[32,33,35,39].includes(v);
  const parse=(raw,label)=>{if(!rawOk(raw))fail(label+' absente ou trop volumineuse.');try{return JSON.parse(raw)}catch(e){fail(label+' illisible.')}};
  const strings=a=>Array.isArray(a)&&a.length<=MAX_HISTORY*3&&new Set(a).size===a.length&&a.every(safeKey);
@@ -58,7 +58,7 @@
   const label=sourceLabel(sourceVersion);
   const v=parse(raw,'Sauvegarde '+label);
   const required=['schema','difficulty','world','money','ore','art','forged','owned','weapon','climb','credited','rewards','level','history','jan15State'];
-  if(!obj(v)||v.schema!==2||required.some(k=>!own(v,k))||Object.keys(v).some(k=>!required.includes(k)&&!(sourceVersion>=35&&k==='study35State'))||!approvedNames.includes(v.difficulty)||!nonneg(v.money)||!numberMap(v.ore)||!numberMap(v.art)||![v.forged,v.owned,v.credited].every(strings)||!Array.isArray(v.rewards)||v.rewards.length>MAX_HISTORY*3||new Set(v.rewards).size!==v.rewards.length||v.rewards.some(x=>typeof x==='string'?!safeKey(x):![3,5,9].includes(x))||!(v.weapon===null||safeKey(v.weapon))||typeof v.climb!=='boolean'||!historyOk(v.history,sourceVersion)||!Number.isInteger(v.level)||v.level<0||v.level>=10)fail('Progression '+label+' invalide ou incomplète.');
+  if(!obj(v)||v.schema!==2||required.some(k=>!own(v,k))||Object.keys(v).some(k=>!required.includes(k)&&!(sourceVersion>=35&&k==='study35State')&&!(sourceVersion===42&&['context42State','diagnostic42State'].includes(k)))||!approvedNames.includes(v.difficulty)||!nonneg(v.money)||!numberMap(v.ore)||!numberMap(v.art)||![v.forged,v.owned,v.credited].every(strings)||!Array.isArray(v.rewards)||v.rewards.length>MAX_HISTORY*3||new Set(v.rewards).size!==v.rewards.length||v.rewards.some(x=>typeof x==='string'?!safeKey(x):![3,5,9].includes(x))||!(v.weapon===null||safeKey(v.weapon))||typeof v.climb!=='boolean'||!historyOk(v.history,sourceVersion)||!Number.isInteger(v.level)||v.level<0||v.level>=10)fail('Progression '+label+' invalide ou incomplète.');
   if(v.world!==null&&!saves.validWorld(v.world,v.level))fail('Position '+label+' incompatible : aucune copie effectuée.');
   const j=v.jan15State;
   if(sourceVersion>=33){
@@ -124,5 +124,27 @@
    return {id,profile,indexRaw,profiles:next};
   }catch(e){fail('Copie non confirmée (un fichier local peut être orphelin). Reviens dans l’édition d’origine ; aucune écriture n’y a été faite. '+e.message)}
  }
- return Object.freeze({list,copy});
+ // D43 internal validator only. Do not enable old cross-edition copy for D42.
+ function validateD42Payload(raw,{saves,jan35,study35,context42,diagnostic42,levels,forest}={}){
+  const v=checkedSave(raw,saves,null,42,null,jan35,study35);
+  const j=v.jan15State;
+  if(!own(j,'program')||!sameJson(j.program,jan35.validateProgram(j.program))||
+     !own(v,'study35State')||!own(v,'context42State')||!own(v,'diagnostic42State')||
+     !obj(v.context42State)||!obj(v.diagnostic42State)||
+     !context42||typeof context42.clean!=='function'||!sameJson(v.context42State,context42.clean(v.context42State))||
+     !diagnostic42||typeof diagnostic42.clean!=='function'||!sameJson(v.diagnostic42State,diagnostic42.clean(v.diagnostic42State)))fail('État pédagogique Académie 03 incompatible : aucune copie.');
+  const w=v.world;
+  if(!Array.isArray(levels)||!forest||typeof forest.locate!=='function'||!Number.isInteger(forest.revision))fail('Vérification géographique indisponible.');
+  if(w!==null){
+   const l=levels[v.level];
+   if(!l||w.revision!==(l.revision||1)||!Number.isInteger(w.tick)||typeof w.gate!=='boolean'||!Number.isInteger(w.wait)||
+      !['play','next','victory'].includes(w.mode)||!Array.isArray(w.shots)||!Number.isFinite(w.cam))fail('Géométrie ou état de la position non reconnu.');
+   const point=(x,y)=>Number.isFinite(x)&&Number.isFinite(y)&&x>=0&&x<l.w&&y>=-500&&y<=1100;
+   if(!point(w.hero.x,w.hero.y)||!point(...w.hero.checkpoint))fail('Position incompatible.');
+   if(v.level===0&&(w.graphRev!==forest.revision||w.roomId!==forest.locate(w.hero.x+13)||!w.roomId||!forest.locate(w.hero.checkpoint[0]+13)))fail('Carte de forêt incompatible.');
+  }
+  return v;
+ }
+ function validateD42LegacyHistory(raw){const h=parse(raw,'Historique Académie 03');if(!historyOk(h,42))fail('Ancien historique Académie 03 invalide.');return h;}
+ return Object.freeze({list,copy,validateD42Payload,validateD42LegacyHistory});
 });
