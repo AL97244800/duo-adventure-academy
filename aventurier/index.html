@@ -9,7 +9,65 @@ figure{margin:0;position:relative;background:#173940;border-bottom:1px solid var
 body[data-scanned] .intro{display:none}body[data-scanned] .brand{margin:0;font-size:.67rem}body[data-scanned] h1{font-size:clamp(1.25rem,3vw,1.65rem);margin:.1em 0 .25em}body[data-scanned] .toolbar{margin:6px 0;gap:6px}body[data-scanned] #scan{min-width:0;width:auto;flex:1}body[data-scanned] #clear{flex:1}body[data-scanned] #status{font-size:.86rem;margin:5px 0}body[data-scanned] #actions{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1.2fr);align-items:center}body[data-scanned] #actions label{font-size:.8rem}body[data-scanned] #actions select{width:100%;min-width:0;font-size:.86rem;padding:6px}body[data-scanned] #actions button{font-size:.84rem;padding:7px;min-width:0}body[data-scanned] #actions p{grid-column:1/-1;margin:0;font-size:.76rem}body[data-scanned] .card figure{border:1px solid var(--line);border-radius:8px;overflow:hidden;margin:6px 0}body[data-scanned] .card figure svg{max-height:88px}body[data-scanned] #comparison h2{scroll-margin-top:10px}body[data-scanned] .cardbody{padding:10px}
 @media(max-width:440px){body[data-scanned] main{padding-top:8px}body[data-scanned] #actions{grid-template-columns:auto minmax(0,1fr)}body[data-scanned] #actions button{grid-column:1/-1}body[data-scanned] #actions p{line-height:1.28}body[data-scanned] .card figure svg{max-height:80px}}
 @media(max-height:440px) and (min-width:600px){body[data-scanned] main{padding-top:6px}body[data-scanned] #actions p{grid-column:1/-1;margin:0}body[data-scanned] .brand{font-size:.65rem}body[data-scanned] .card figure svg{max-height:72px}}
-</style></head><body><main><p class="brand">DUO ADVENTURE ACADEMY · AVENTURIER / RÉCUPÉRATION</p><h1>Retrouver une aventure</h1><p class="intro">Choisis la partie que tu reconnais, sans connaître son ancienne version. Chaque fiche représente une sauvegarde locale identifiée sur cet appareil.</p><p class="intro"><strong>Aucune donnée ne sera envoyée, copiée, fusionnée ou modifiée.</strong> Le Laboratoire, les espaces développeur et les journaux NAL séparés sont exclus de la recherche.</p><div class="toolbar"><button id="scan">Autoriser et rechercher mes aventures</button><button class="secondary" id="clear" hidden>Masquer les résultats</button></div><p id="status" role="status" aria-live="polite"></p><div id="actions" class="toolbar" hidden><label for="sort">Trier les fiches</label><select class="secondary" id="sort"><option value="edition">Édition d’origine</option><option value="name">Nom du profil</option><option value="recent" disabled>Date de sauvegarde (indisponible)</option></select><p class="note">Sans date de sauvegarde enregistrée, aucun classement chronologique fiable. Profil actif indiqué par édition.</p><button class="secondary" id="showCompare" disabled>Comparer les fiches sélectionnées (0/2)</button></div><section id="comparison" class="compare" aria-label="Comparaison de deux aventures" hidden></section><section id="results" aria-label="Aventures retrouvées"></section><section id="warnings" aria-label="Avertissements"></section><p class="note">La trace pédagogique est distincte de la dernière sauvegarde. Un temps de jeu total absent ne peut pas être reconstitué à partir d’un compteur de simulation. Une partie ouverte dans un autre navigateur ou appareil ne peut pas être recherchée ici.</p><p class="note">La recherche est en lecture seule. Ouvrir une édition permet ensuite au jeu normal d’enregistrer sa progression. Les éditions expérimentales locales ne sont pas des parties du Laboratoire et ne sont pas nécessairement validées pour l’enfant. Les secours et profils non indexés nécessitent une récupération assistée. Aucune migration ou restauration automatique.</p></main>
+
+/* D51 : résumé court, deux cartes visibles sans déployer les détails. */
+body[data-scanned] main{padding-top:max(6px,env(safe-area-inset-top));padding-bottom:16px}
+body[data-scanned] .brand{font-size:.64rem;letter-spacing:.07em;margin:0}
+body[data-scanned] h1{font-size:clamp(1.2rem,2.4vw,1.55rem);margin:.1em 0 .25em}
+body[data-scanned] .toolbar{margin:4px 0;gap:5px}
+body[data-scanned] #scan,body[data-scanned] #clear{font-size:.84rem;min-height:44px;padding:5px 8px;min-width:0;white-space:normal}
+body[data-scanned] #status{font-size:.78rem;line-height:1.28;margin:4px 0}
+body[data-scanned] #actions{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:5px;align-items:center;margin-bottom:8px}
+body[data-scanned] #actions label{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+body[data-scanned] #actions select,body[data-scanned] #actions button{font-size:.78rem;min-height:44px;padding:5px 7px;grid-column:auto;width:100%;min-width:0}
+body[data-scanned] #actions p{grid-column:1/-1;order:3;margin:0;font-size:.71rem;line-height:1.2}
+body[data-scanned] #results{grid-template-columns:repeat(auto-fit,minmax(min(100%,282px),1fr));gap:8px;align-items:start}
+body[data-scanned] .card{border-radius:11px}
+body[data-scanned] .cardbody{padding:8px;display:grid;gap:4px}
+.card .compactIdentity{display:grid;grid-template-columns:minmax(0,1fr) 64px;gap:7px;align-items:start}
+.card .cardhead{gap:6px;min-height:32px}
+.card .cardhead h2{font-size:1.02rem;line-height:1.16;margin:0;min-width:0}
+.card .avatar{width:32px;height:32px;font-size:1.1rem}
+.card .headText{min-width:0}
+.card .compactIdentity .realm{font-size:.89rem;line-height:1.22;margin:3px 0 0;color:#ffdf9a}
+.card .compactIdentity .place{font-size:.77rem;line-height:1.2;margin:2px 0;color:#dfead7}
+.card .compactIdentity .source{font-size:.71rem;line-height:1.25;margin:3px 0 0;color:var(--sub)}
+body[data-scanned] .card .compactIdentity figure{width:64px;height:52px;margin:2px 0 0;border-radius:8px;align-self:start;overflow:hidden}
+body[data-scanned] .card .compactIdentity figure svg{width:64px;height:52px;max-height:none;object-fit:cover}
+.card .compactIdentity figcaption{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.card .cardTags{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin:0}
+.card .cardTags .tag{font-size:.67rem;padding:2px 6px;margin:0;line-height:1.2}
+.card .dateLine{font-size:.73rem;line-height:1.25;color:var(--sub);margin:0}
+.card .powers{gap:4px;margin:0;line-height:1.2;font-size:.76rem;align-items:center}
+.card .chip{font-size:.72rem;padding:3px 5px;border-radius:6px;overflow-wrap:anywhere}
+.card .resourceLine{font-size:.79rem;line-height:1.22;margin:0;color:#e5efde;overflow-wrap:anywhere}
+.card .cardactions{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.9fr) minmax(0,1fr);gap:4px;align-items:start;margin-top:3px}
+.card .cardactions>a,.card .cardactions .assisted,.card .cardactions summary,.card .cardactions .comparecheck{font-size:.74rem;line-height:1.16;min-height:44px;min-width:0;max-width:100%;padding:5px 6px;box-sizing:border-box;margin:0}
+.card .cardactions .assisted{display:grid;align-content:center;border:1px solid #a48b5f;border-radius:8px;color:#ffe0a2;text-align:center;background:#3c3830}
+.card .cardactions>a,.card .cardactions>.assisted{grid-column:1;grid-row:1}.card .cardactions>.comparecheck{grid-column:3;grid-row:1}.card .cardactions details:not([open]){grid-column:2;grid-row:1}.card .cardactions details{margin:0;border-radius:9px;min-width:0}
+.card .cardactions details[open]{grid-column:1/-1;grid-row:2}
+.card .cardactions details:not([open]) summary{display:flex;align-items:center;justify-content:center;text-align:center}
+.card .cardactions details:not([open]) summary::before{content:'＋';font-size:.8rem;margin-right:3px}
+.card .cardactions .comparecheck{gap:4px;display:flex;justify-content:center;font-weight:600}
+.card .cardactions .comparecheck input{width:17px;height:17px;margin:0}
+.card .cardactions .comparecheck:has(input:checked){background:#355f58;border-color:#e4d18e}
+.card .detailbody>p{font-size:.82rem;margin:10px}
+.card .detailbody dl{display:grid;grid-template-columns:1fr;gap:0}
+.card .detailbody dt{font-size:.79rem}
+.card .detailbody dd{font-size:.85rem}
+@media(min-width:650px){body[data-scanned] #actions{grid-template-columns:minmax(130px,220px) minmax(130px,180px) minmax(0,1fr)}body[data-scanned] #actions p{grid-column:3;grid-row:1;order:0}}
+@media(max-width:350px){.card .compactIdentity{grid-template-columns:minmax(0,1fr) 52px}.card .compactIdentity figure,.card .compactIdentity figure svg{width:52px!important;height:44px!important}.card .cardactions>a,.card .cardactions .assisted,.card .cardactions summary,.card .cardactions .comparecheck{font-size:.68rem;padding:5px 3px}.card .cardactions .comparecheck input{width:16px;height:16px}.card .source{font-size:.68rem}}
+@media(max-height:440px) and (min-width:600px){
+ body[data-scanned] main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-content:start;align-items:center;gap:3px 8px;padding-top:max(4px,env(safe-area-inset-top))}
+ body[data-scanned] main>.brand{grid-column:1;grid-row:1;margin:0}
+ body[data-scanned] main>h1{grid-column:1;grid-row:2;margin:0;font-size:1.26rem}
+ body[data-scanned] main>.toolbar:not(#actions){grid-column:2;grid-row:1/3;margin:0}
+ body[data-scanned] #status,body[data-scanned] #actions,body[data-scanned] #comparison,body[data-scanned] #results,body[data-scanned] #warnings,body[data-scanned] main>.note{grid-column:1/-1}
+ body[data-scanned] #actions{margin:0 0 3px}
+ body[data-scanned] #status{margin:2px 0}
+ body[data-scanned] .cardbody{padding:7px;gap:3px}
+}
+</style></head><body><main><p class="brand">DUO ADVENTURE ACADEMY · AVENTURIER / RÉCUPÉRATION</p><h1>Retrouver une aventure</h1><p class="intro">Choisis la partie que tu reconnais, sans connaître son ancienne version. Chaque fiche représente une sauvegarde locale identifiée sur cet appareil.</p><p class="intro"><strong>Aucune donnée ne sera envoyée, copiée, fusionnée ou modifiée.</strong> Le Laboratoire, les espaces développeur et les journaux NAL séparés sont exclus de la recherche.</p><div class="toolbar"><button id="scan">Autoriser et rechercher mes aventures</button><button class="secondary" id="clear" hidden>Masquer les résultats</button></div><p id="status" role="status" aria-live="polite"></p><div id="actions" class="toolbar" hidden><label for="sort">Trier les fiches</label><select class="secondary" id="sort"><option value="edition">Édition d’origine</option><option value="name">Nom du profil</option><option value="recent" disabled>Par date connue</option></select><p class="note" id="dateSortNote">Date de sauvegarde inconnue pour ces éditions. Après ouverture, vérifie le profil.</p><button class="secondary" id="showCompare" disabled>Comparer (0/2)</button></div><section id="comparison" class="compare" aria-label="Comparaison de deux aventures" hidden></section><section id="results" aria-label="Aventures retrouvées"></section><section id="warnings" aria-label="Avertissements"></section><p class="note">La trace pédagogique est distincte de la dernière sauvegarde. Un temps de jeu total absent ne peut pas être reconstitué à partir d’un compteur de simulation. Une partie ouverte dans un autre navigateur ou appareil ne peut pas être recherchée ici.</p><p class="note">La recherche est en lecture seule. Ouvrir une édition permet ensuite au jeu normal d’enregistrer sa progression. Les éditions expérimentales locales ne sont pas des parties du Laboratoire et ne sont pas nécessairement validées pour l’enfant. Les secours et profils non indexés nécessitent une récupération assistée. Aucune migration ou restauration automatique.</p></main>
 <script>(function(root){'use strict';
 // Storage adapter injected by the caller, including isolated preview/dev storage.
 // Raw values act as optimistic version tokens; no schema or key migration is needed.
@@ -400,7 +458,26 @@ function precisePlace(v,saves,edition){
  if(![1,2].includes(w.graphRev)||typeof id!=='string'||!own(roomBounds,id))return null;
  const [min,max]=roomBounds[id];return x>=min&&x<max?roomNames[id]:null;
 }
-function describe(v,legacy,saves,edition,helpers){
+// Métadonnées de sauvegarde : une édition doit avoir été ajoutée à la liste
+// avec un écrivain D51 vérifié (SHA du HTML publié + namespace + identifiant).
+// Aucune des 26 éditions historiques n'en dispose. Un champ ajouté à un
+// ancien JSON, un résultat pédagogique ou une heure locale de lecture ne
+// peuvent jamais devenir une date de sauvegarde reconnue.
+function extractMetadata(v,edition,profileId,helpers={}){
+ const none={lastSavedAt:null,playTimeMs:null,observedPlayMs:null};
+ if(!edition||edition.meta51Writer!=='daa-d51-v1'||typeof edition.meta51Edition!=='string'||!edition.meta51Edition||typeof edition.sha!=='string'||!/^[a-f0-9]{40}$/.test(edition.sha)||typeof edition.prefix!=='string'||edition.prefix.includes(':dev:')||typeof helpers.meta51?.validate!=='function')return none;
+ const expectedPrefix=edition.meta51Edition==='root'?'':'academy-preview:'+edition.meta51Edition+':play:';if(edition.prefix!==expectedPrefix)return none;
+ try{
+  const verified=helpers.meta51.validate(v.saveMeta51,{profileId,sourceKind:'play',edition:edition.meta51Edition});
+  if(!verified||verified.writer!=='daa-d51-v1'||verified.profileId!==profileId||verified.sourceKind!=='play'||verified.edition!==edition.meta51Edition)return none;
+  const stamp=verified.lastSavedAt;
+  // Deux garde-fous supplémentaires à l'affichage, sans inventer d'heure.
+  const date=typeof stamp==='string'&&Number.isFinite(Date.parse(stamp))&&new Date(stamp).toISOString()===stamp?stamp:null;
+  const observed=Number.isSafeInteger(verified.observedPlayMs)&&verified.observedPlayMs>=0?verified.observedPlayMs:null;
+  return {lastSavedAt:date,playTimeMs:verified.playTimeComplete===true?observed:null,observedPlayMs:observed};
+ }catch(e){return none}
+}
+function describe(v,legacy,saves,edition,helpers,profileId){
  const h=object(v.history)?v.history:null;
  const merged=h&&object(legacy)?{...legacy,...h}:h;
  const hist=merged?Object.values(merged).filter(r=>object(r)&&typeof r.ok==='boolean'&&Number.isSafeInteger(r.tries)&&r.tries>=0):null;
@@ -440,7 +517,7 @@ function describe(v,legacy,saves,edition,helpers){
  studyCount:object(v.study35State?.cards)&&helpers.study?Object.keys(helpers.study.clean(v.study35State).cards).length:null,
  contextAvailable:object(v.context42State),diagnosticAvailable:object(v.diagnostic42State),program,reviews,
  // No historical edition persists total playtime or save timestamp. Do not derive either from tick, event dates or index order.
- lastSavedAt:null,playTimeMs:null,format:v.schema};
+ ...extractMetadata(v,edition,profileId,helpers),format:v.schema};
 }
 function scan(storage,profiles,saves,helpers={}){
  if(!storage||typeof storage.getItem!=='function'||!profiles?.readIndex||!saves?.validateTransfer)throw Error('Inventaire non disponible');
@@ -470,13 +547,13 @@ function scan(storage,profiles,saves,helpers={}){
     const selected=a||b;let legacy=null;
     if(p.id==='legacy'){try{const raw=get('academy-school02');if(raw!==null){legacy=json(raw);if(!object(legacy))warnings.push(edition.label+' : ancien historique non lisible.')}}catch(e){warnings.push(edition.label+' : ancien historique non lisible.')}}
     // No data mutation, no recovery action, no transfer from scanner.
-    entries.push({name:p.name,avatar:p.avatar??null,active:activeDefault&&p.id==='legacy'&&!!a?true:activeRaw===null?null:activeRaw===p.id,activeDefault:activeDefault&&p.id==='legacy'&&!!a,source:edition.label,experimental:edition.prefix!=='',path:a&&indexOkay&&selected.compatibility==='save-original'&&!(edition.prefix==='academy-preview:metro31-s3-slice3:play:'&&selected.v.level>1)&&(p.indexed||p.id==='legacy')?edition.path:null,indexed:p.indexed||p.id==='legacy',storage:a?'principale':'secours',backupAvailable:!!b,compatibility:selected.compatibility,...describe(selected.v,legacy,saves,edition,helpers)});
+    entries.push({name:p.name,avatar:p.avatar??null,active:activeDefault&&p.id==='legacy'&&!!a?true:activeRaw===null?null:activeRaw===p.id,activeDefault:activeDefault&&p.id==='legacy'&&!!a,source:edition.label,experimental:edition.prefix!=='',path:a&&indexOkay&&selected.compatibility==='save-original'&&!(edition.prefix==='academy-preview:metro31-s3-slice3:play:'&&selected.v.level>1)&&(p.indexed||p.id==='legacy')?edition.path:null,indexed:p.indexed||p.id==='legacy',storage:a?'principale':'secours',backupAvailable:!!b,compatibility:selected.compatibility,...describe(selected.v,legacy,saves,edition,helpers,p.id)});
    }catch(e){warnings.push(edition.label+' / '+p.name+' : lecture impossible. Aucune modification.')}
   }
  }
  return {entries,warnings,editions:editions.length};
 }
-return Object.freeze({editions,scan});
+return Object.freeze({editions,scan,extractMetadata});
 });
 </script>
 <script>window.AcademySchool=(()=>{
@@ -898,7 +975,13 @@ const resources=x=>x==null?unknown:x.length?x.slice(0,32).map(([k,n])=>k+' : '+n
 const displayProgress=p=>p.progress.map(l=>l.level+' · '+l.name+' ('+(l.finished?'terminé':l.unlocked?'débloqué d’après les acquis':'visité / enregistré')+')').join(' • ')||unknown;
 const powers=p=>list([...p.powers,...(p.unknownPowers?[p.unknownPowers+' autre(s) acquis non identifiés']:[])]);
 const clockTime=x=>typeof x==='number'&&Number.isFinite(x)?new Date(x).toLocaleString('fr-FR'):'Date indisponible';
-const dateLabel=p=>'Date et heure indisponibles',timeLabel=p=>'Durée indisponible';
+const dateLabel=p=>p.lastSavedAt==null?'Date et heure indisponibles':new Intl.DateTimeFormat('fr-FR',{dateStyle:'short',timeStyle:'short'}).format(new Date(p.lastSavedAt)),timeLabel=p=>p.playTimeMs==null?'Durée indisponible':durationLabel(p.playTimeMs);
+function durationLabel(ms){const secs=Math.floor(ms/1000),mins=Math.floor(secs/60),hours=Math.floor(mins/60);return hours?hours+' h '+String(mins%60).padStart(2,'0')+' min':mins?mins+' min':secs+' s'}
+const compactDate=p=>p.lastSavedAt==null?'Date inconnue':dateLabel(p);
+const compactTime=p=>p.playTimeMs==null?'Durée inconnue':timeLabel(p);
+// Le scanner ne renseigne lastSavedAt que depuis un format/source expressément vérifié.
+// Aucune date de récupération ni aucun jour pédagogique n’entre dans ce tri.
+const dateValue=p=>typeof p.lastSavedAt==='string'&&Number.isFinite(Date.parse(p.lastSavedAt))&&new Date(p.lastSavedAt).toISOString()===p.lastSavedAt?Date.parse(p.lastSavedAt):null;
 function line(dl,k,v){const d=node('div');d.append(node('dt',k),node('dd',v));dl.append(d)}
 function tag(t,c=''){const e=node('span',t);e.className='tag '+c;return e}
 function svg(tag,attrs){const el=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const [k,v] of Object.entries(attrs))el.setAttribute(k,String(v));return el}
@@ -918,9 +1001,9 @@ function illustration(p){
  v.append(svg('path',{d:'M0 106L26 99L66 104L102 98L137 105L179 100L213 106L258 98L320 105V112H0Z',fill:'#0e272b'}));
  fig.append(v,node('figcaption','Illustration symbolique du royaume'));return fig;
 }
-function checkbox(i,p){const label=node('label');label.className='comparecheck';const input=node('input');input.type='checkbox';input.dataset.compare=String(i);input.checked=selected.has(i);input.disabled=!input.checked&&selected.size>=2;input.addEventListener('change',()=>{if(input.checked){if(selected.size>=2){input.checked=false;return}selected.add(i)}else selected.delete(i);comparison.hidden=true;refreshCompare()});label.append(input,node('span','Ajouter à la comparaison'));return label}
-function refreshCompare(){compareButton.disabled=selected.size!==2;compareButton.textContent='Comparer les fiches sélectionnées ('+selected.size+'/2)';for(const el of results.querySelectorAll('input[data-compare]')){el.checked=selected.has(+el.dataset.compare);el.disabled=!el.checked&&selected.size>=2}}
-function details(p){const d=node('details'),head=node('summary','Détails de la progression'),body=node('div');body.className='detailbody';d.append(head,body);body.append(node('h3','Inventaire et exploration'));
+function checkbox(i,p){const label=node('label');label.className='comparecheck';const input=node('input');input.type='checkbox';input.dataset.compare=String(i);input.checked=selected.has(i);input.disabled=!input.checked&&selected.size>=2;input.addEventListener('change',()=>{if(input.checked){if(selected.size>=2){input.checked=false;return}selected.add(i)}else selected.delete(i);comparison.hidden=true;refreshCompare()});input.setAttribute('aria-label','Ajouter à la comparaison : '+p.name+' — '+p.source);label.append(input,node('span','Comparer'));return label}
+function refreshCompare(){compareButton.disabled=selected.size!==2;compareButton.textContent='Comparer ('+selected.size+'/2)';for(const el of results.querySelectorAll('input[data-compare]')){el.checked=selected.has(+el.dataset.compare);el.disabled=!el.checked&&selected.size>=2}}
+function details(p){const d=node('details'),head=node('summary','Détails de la progression'),body=node('div');body.className='detailbody';d.append(head,body);body.append(node('h3','Identification de la sauvegarde'));const identity=node('dl');line(identity,'Version et format',p.source+' · format '+p.format);line(identity,'Profil actif',p.active===true?(p.activeDefault?'Profil actif par défaut (marqueur absent)':'Profil actif dans cette édition'):p.active===false?'Non actif dans cette édition':'Profil actif non renseigné');line(identity,'Type',p.storage==='secours'?'Sauvegarde de secours détectée':'Sauvegarde principale'+(p.backupAvailable?' · Secours disponible':''));line(identity,'Environnement',p.experimental?'Aventure locale · édition expérimentale':'Aventure locale · édition stable');line(identity,'Dernière sauvegarde',dateLabel(p)+(p.lastSavedAt==null?'':' · Horloge locale de l’appareil'));line(identity,'Temps de jeu',timeLabel(p)+(p.playTimeMs==null&&p.observedPlayMs!=null?' · Temps observé depuis l’instrumentation : '+durationLabel(p.observedPlayMs)+' (incomplet)':''));line(identity,'Lieu précis',p.place||'Lieu précis non renseigné');line(identity,'Niveaux repérés',p.progress.length+' sur 10');body.append(identity);if(p.path)body.append(node('p','Dans Profils, choisis « '+p.name+' ». Ouvrir le jeu ne sélectionne pas automatiquement cette partie ; vérifie le nom avant de reprendre.'));else body.append(node('p','Récupération assistée nécessaire (profil non indexé, secours ou compatibilité à vérifier). Ne pas ouvrir ni supprimer.'));if(p.compatibility==='verification-required')body.append(node('p','Compatibilité à vérifier avant toute récupération.'));body.append(node('h3','Inventaire et exploration'));
  const inv=node('dl');line(inv,'Pouvoirs / objets acquis',powers(p));line(inv,'Armes forgées',list([...p.forged,...(p.unknownForged?[p.unknownForged+' non identifiées']:[])]));line(inv,'Équipement actif',p.weapon||unknown);line(inv,'Minerais',resources(p.ore));line(inv,'Artefacts / ressources',resources(p.art));line(inv,'Niveaux visités, terminés ou débloqués',displayProgress(p)+(p.experimental?'':' · Accès libre dans la version stable d’origine : pas de déblocage attesté hors marqueurs.'));line(inv,'Boss vaincus (marqueurs enregistrés)',list(p.bosses));line(inv,'Quêtes accomplies (marqueurs enregistrés)',list(p.quests));line(inv,'Secrets / mécanismes retrouvés',list(p.secrets));body.append(inv,node('h3','Apprentissage'));
  const edu=node('dl');line(edu,'Objectifs scolaires enregistrés',p.program? p.program.verbs.join(', ')+' — '+p.program.tenses.join(', ')+' · échéance : '+(p.program.deadline??'non définie'):unknown);
  line(edu,'Dernière trace pédagogique (pas la date de sauvegarde)',p.pedagogicalDay||'Date indisponible');
@@ -929,27 +1012,38 @@ function details(p){const d=node('details'),head=node('summary','Détails de la 
  line(edu,'Cartes d’étude enregistrées',p.studyCount??unknown);
  line(edu,'Révisions indicatives calculées avec le moteur de l’Académie',p.reviews?p.reviews.due+' à revoir · '+p.reviews.scheduled+' cartes avec une échéance indicative'+(p.reviews.upcoming.length?' • '+p.reviews.upcoming.map(r=>r.name+' : '+(r.day||clockTime(r.at))).join(' • '):''):'Non disponibles dans cette partie');
  body.append(edu);if(p.contextAvailable||p.diagnosticAvailable)body.append(node('p','Contrôles en contexte / diagnostic présents (aucun écrit ou journal séparé affiché).'));body.append(node('p','Les entrées et réponses enregistrées ne sont pas des preuves de maîtrise. Une absence de marqueur n’établit pas l’absence d’une réussite.'));return d}
-function card(p,i){
- const c=node('article');c.className='card'+(p.active===true?' active':'');const b=node('div');b.className='cardbody';const title=node('div');title.className='cardhead';const av=node('span',p.avatar||'◇');av.className='avatar';av.setAttribute('aria-label',p.avatar?'Avatar '+p.avatar:'Avatar non renseigné');title.append(av,node('h2',p.name));b.append(title);
- if(p.active===true)b.append(tag(p.activeDefault?'Profil actif par défaut (marqueur absent)':'Profil actif dans cette édition','active'));else if(p.active===null)b.append(tag('Profil actif non renseigné'));
- if(p.storage==='secours')b.append(tag('Sauvegarde de secours détectée','backup'));else b.append(tag('Sauvegarde principale'));
- if(p.backupAvailable&&p.storage!=='secours')b.append(tag('Secours disponible'));
- b.append(tag(p.experimental?'Aventure locale · édition expérimentale':'Aventure locale · édition stable'));
- const source=node('p','Version : '+p.source+' · format '+p.format);source.className='source';b.append(source);const realm=node('h3',p.realm+' · niveau '+p.level);realm.className='realm';const place=node('p',p.place||'Lieu précis non renseigné');place.className='place';b.append(realm,place,illustration(p));
- const facts=node('dl');facts.className='facts';line(facts,'Dernière sauvegarde',dateLabel(p));line(facts,'Temps de jeu',timeLabel(p));line(facts,'Pièces',p.money);line(facts,'Niveaux repérés',p.progress.length+' sur 10');b.append(facts,node('h3','Acquis'));
- const row=node('div');row.className='powers';for(const k of p.powers) {const chip=node('span',k);chip.className='chip';row.append(chip)}if(p.unknownPowers)row.append(node('span',p.unknownPowers+' autre(s) acquis'));if(!p.powers.length&&!p.unknownPowers)row.append(node('span','Aucun acquis enregistré'));b.append(row,node('p','Ressources : '+resources(p.ore)));
- if(p.pedagogicalDay){const a=node('p','Trace pédagogique : '+p.pedagogicalDay);a.className='note';b.append(a)}
- b.append(details(p));const row2=node('div');row2.className='actionrow';
- if(p.path){const a=node('a','Ouvrir cette édition d’origine');a.href=p.path;a.target='_blank';a.rel='noopener noreferrer';row2.append(a);b.append(row2,node('p',p.active===true?'Le profil actif de cette édition est identifié. Vérifie le nom dans le jeu avant de reprendre.':'Dans Profils, choisis « '+p.name+' ». Ouvrir le jeu ne sélectionne pas automatiquement cette partie.'))}else b.append(node('p','Récupération assistée nécessaire (profil non indexé, secours ou compatibilité à vérifier). Ne pas ouvrir ni supprimer.'));
- if(p.compatibility==='verification-required')b.append(node('p','Compatibilité à vérifier avant toute récupération.'));
- b.append(checkbox(i,p));c.append(b);return c;
+function compactResources(p){
+ const entries=[...(p.ore||[]),...(p.art||[])];
+ const rows=entries.slice(0,2).map(([k,n])=>n+' '+(k.length>18?k.slice(0,17)+'…':k));
+ return rows.length?rows.join(' · ')+(entries.length>2?' · +'+(entries.length-2)+' ressources':''):'Aucune ressource enregistrée';
 }
-function renderCards(){results.replaceChildren();if(!state)return;const entries=state.entries.map((p,i)=>({p,i}));if(sort.value==='name')entries.sort((a,b)=>a.p.name.localeCompare(b.p.name,'fr')||a.i-b.i);for(const {p,i} of entries)results.append(card(p,i));refreshCompare()}
+function card(p,i){
+ const c=node('article');c.className='card'+(p.active===true?' active':'');const b=node('div');b.className='cardbody';
+ const identity=node('div');identity.className='compactIdentity';
+ const text=node('div');text.className='headText';const title=node('div');title.className='cardhead';const av=node('span',p.avatar||'◇');av.className='avatar';av.setAttribute('aria-label',p.avatar?'Avatar '+p.avatar:'Avatar non renseigné');title.append(av,node('h2',p.name));text.append(title);
+ const realm=node('h3',p.realm+' · niveau '+p.level);realm.className='realm';text.append(realm);
+ if(p.place){const place=node('p',p.place);place.className='place';text.append(place)}
+ else{const place=node('p','Lieu précis non renseigné');place.className='place';text.append(place)}
+ const source=node('p',p.source);source.className='source';text.append(source);identity.append(text,illustration(p));b.append(identity);
+ const tags=node('div');tags.className='cardTags';if(p.active===true)tags.append(tag(p.activeDefault?'Actif (défaut)':'Actif dans cette édition','active'));
+ else if(p.active===null)tags.append(tag('Actif non renseigné'));
+ if(p.storage==='secours')tags.append(tag('Secours','backup'));else if(!p.path)tags.append(tag('À vérifier','backup'));
+ tags.append(tag(p.experimental?'Aperçu local':'Stable'));b.append(tags);
+ const date=node('p',compactDate(p)+' · '+compactTime(p));date.className='dateLine';b.append(date);
+ const row=node('div');row.className='powers';row.setAttribute('aria-label','Pouvoirs et objets acquis : '+powers(p));for(const k of p.powers.slice(0,3)){const chip=node('span',k);chip.className='chip';row.append(chip)}
+ const extra=Math.max(0,p.powers.length-3)+p.unknownPowers;if(extra)row.append(node('span','+'+extra+' autre(s) acquis'));if(!p.powers.length&&!extra)row.append(node('span','Aucun acquis enregistré'));b.append(row);
+ const gain=node('p','🪙 '+p.money+' pièces · '+compactResources(p));gain.className='resourceLine';b.append(gain);
+ const row2=node('div');row2.className='cardactions';
+ if(p.path){const a=node('a','Ouvrir');a.href=p.path;a.target='_blank';a.rel='noopener noreferrer';a.setAttribute('aria-label','Ouvrir cette édition d’origine : '+p.source+' — vérifier le profil '+p.name);row2.append(a)}else{const assist=node('span','Aide nécessaire');assist.className='assisted';row2.append(assist)}
+ const detail=details(p);detail.querySelector('summary').textContent='Détails';detail.querySelector('summary').setAttribute('aria-label','Détails de la progression : '+p.name+' — '+p.source);
+ row2.append(detail,checkbox(i,p));b.append(row2);c.append(b);return c;
+}
+function renderCards(){results.replaceChildren();if(!state)return;const entries=state.entries.map((p,i)=>({p,i}));if(sort.value==='name')entries.sort((a,b)=>a.p.name.localeCompare(b.p.name,'fr')||a.i-b.i);else if(sort.value==='recent')entries.sort((a,b)=>{const x=dateValue(a.p),y=dateValue(b.p);return x===null?y===null?a.i-b.i:1:y===null?-1:y-x||a.i-b.i});for(const {p,i} of entries)results.append(card(p,i));refreshCompare()}
 function renderCompare(){if(!state||selected.size!==2)return;const [a,b]=[...selected].map(i=>state.entries[i]);comparison.replaceChildren();const h=node('h2','Comparaison des deux aventures');h.tabIndex=-1;const g=node('div');g.className='comparegrid';
  const rows=[['Profil',a.name,b.name],['Édition',a.source,b.source],['Profil actif dans son édition',a.active===true?(a.activeDefault?'Par défaut':'Oui'):a.active===false?'Non':unknown,b.active===true?(b.activeDefault?'Par défaut':'Oui'):b.active===false?'Non':unknown],['Type',a.storage,b.storage],['Date de sauvegarde',dateLabel(a),dateLabel(b)],['Temps de jeu',timeLabel(a),timeLabel(b)],['Royaume / lieu précis',a.realm+' / '+(a.place||unknown),b.realm+' / '+(b.place||unknown)],['Pouvoirs / objets',powers(a),powers(b)],['Niveaux',displayProgress(a),displayProgress(b)],['Pièces',a.money,b.money],['Minerais',resources(a.ore),resources(b.ore)],['Boss',list(a.bosses),list(b.bosses)],['Quêtes',list(a.quests),list(b.quests)],['Secrets',list(a.secrets),list(b.secrets)],['Trace pédagogique',a.pedagogicalDay||unknown,b.pedagogicalDay||unknown],['Réponses autonomes / aidées / erreurs',a.recorded?[a.recorded.autonomous,a.recorded.assisted,a.recorded.error].join(' / '):unknown,b.recorded?[b.recorded.autonomous,b.recorded.assisted,b.recorded.error].join(' / '):unknown]];
  for(const r of rows)for(const x of r)g.append(node('div',x));const close=node('button','Fermer la comparaison');close.className='secondary';close.onclick=()=>{comparison.hidden=true;compareButton.focus()};comparison.append(h,node('p','Aucune sélection automatique, aucun transfert. Les traces ne désignent pas la partie la plus récente.'),g,close);comparison.hidden=false;h.focus({preventScroll:true});h.scrollIntoView({block:'start'});}
-function reset(){delete document.body.dataset.scanned;$('scan').textContent='Autoriser et rechercher mes aventures';state=null;selected.clear();results.replaceChildren();warn.replaceChildren();comparison.replaceChildren();comparison.hidden=true;actions.hidden=true;clear.hidden=true}
-$('scan').addEventListener('click',()=>{s.textContent='Recherche locale…';reset();try{const helpers={jan:AcademyJan15.buildAcademy(AcademySchool),study:AcademyStudy35.build(AcademySchool),now:Date.now()};state=AcademyRecovery43.scan(window.localStorage,AcademyProfiles,AcademySaves,helpers);s.textContent=state.entries.length?state.entries.length+' aventure(s) retrouvée(s) sur '+state.editions+' éditions vérifiées.':'Aucune aventure reconnue ; vérifie le navigateur utilisé. Rien n’a été effacé.';clear.hidden=false;actions.hidden=!state.entries.length;if(state.entries.length){document.body.dataset.scanned='true';$('scan').textContent='Rechercher à nouveau'}sort.value='edition';renderCards();for(const w of state.warnings)warn.append(node('p',w))}catch(e){reset();s.textContent='Stockage local inaccessible. Aucune modification effectuée.'}});
+function reset(){delete document.body.dataset.scanned;$('scan').textContent='Autoriser et rechercher mes aventures';state=null;selected.clear();results.replaceChildren();warn.replaceChildren();comparison.replaceChildren();comparison.hidden=true;actions.hidden=true;clear.hidden=true;$('clear').textContent='Masquer les résultats';sort.querySelector('[value=recent]').disabled=true}
+$('scan').addEventListener('click',()=>{s.textContent='Recherche locale…';reset();try{const helpers={jan:AcademyJan15.buildAcademy(AcademySchool),study:AcademyStudy35.build(AcademySchool),meta51:globalThis.AcademySaveMeta51,now:Date.now()};state=AcademyRecovery43.scan(window.localStorage,AcademyProfiles,AcademySaves,helpers);s.textContent=state.entries.length?state.entries.length+' aventure(s) retrouvée(s) sur '+state.editions+' éditions vérifiées.':'Aucune aventure reconnue ; vérifie le navigateur utilisé. Rien n’a été effacé.';clear.hidden=false;actions.hidden=!state.entries.length;if(state.entries.length){document.body.dataset.scanned='true';$('scan').textContent='Actualiser';const dated=state.entries.some(p=>dateValue(p)!==null);sort.querySelector('[value=recent]').disabled=!dated;$('dateSortNote').textContent=dated?'Tri : dates connues en premier, dates inconnues à part. Après ouverture, vérifie le profil.':'Date de sauvegarde inconnue pour ces éditions. Après ouverture, vérifie le profil.';$('clear').textContent='Masquer'}sort.value='edition';renderCards();for(const w of state.warnings)warn.append(node('p',w))}catch(e){reset();s.textContent='Stockage local inaccessible. Aucune modification effectuée.'}});
 clear.addEventListener('click',()=>{reset();s.textContent='Résultats masqués.';$('scan').focus()});sort.addEventListener('change',renderCards);compareButton.addEventListener('click',renderCompare);
 // Standard gamepad only. Do not infer Nintendo mapping for unrecognised devices. Keyboard and touch continue unchanged.
 let padState=new Set(),padReady=false;
@@ -957,7 +1051,7 @@ function gamepad(){try{const p=Array.from(navigator.getGamepads?.()||[]).find(q=
  if(!padReady){padReady=true;padState=pressed}else if(p&&document.hasFocus()){
  const fresh=[...pressed].filter(i=>!padState.has(i));const controls=Array.from(document.querySelectorAll('button:not(:disabled),a[href],summary,select:not(:disabled),input[type=checkbox]:not(:disabled)')).filter(el=>el.getClientRects().length&&el.getBoundingClientRect().width>0&&el.getBoundingClientRect().height>0);
  let i=controls.indexOf(document.activeElement);if(fresh.some(k=>k>=12)&&controls.length){const step=fresh.some(k=>k===12||k===14)?-1:1;const target=controls[(i<0?(step===1?0:controls.length-1):(i+step+controls.length)%controls.length)];target.focus({preventScroll:true});target.scrollIntoView({block:'nearest'});}
- if(fresh.includes(1)&&document.activeElement?.matches('button,a,summary,input[type=checkbox]'))document.activeElement.click();
+ if(fresh.includes(1)&&document.activeElement===sort){const options=[...sort.options].filter(o=>!o.disabled);const i=options.findIndex(o=>o.value===sort.value);sort.value=options[(i+1)%options.length].value;sort.dispatchEvent(new Event('change',{bubbles:true}));}else if(fresh.includes(1)&&document.activeElement?.matches('button,a,summary,input[type=checkbox]'))document.activeElement.click();
  if(fresh.includes(0)){if(!comparison.hidden){comparison.hidden=true;compareButton.focus()}else{const d=document.activeElement?.closest('details');if(d?.open){d.open=false;d.querySelector('summary').focus()}}}
  }padState=pressed;}catch(e){}requestAnimationFrame(gamepad)}requestAnimationFrame(gamepad);
 })();</script></body></html>
