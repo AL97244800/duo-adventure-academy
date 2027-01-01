@@ -1,0 +1,400 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; object-src 'none'; connect-src 'none'"><meta name="referrer" content="no-referrer"><title>Retrouver une aventure — Duo Adventure Academy</title><style>
+*{box-sizing:border-box}body{margin:0;background:#172d33;color:#fff4db;font:17px/1.5 system-ui,sans-serif}main{max-width:780px;padding:24px 16px;margin:auto}h1{font-size:clamp(1.7rem,5vw,2.4rem);line-height:1.15}button,a{font:inherit;min-height:44px;padding:12px;border-radius:10px}button{background:#e8c67b;color:#1c302c;border:0;font-weight:700;cursor:pointer}a{display:inline-flex;align-items:center;color:#fff4db;background:#345e61;text-decoration:underline}button:focus-visible,a:focus-visible{outline:3px solid white;outline-offset:3px}.card{background:#253e44;border:1px solid #8da981;padding:16px;margin:12px 0;border-radius:12px;overflow-wrap:anywhere}dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px}dt{font-weight:bold}dd{margin:0}.note{font-size:.95em;color:#e3ddc8}#warnings{color:#ffdca0}#scan{width:100%;margin:12px 0}#clear{background:#39535a;color:white}h2,h3{line-height:1.2}
+</style></head><body><main><p>DUO ADVENTURE ACADEMY · ESPACE PARENT</p><h1>Retrouver les anciennes aventures</h1><p>Sur cet appareil, les anciennes éditions peuvent avoir chacune une partie différente. Nous pouvons rechercher les parties locales sans connaître la version.</p><p><strong>Aucune donnée ne sera envoyée, copiée, fusionnée ou modifiée.</strong> La recherche ne concerne que les sauvegardes de jeu connues de ce navigateur. Elle exclut les données de test et les journaux NAL séparés.</p><button id="scan">Autoriser et rechercher mes aventures</button><button id="clear" hidden>Masquer les résultats</button><p id="status" role="status" aria-live="polite"></p><section id="results" aria-label="Aventures retrouvées"></section><section id="warnings" aria-label="Avertissements"></section><p class="note">La date de dernière sauvegarde n’est pas enregistrée par toutes les éditions. Lorsqu’elle existe, seule la dernière date d’activité pédagogique enregistrée est indiquée. Cela ne permet pas de savoir avec certitude quelle aventure est la plus récente. Les sauvegardes d’un autre navigateur ou appareil ne sont pas accessibles.</p><p class="note">Ce prototype permet d’identifier la partie et d’ouvrir son édition d’origine. La récupération dans le futur accès permanent sera proposée après validation de la migration ; ne choisis pas de fusion. Si une ancienne partie n’apparaît pas dans les profils du jeu, conserve la sauvegarde et contacte Noki.</p></main>
+<script>(function(root){'use strict';
+// Storage adapter injected by the caller, including isolated preview/dev storage.
+// Raw values act as optimistic version tokens; no schema or key migration is needed.
+const indexKey='academy-profiles-v1',activeKey='academy-active-v1',legacySchoolKey='academy-school02';
+const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const newUuid=/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
+const messages={INVALID_INDEX:'Index des aventures illisible ; aucune modification effectuée.',INVALID_ID:'Identifiant d’aventure invalide.',COLLISION:'Identifiant déjà utilisé ; aucune donnée existante ne sera remplacée.',STALE_INDEX:'La liste des aventures a changé dans un autre onglet. Recharge-la.',STALE_ACTIVE:'Le profil actif a changé dans un autre onglet. Recharge le jeu.',STALE_SAVE:'La sauvegarde a changé dans un autre onglet. Recharge le jeu.',WRITE_CONFLICT:'Écriture concurrente détectée. Les données existantes sont conservées autant que possible.'};
+function fail(code){const error=new Error(messages[code]);error.code=code;throw error}
+function validId(id){return typeof id==='string'&&(id==='legacy'||uuid.test(id))}
+function profileKey(id){if(!validId(id))fail('INVALID_ID');return id==='legacy'?'academy-game04':'academy-game04-'+id}
+function validateIndex(profiles){
+  if(!Array.isArray(profiles))fail('INVALID_INDEX');
+  const ids=new Set();for(const p of profiles){
+    if(p===null||typeof p!=='object'||Array.isArray(p)||!Object.hasOwn(p,'id')||!validId(p.id)||ids.has(p.id.toLowerCase()))fail('INVALID_INDEX');
+    ids.add(p.id.toLowerCase());
+  }
+  return profiles;
+}
+function readIndex(storage){
+  const raw=storage.getItem(indexKey);let profiles;
+  try{profiles=raw===null?[]:JSON.parse(raw)}catch(e){fail('INVALID_INDEX')}
+  return {raw,profiles:validateIndex(profiles)};
+}
+function assertIndexCurrent(storage,expectedRaw){
+  if(storage.getItem(indexKey)!==expectedRaw)fail('STALE_INDEX');
+}
+function writeIndex(storage,expectedRaw,nextProfiles){
+  const raw=JSON.stringify(validateIndex(nextProfiles));
+  assertIndexCurrent(storage,expectedRaw);
+  readIndex(storage); // Never replace a malformed index as if it were an empty list.
+  assertIndexCurrent(storage,expectedRaw);
+  if(raw!==expectedRaw)storage.setItem(indexKey,raw);
+  if(storage.getItem(indexKey)!==raw)fail('WRITE_CONFLICT');
+  return raw;
+}
+function assertAvailable(storage,id,expectedRaw){
+  if(typeof id!=='string'||!newUuid.test(id))fail('INVALID_ID');
+  const snapshot=readIndex(storage);if(snapshot.raw!==expectedRaw)fail('STALE_INDEX');
+  const key=profileKey(id);
+  if(snapshot.profiles.some(p=>p.id.toLowerCase()===id)||storage.getItem(key)!==null||storage.getItem(key+'-backup')!==null)fail('COLLISION');
+  // Active marker can outlive an index after a failed/old write. Do not reuse it.
+  const active=storage.getItem(activeKey);if(active!==null&&active.toLowerCase()===id)fail('COLLISION');
+  assertIndexCurrent(storage,expectedRaw);
+  return id;
+}
+function allocateId(storage,expectedRaw,randomUUID=()=>root.crypto.randomUUID()){
+  assertIndexCurrent(storage,expectedRaw);
+  for(let i=0;i<16;i++){
+    const id=randomUUID();
+    try{return assertAvailable(storage,id,expectedRaw)}catch(e){if(e.code!=='COLLISION')throw e}
+  }
+  fail('COLLISION');
+}
+function captureProfile(storage,id,expectedIndexRaw){
+  const index=readIndex(storage);if(index.raw!==expectedIndexRaw)fail('STALE_INDEX');
+  if(!validId(id)||!index.profiles.some(p=>p.id===id))fail('INVALID_ID');
+  const key=profileKey(id);
+  const token=Object.freeze({id,indexRaw:index.raw,activeRaw:storage.getItem(activeKey),primaryRaw:storage.getItem(key),backupRaw:storage.getItem(key+'-backup'),...(id==='legacy'?{legacySchoolRaw:storage.getItem(legacySchoolKey)}:{})});
+  assertProfileCurrent(storage,token);
+  return token;
+}
+function assertProfileCurrent(storage,token){
+  const key=profileKey(token.id);
+  assertIndexCurrent(storage,token.indexRaw);
+  if(storage.getItem(activeKey)!==token.activeRaw)fail('STALE_ACTIVE');
+  if(storage.getItem(key)!==token.primaryRaw||storage.getItem(key+'-backup')!==token.backupRaw||(token.id==='legacy'&&storage.getItem(legacySchoolKey)!==token.legacySchoolRaw))fail('STALE_SAVE');
+  assertIndexCurrent(storage,token.indexRaw);
+}
+// Give the existing save writer a guarded adapter, checking before every mutation,
+// including backup rotation. Return a new observed token only for our own writes.
+// No rollback on conflict: rollback might overwrite another tab's data.
+function guardProfileStorage(storage,token){
+  assertProfileCurrent(storage,token);
+  let expected=token;const key=profileKey(token.id),backup=key+'-backup';
+  const fieldFor=k=>k===key?'primaryRaw':k===backup?'backupRaw':token.id==='legacy'&&k===legacySchoolKey?'legacySchoolRaw':null;
+  function mutate(k,value,remove){
+    const field=fieldFor(k);if(!field)fail('INVALID_ID');
+    assertProfileCurrent(storage,expected);
+    if(remove)storage.removeItem(k);else storage.setItem(k,value);
+    expected=Object.freeze({...expected,[field]:remove?null:String(value)});
+    assertProfileCurrent(storage,expected);
+  }
+  return Object.freeze({getItem:k=>storage.getItem(k),setItem:(k,v)=>mutate(k,v,false),removeItem:k=>mutate(k,null,true),snapshot:()=>{assertProfileCurrent(storage,expected);return expected}});
+}
+function switchActive(storage,id,expectedIndexRaw,expectedActiveRaw){
+  const index=readIndex(storage);if(index.raw!==expectedIndexRaw)fail('STALE_INDEX');
+  if(!validId(id)||!index.profiles.some(p=>p.id===id))fail('INVALID_ID');
+  if(storage.getItem(activeKey)!==expectedActiveRaw)fail('STALE_ACTIVE');
+  assertIndexCurrent(storage,expectedIndexRaw);
+  if(id!==expectedActiveRaw)storage.setItem(activeKey,id);
+  if(storage.getItem(activeKey)!==id)fail('WRITE_CONFLICT');
+  assertIndexCurrent(storage,expectedIndexRaw);
+  return id;
+}
+// localStorage has no atomic compare-and-swap/multi-key transaction. These checks
+// detect observed stale values and interrupted writes, not an undetectable ABA or
+// a race between the final check and setItem. Do not claim a cross-tab lock.
+root.AcademyProfiles=Object.freeze({indexKey,activeKey,legacySchoolKey,profileKey,readIndex,writeIndex,assertIndexCurrent,assertAvailable,allocateId,captureProfile,assertProfileCurrent,guardProfileStorage,switchActive});
+})(typeof window==='undefined'?globalThis:window);
+</script><script>(function(root){'use strict';
+const obj=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
+const strs=x=>Array.isArray(x)&&x.every(y=>typeof y==='string');
+const finite=(o,keys)=>keys.every(k=>Number.isFinite(o[k]));
+const optionalNumbers=(o,keys)=>keys.every(k=>!Object.hasOwn(o,k)||Number.isFinite(o[k]));
+const counters=(o,keys)=>keys.every(k=>!Object.hasOwn(o,k)||Number.isSafeInteger(o[k])&&o[k]>=0);
+const optionalBooleans=(o,keys)=>keys.every(k=>!Object.hasOwn(o,k)||typeof o[k]==='boolean');
+const list=(v,check)=>Array.isArray(v)&&v.length<=5000&&v.every(x=>obj(x)&&check(x));
+const bossLevels=[3,5,9];
+// Validate the dynamic snapshot separately from durable progression. Incompatibility
+// or corruption must never erase money, powers, history or unique rewards.
+function validWorld(w,level){
+  if(!obj(w)||w.level!==level||!Number.isInteger(level)||level<0||level>=10||
+    !optionalNumbers(w,['revision','tick','cam','wait'])||!optionalBooleans(w,['gate'])||
+    (w.mode!=null&&!['play','next','victory'].includes(w.mode))||(w.mode==='victory'&&level!==9)||
+    !counters(w,['revision','tick','wait'])||(w.cam!=null&&w.cam<0))return false;
+  if(!list(w.platforms,p=>finite(p,['x','y','w','h','bx','by','dx','dy'])&&p.w>0&&p.h>0&&optionalNumbers(p,['ax','ay'])&&counters(p,['timer','down'])&&optionalBooleans(p,['fragile','moving','nokiBridge'])&&(!p.moving||finite(p,['ax','ay']))&&(!Object.hasOwn(p,'restoredId')||typeof p.restoredId==='string')))return false;
+  const index=i=>Number.isInteger(i)&&i>=-1&&i<w.platforms.length;
+  const h=w.hero;
+  if(!obj(h)||!finite(h,['x','y','vx','vy','hp','dead','safe','regen','face','cd','dash','slash','ac','jumps','shield','anim'])||h.hp<0||!Number.isInteger(h.dead)||h.dead<0||h.dead>180||![1,-1].includes(h.face)||!Array.isArray(h.checkpoint)||h.checkpoint.length!==2||!h.checkpoint.every(Number.isFinite)||!index(h.onIndex)||typeof h.ground!=='boolean'||!optionalNumbers(h,['crateX','secretHP'])||!counters(h,['dead','safe','regen','cd','dash','slash','ac','jumps','shield','slow','magicCD','healCD','diveCD','portalCD','secretHit','poison','forestBossHP','forestBossClock'])||!optionalBooleans(h,['climbing','diving','magicStrike','bossHit','duelHit'])||!['crateRoom','secretFight'].every(k=>h[k]==null||typeof h[k]==='string'))return false;
+  if(!list(w.enemies,e=>finite(e,['x','y','bx','by','hp','max','hit','phase'])&&e.max>0&&typeof e.type==='string'&&typeof e.alive==='boolean'&&typeof e.flying==='boolean'&&index(e.onIndex)&&optionalNumbers(e,['vx','vy'])&&counters(e,['hit','phase'])&&(!Object.hasOwn(e,'dir')||[-1,1].includes(e.dir))&&(e.flying||finite(e,['vy','dir']))&&optionalBooleans(e,['ground'])))return false;
+  const collectible=g=>finite(g,['x','y'])&&Number.isInteger(g.j)&&g.j>=0&&typeof g.got==='boolean';
+  if(!list(w.gems,collectible)||!list(w.loot,g=>collectible(g)&&['ore','chest','heal'].includes(g.kind)))return false;
+  const b=w.boss;
+  if(bossLevels.includes(level)){
+    if(!obj(b)||!finite(b,['x','y','w','h','hp','max','vy','clock','serial','hit','dir'])||b.w<=0||b.h<=0||b.max<=0||b.hp<0||![-1,1].includes(b.dir)||!counters(b,['clock','serial','hit'])||((w.mode||'play')==='play')!==(b.hp>0)||typeof b.ground!=='boolean'||!['walk','roots','wave','roll','whip','seeds','laser','meteor','blink','vortex','icicles','freeze','pillars','mirror'].includes(b.action)||(b.target!=null&&(!obj(b.target)||!finite(b.target,['x','y']))))return false;
+  }else if(b!=null)return false;
+  if(w.shots!=null&&!list(w.shots,s=>finite(s,['x','y','age','life'])&&Number.isSafeInteger(s.age)&&Number.isSafeInteger(s.life)&&s.life>0&&optionalNumbers(s,['vx','vy','r','w','h'])&&(!['meteor','icicle'].includes(s.type)||Number.isFinite(s.vy))&&(!Object.hasOwn(s,'vx')||Number.isFinite(s.vy))&&(['root','laser','breath','pillar'].includes(s.type)?finite(s,['w','h'])&&s.w>0&&s.h>0:['feather','arrow','fire','wave','shard','seed','meteor','icicle','blinkmark','explosion','vortex'].includes(s.type)&&Number.isFinite(s.r)&&s.r>0)))return false;
+  return true;
+}
+function validateTransfer(v){
+  if(!obj(v)||v.format!=='duo-adventure-academy'||v.version!==1||!obj(v.profile)||typeof v.profile.name!=='string'||!obj(v.save))throw Error('Format de sauvegarde inconnu.');
+  const d=v.save;
+  if(!validSave(d)||!obj(d.history)||!obj(d.ore)||!obj(d.art)||![d.forged,d.owned,d.credited].every(strs)||!validRewards(d.rewards))throw Error('Sauvegarde incomplète ou invalide.');
+  if(d.world!=null&&!validWorld(d.world,d.level)){
+    const w=d.world;
+    // Until V0.7k, schema 2 stored the referenced platform as hero.on.
+    // Normalise only this documented historical shape, never a broken onIndex.
+    const h=w?.hero,controls={col:'#58cfff',left:'a',right:'d',up:'w',down:'s',attack:'f',rush:'g'};
+    if(d.schema===2&&obj(w)&&obj(h)&&!Object.hasOwn(h,'onIndex')&&
+      Object.entries(controls).every(([k,value])=>h[k]===value)&&Array.isArray(w.platforms)){
+      const on=h.on,fields=['x','y','w','h','bx','by'];
+      const index=obj(on)&&finite(on,fields)?w.platforms.findIndex(p=>obj(p)&&fields.every(k=>p[k]===on[k])):-1;
+      if((on==null&&(!h.ground||h.dead>0))||index>=0){
+        const hero={...h,onIndex:index};delete hero.on;
+        const migrated={...w,hero};
+        if(validWorld(migrated,d.level))return {...v,save:{...d,world:migrated},legacyPosition:true};
+        // A historic boss could be defeated before its required power (0.6.5).
+        // Verify all other fields and recover durable progress from that state.
+        if(bossLevels.includes(d.level)&&w.mode==='play'&&w.boss?.hp===0&&validWorld({...migrated,mode:'next'},d.level))return {...v,save:{...d,world:null},legacyPosition:true};
+      }
+    }
+    throw Error('État du monde invalide.');
+  }
+  return v;
+}
+
+function profileKey(id){return id==='legacy'?'academy-game04':'academy-game04-'+id}
+// Older saves may omit fields, but malformed fields must not mask a valid backup.
+// Historic boss rewards use numeric level IDs. Keep them unchanged for rollback.
+function validRewards(v){return Array.isArray(v)&&v.every(x=>typeof x==='string'||[3,5,9].includes(x))}
+function validSave(v){
+  return obj(v)&&Number.isFinite(v.money)&&v.money>=0&&Number.isInteger(v.level)&&v.level>=0&&v.level<10
+    &&['forged','owned','credited'].every(p=>v[p]==null||(Array.isArray(v[p])&&v[p].every(x=>typeof x==='string')))
+    &&(v.rewards==null||validRewards(v.rewards))
+    &&['ore','art'].every(p=>v[p]==null||obj(v[p])&&Object.values(v[p]).every(x=>Number.isFinite(x)&&x>=0))
+    &&(v.history==null||obj(v.history)&&Object.values(v.history).every(h=>obj(h)&&typeof h.ok==='boolean'&&Number.isFinite(h.tries)));
+}
+function readSave(storage,key){for(const k of [key,key+'-backup']){try{const v=JSON.parse(storage.getItem(k)||'null');if(validSave(v))return v}catch(e){}}return null}
+// Do not rotate a corrupt primary into the only good backup. Write backup first;
+// if either write fails, let the caller report that the save was unsuccessful.
+function writeSave(storage,key,raw){
+  const next=JSON.parse(raw);
+  if(!validSave(next))throw Error('Sauvegarde invalide.');
+  const worldSaved=next.world==null||validWorld(next.world,next.level);
+  if(!worldSaved){next.world=null;raw=JSON.stringify(next)}
+  const previous=storage.getItem(key);
+  if(previous&&previous!==raw){let valid=false;try{const old=JSON.parse(previous);valid=validSave(old)&&(old.world==null||validWorld(old.world,old.level))}catch(e){}if(valid){const old=JSON.parse(previous);let fullBackup=false;try{const backup=JSON.parse(storage.getItem(key+'-backup')||'null');fullBackup=validSave(backup)&&backup.world!=null&&validWorld(backup.world,backup.level)}catch(e){}if(old.world!=null||!fullBackup)storage.setItem(key+'-backup',previous);}}
+  storage.setItem(key,raw);
+  return worldSaved;
+}
+root.AcademySaves=Object.freeze({validateTransfer,validWorld,profileKey,readSave,writeSave});
+})(typeof window==='undefined'?globalThis:window);
+</script><script>/* D43 — Inventaire local en lecture seule. Pas de migration ni de lecture automatique. */
+(function(root,factory){'use strict';const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.AcademyRecovery43=api})(globalThis,()=>{'use strict';
+const editions=Object.freeze([
+  {
+    "label": "Version stable d’origine",
+    "prefix": "",
+    "path": "../",
+    "sha": "168bb58576f1047fc7a2c563f6a092ff7b2e8af9"
+  },
+  {
+    "label": "Forêt — aperçu 01",
+    "prefix": "academy-preview:foret-adulte-01:play:",
+    "path": "../test-foret-adulte-01/",
+    "sha": "1e1a01e44156c94af4cf2a3e877faf10b81c7cc2"
+  },
+  {
+    "label": "Forêt — aperçu 02",
+    "prefix": "academy-preview:foret-adulte-02:play:",
+    "path": "../test-foret-adulte-02/",
+    "sha": "21475124b05a4ba7e7a0a8916c8b96ed303321f4"
+  },
+  {
+    "label": "Forêt — aperçu 03",
+    "prefix": "academy-preview:foret-adulte-03:play:",
+    "path": "../test-foret-adulte-03/",
+    "sha": "b637a79a2a9ac7260c5505825bff43659e41fc14"
+  },
+  {
+    "label": "Forêt — aperçu 04",
+    "prefix": "academy-preview:foret-adulte-04:play:",
+    "path": "../test-foret-adulte-04/",
+    "sha": "0b2a544ede2daa76611a5b20ed5a197fff3ba0bc"
+  },
+  {
+    "label": "Forêt — aperçu 05",
+    "prefix": "academy-preview:foret-adulte-05:play:",
+    "path": "../test-foret-adulte-05/",
+    "sha": "b37f9c90c46f45fa25ab17ead52f172c0215c9e1"
+  },
+  {
+    "label": "Forêt — aperçu 06",
+    "prefix": "academy-preview:foret-adulte-06:play:",
+    "path": "../test-foret-adulte-06/",
+    "sha": "8160dfb87142e2754fa21b0839ea84e587dab507"
+  },
+  {
+    "label": "Forêt — aperçu 07",
+    "prefix": "academy-preview:foret-adulte-07:play:",
+    "path": "../test-foret-adulte-07/",
+    "sha": "a1872cd1a67f80bf3297cdf442f3e914ffe144fb"
+  },
+  {
+    "label": "Forêt — aperçu 08",
+    "prefix": "academy-preview:foret-adulte-08:play:",
+    "path": "../test-foret-adulte-08/",
+    "sha": "4288211f4777e78c339ce9d671c677ab2b027cde"
+  },
+  {
+    "label": "Forêt — aperçu 09",
+    "prefix": "academy-preview:foret-adulte-09:play:",
+    "path": "../test-foret-adulte-09/",
+    "sha": "b8a141d5d9c29478691d693c7a40ca4e179d9a2d"
+  },
+  {
+    "label": "Forêt — aperçu 10",
+    "prefix": "academy-preview:foret-adulte-10:play:",
+    "path": "../test-foret-adulte-10/",
+    "sha": "2c9bd1eca791815a8ef77c9534d67d18c2e1dbf6"
+  },
+  {
+    "label": "Forêt — aperçu 11",
+    "prefix": "academy-preview:foret-adulte-11:play:",
+    "path": "../test-foret-adulte-11/",
+    "sha": "0afe908da8110b22ec9046760e765ef35b239e4b"
+  },
+  {
+    "label": "Forêt — aperçu 12",
+    "prefix": "academy-preview:foret-adulte-12:play:",
+    "path": "../test-foret-adulte-12/",
+    "sha": "d8e8cfa053c5b758bcf3c079030698a5eb24a0cb"
+  },
+  {
+    "label": "Forêt — aperçu 13",
+    "prefix": "academy-preview:foret-adulte-13:play:",
+    "path": "../test-foret-adulte-13/",
+    "sha": "e4337966e593494398a8ea7b0d2185a3d98567e0"
+  },
+  {
+    "label": "Forêt — aperçu 14",
+    "prefix": "academy-preview:foret-adulte-14:play:",
+    "path": "../test-foret-adulte-14/",
+    "sha": "c81a3a0f7d963284a24ccb61e25366ebeed36b55"
+  },
+  {
+    "label": "Metroidvania 01",
+    "prefix": "academy-preview:metro31-s3-slice3:play:",
+    "path": "../test-foret-metroidvania-01/",
+    "sha": "1cec9f348d57132e90e0e954809f9574e6290f18"
+  },
+  {
+    "label": "Conjugaison 15 janvier",
+    "prefix": "academy-preview:conjugaison-15-jan-01:play:",
+    "path": "../test-conjugaison-15-janvier-01/",
+    "sha": "072ea62ac396005f60ed831f05dc20fefb4191ea"
+  },
+  {
+    "label": "Défis de conjugaison 01",
+    "prefix": "academy-preview:conjugaison-defis-01:play:",
+    "path": "../test-conjugaison-defis-01/",
+    "sha": "bf83b273ff932e2eef92902a4275676a005667c8"
+  },
+  {
+    "label": "Académie de conjugaison 01",
+    "prefix": "academy-preview:conjugaison-defis-academie-01:play:",
+    "path": "../test-academie-conjugaison-01/",
+    "sha": "59a87debffaf31b7f0b58f14f2ce0920a58cdc88"
+  },
+  {
+    "label": "Académie de conjugaison 02",
+    "prefix": "academy-preview:conjugaison-defis-academie-02:play:",
+    "path": "../test-academie-conjugaison-02/",
+    "sha": "780d85f7bd5a449d1aa58f86471ed27858f4b2de"
+  },
+  {
+    "label": "Académie de conjugaison 03",
+    "prefix": "academy-preview:conjugaison-defis-academie-03:play:",
+    "path": "../test-academie-conjugaison-03/",
+    "sha": "04ef2460051c2e1d53f429480384d24de4eefbd7"
+  }
+].map(Object.freeze));
+const ID=/^(?:legacy|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i;
+const MAX_RAW=2000000,MAX_PROFILES=200,MAX_KEYS=20000;
+const object=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
+const text=(x,max=100)=>typeof x==='string'&&x.length<=max&&!/[\x00-\x1f\x7f]/.test(x)?x:null;
+const number=x=>typeof x==='number'&&Number.isFinite(x)&&x>=0;
+const json=raw=>{if(typeof raw!=='string'||raw.length>MAX_RAW)throw Error('Document local illisible');return JSON.parse(raw)};
+const day=x=> typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x)&&Number.isFinite(Date.parse(x+'T00:00:00Z'))&&new Date(x+'T00:00:00Z').toISOString().slice(0,10)===x;
+function props(v){if(!object(v))return null;const out=[];for(const [k,n] of Object.entries(v))if(text(k,80)&&number(n))out.push([k,n]);return out}
+function readProgress(raw,saves){
+ if(raw===null)return null;
+ try{const v=json(raw);if(!object(v)||v.schema!==2||!number(v.money)||!Number.isInteger(v.level)||v.level<0||v.level>=10)return null;
+  let compatibility='save-original';
+  try{saves.validateTransfer({format:'duo-adventure-academy',version:1,profile:{name:'Inventaire local'},save:v})}catch(e){compatibility='verification-required'}
+  return {v,compatibility}
+ }catch(e){return null}
+}
+function describe(v,legacy){
+ const h=object(v.history)?v.history:null;
+ const merged=h&&object(legacy)?{...legacy,...h}:h;
+ const hist=merged?Object.values(merged).filter(r=>object(r)&&typeof r.ok==='boolean'&&number(r.tries)):null;
+ const events=Array.isArray(v.jan15State?.events)?v.jan15State.events:null;
+ const dates=events?events.filter(e=>object(e)&&day(e.day)).map(e=>e.day):[];
+ const recognized=events?events.filter(e=>object(e)&&['autonomous','assisted','error'].includes(e.outcome)):null;
+ return {level:v.level+1,money:v.money,powers:Array.isArray(v.owned)?v.owned.filter(x=>text(x,80)):null,ore:props(v.ore),art:props(v.art),weapon:text(v.weapon,80),historyRows:hist?.length??null,
+ pedagogicalDay:dates.length?dates.sort().at(-1):null,
+ recorded:recognized?{autonomous:recognized.filter(e=>e.outcome==='autonomous').length,assisted:recognized.filter(e=>e.outcome==='assisted').length,error:recognized.filter(e=>e.outcome==='error').length}:null,
+ studyCount:object(v.study35State?.cards)?Object.keys(v.study35State.cards).length:null,
+ contextAvailable:object(v.context42State),diagnosticAvailable:object(v.diagnostic42State)};
+}
+function scan(storage,profiles,saves){
+ if(!storage||typeof storage.getItem!=='function'||!profiles?.readIndex||!saves?.validateTransfer)throw Error('Inventaire non disponible');
+ const entries=[],warnings=[];let keys=[];
+ // Enumeration is bounded. Only exact known game-key values are subsequently read.
+ if(typeof storage.key==='function'){
+  const len=storage.length;if(!Number.isSafeInteger(len)||len<0||len>MAX_KEYS)warnings.push('Trop de clés locales ; recherche limitée aux profils indexés.');
+  else for(let i=0;i<len;i++){const k=storage.key(i);if(typeof k==='string')keys.push(k)}
+ }
+ for(const edition of editions){
+  let listed=[],indexRaw=null;
+  const get=key=>storage.getItem(edition.prefix+key);
+  const allowRead=key=>{if(key!=='academy-profiles-v1')throw Error('Clé index interdite');return get(key)};
+  try{indexRaw=get('academy-profiles-v1');if(indexRaw!==null){const p=json(indexRaw);if(!Array.isArray(p)||p.length>MAX_PROFILES)throw Error('Index invalide');const idx=profiles.readIndex({getItem:allowRead});if(idx.raw!==indexRaw)throw Error('Index modifié');listed=idx.profiles.filter(p=>ID.test(p.id));}}
+  catch(e){warnings.push(edition.label+' : liste des profils illisible ou modifiée, recherche des sauvegardes directes.');listed=[]}
+  const byId=new Map(listed.map(p=>[p.id,{id:p.id,name:text(p.name,30)||'Profil sans nom',indexed:true}]));
+  if(!byId.has('legacy'))byId.set('legacy',{id:'legacy',name:'Mon aventure',indexed:false});
+  const base=edition.prefix+'academy-game04-';
+  for(const key of keys){if(!key.startsWith(base))continue;const candidate=key.slice(base.length).replace(/-backup$/,'');if(candidate!=='legacy'&&ID.test(candidate)&&!byId.has(candidate)&&byId.size<MAX_PROFILES)byId.set(candidate,{id:candidate,name:'Profil non indexé',indexed:false})}
+  for(const p of byId.values()){
+   const key=profiles.profileKey(p.id);
+   try{
+    const primary=get(key),backup=get(key+'-backup');
+    const a=readProgress(primary,saves),b=readProgress(backup,saves);
+    if(!a&&!b){if(primary!==null||backup!==null)warnings.push(edition.label+' / '+p.name+' : sauvegarde incompatible ou illisible. Rien ne sera écrasé.');continue}
+    const selected=a||b;let legacy=null;
+    if(p.id==='legacy'){try{const raw=get('academy-school02');if(raw!==null){legacy=json(raw);if(!object(legacy))warnings.push(edition.label+' : ancien historique non lisible.')}}catch(e){warnings.push(edition.label+' : ancien historique non lisible.')}}
+    // No data mutation, no recovery action, no transfer from scanner.
+    entries.push({name:p.name,source:edition.label,path:p.indexed||p.id==='legacy'?edition.path:null,indexed:p.indexed||p.id==='legacy',storage:a?'principale':'secours',backupAvailable:!!b,compatibility:selected.compatibility,...describe(selected.v,legacy)});
+   }catch(e){warnings.push(edition.label+' / '+p.name+' : lecture impossible. Aucune modification.')}
+  }
+ }
+ return {entries,warnings,editions:editions.length};
+}
+return Object.freeze({editions,scan});
+});
+</script>
+<script>
+(function(){'use strict';const s=document.getElementById('status'),results=document.getElementById('results'),warn=document.getElementById('warnings'),clear=document.getElementById('clear');
+const powers={jump:'Plume magique',dash:'Cristal / ruée',climb:'Grimpe'};
+const node=(tag,t)=>{const e=document.createElement(tag);e.textContent=String(t);return e};
+const list=x=>x===null?'Non renseigné':x.length?x.map(([k,n])=>k+' : '+n).join(', '):'Aucune';
+function line(dl,k,v){const d=document.createElement('div');d.append(node('dt',k),node('dd',v));dl.append(d)}
+function render(r){results.replaceChildren();warn.replaceChildren();s.textContent=r.entries.length?r.entries.length+' aventure(s) retrouvée(s) sur '+r.editions+' éditions vérifiées.':'Aucune aventure reconnue ; vérifie le navigateur utilisé. Rien n’a été effacé.';clear.hidden=false;
+ for(const p of r.entries){const c=document.createElement('article');c.className='card';c.append(node('h2',p.name),node('p',p.source+' · '+(p.storage==='secours'?'Sauvegarde de secours détectée':'Sauvegarde principale')));const dl=document.createElement('dl');
+ line(dl,'Niveau enregistré',p.level);line(dl,'Pièces',p.money);line(dl,'Pouvoirs',p.powers===null?'Non renseigné':p.powers.length?p.powers.map(k=>powers[k]||k).join(', '):'Aucun');line(dl,'Minerais',list(p.ore));line(dl,'Objets / ressources',list(p.art));line(dl,'Équipement',p.weapon||'Non renseigné');line(dl,'Dernière trace pédagogique',p.pedagogicalDay||'Date indisponible');line(dl,'Entrées historiques',p.historyRows??'Non renseigné');if(p.recorded){line(dl,'Réponses autonomes enregistrées',p.recorded.autonomous);line(dl,'Réponses accompagnées enregistrées',p.recorded.assisted);line(dl,'Erreurs enregistrées',p.recorded.error)}if(p.studyCount!==null)line(dl,'Cartes d’étude enregistrées',p.studyCount);c.append(dl);
+ if(p.contextAvailable||p.diagnosticAvailable)c.append(node('p','Contrôles en contexte / diagnostic présents dans cette sauvegarde. Aucun score de maîtrise calculé.'));
+ if(p.compatibility==='verification-required')c.append(node('p','Migration à vérifier. Cette partie n’est pas déclarée compatible avec une autre édition.'));
+ if(p.path){const a=node('a','Ouvrir cette édition d’origine');a.href=p.path;a.target='_blank';a.rel='noopener noreferrer';c.append(a,node('p','Dans son menu Profils, choisis « '+p.name+' ». Cette action n’importe rien ici.'))}else c.append(node('p','Profil non indexé : récupération assistée nécessaire. Ne le supprime pas.'));
+ results.append(c)
+ }
+ for(const w of r.warnings)warn.append(node('p',w));
+}
+document.getElementById('scan').addEventListener('click',()=>{s.textContent='Recherche locale…';try{render(AcademyRecovery43.scan(window.localStorage,AcademyProfiles,AcademySaves))}catch(e){results.replaceChildren();warn.replaceChildren();s.textContent='Stockage local inaccessible. Aucune modification effectuée.'}});
+clear.addEventListener('click',()=>{results.replaceChildren();warn.replaceChildren();s.textContent='Résultats masqués.';clear.hidden=true});
+})();
+</script></body></html>
