@@ -99,3 +99,5 @@ Voir [plan directeur D42](PLAN_DIRECTEUR_PEDAGOGIQUE_42.md) et [matrice](MATRICE
 - **Directives 43–45 — continuité/ergonomie/sauvegardes** : [chantier conjoint et preuves de livraison](CONTINUITE_ERGONOMIE_43_44_45.md). Laboratoire et Aventurier permanents; migration réelle conditionnée à validation et sauvegarde immuable; Académie 03 préservée.
 
 - **Directives 47–49 et P0 50** : [remédiation, espace de travail et rendu](REMEDIATION_47_48_49_RENDU_50.md). Priorité 15 janvier, correction Chrome avant promotion, preuves techniques et humaines distinctes.
+
+- **Directives 43–46–51** : [sauvegardes et affichage adaptatif](SAUVEGARDES_AFFICHAGE_51.md), [étude PWA iOS](PWA_IOS_51.md). P0 D50 reste ouvert ; priorité scolaire 15 janvier et versions préservées.
