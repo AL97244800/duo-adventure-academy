@@ -1,0 +1,20 @@
+name: D52 progress gameplay
+on:
+  push:
+    branches: [noki-d52-progress]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: git rev-parse HEAD
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --ignore-scripts --no-audit --no-fund
+      - run: node --test tests/progress52.test.cjs
+      - run: npx playwright install --with-deps chromium
+      - run: npx playwright test tests/progress52.spec.cjs --workers=1 --reporter=list
