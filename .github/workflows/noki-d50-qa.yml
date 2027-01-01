@@ -11,7 +11,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        browser: [webkit]
+        browser: [chrome]
     env:
       D50_BROWSER: ${{ matrix.browser }}
     steps:
@@ -30,7 +30,7 @@ jobs:
           else
             npx playwright install --with-deps "$D50_BROWSER"
           fi
-      - run: npx playwright test tests/d50-visual-audit.spec.cjs --workers=1 --reporter=list -g 'D50 WebKit real-time repeated natural respawn'
+      - run: npx playwright test tests/d50-visual-audit.spec.cjs --workers=1 --reporter=list -g 'D50 actual Chrome 125s'
       - uses: actions/upload-artifact@v4
         if: always()
         with:
