@@ -34,4 +34,5 @@ jobs:
           node-version: '22'
       - run: npm install --ignore-scripts --no-audit --no-fund
       - run: npx playwright install --with-deps chromium
-      - run: npx playwright test --workers=2 --grep-invert 'D44|Six catégories et retour|Réglages réels|Grimoire : mêmes widgets|Manette standard simulée'
+      - run: >-
+          npx playwright test --workers=2 --grep-invert 'D44|Six catégories et retour|Réglages réels|Grimoire : mêmes widgets|Manette standard simulée'
