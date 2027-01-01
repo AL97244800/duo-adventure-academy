@@ -531,6 +531,7 @@ body>h2,#keyboardHint{display:none}
 
 
 /* D47/D48 correction comparative, sans contenu de réponse avant exposition. */
+#duo11[data-correction47="true"] #schoolFeedback h3,#duo11[data-correction47="true"] #context42Panel h3{scroll-margin-top:12px}
 #duo11[data-correction47="true"] #schoolFeedback :is(h3,p),#duo11[data-correction47="true"] #context42Panel :is(h3,p){margin:5px 0;overflow-wrap:anywhere}
 #duo11[data-correction47="true"] :is(#comparison47Panel,#comparison47ExamPanel,#remediation48Panel){min-width:0;max-width:100%;box-sizing:border-box}
 #duo11[data-correction47="true"] :is(#comparison47ExamChoices,#comparison47ExamPanel,#schoolFeedback)>button{min-height:44px;max-width:100%;margin:4px 4px 4px 0;white-space:normal;overflow-wrap:anywhere}
@@ -2004,7 +2005,7 @@ function correction47Record(id,raw,result){
  const item={response:raw,result,number:state.count};
  if(!state.first)state.first=item;state.latest=item;state.masked=false;
 }
-function correction47PersistExposure(ids,helpCard=null){
+function correction47PersistExposure(ids,helpCard=null,helpKind='explanation'){
  if(!correction47||!schoolOpen||janExam||context42Queue||storageConflict||recoveryRequired)return false;
  const cards=[...new Set(ids)];if(!cards.length||cards.some(id=>!study35.hasCard(id)))return false;
  const oldStudy=study35State,oldSeen=janSeen,oldHelp=helpCard?schoolHistory[helpCard]:null;
@@ -2012,7 +2013,7 @@ function correction47PersistExposure(ids,helpCard=null){
  if(cards.some(id=>next.cards[id]?.observedAt!==now||next.cards[id]?.observedDay!==day))return false;
  const seen=jan15.cleanSeen([...oldSeen,...cards]);if(cards.some(id=>!seen.includes(id)))return false;
  study35State=next;janSeen=seen;
- if(helpCard){const h=reward34History(helpCard,oldHelp||{ok:false,tries:0});schoolHistory[helpCard]={...h,reward34:AcademySchoolRewards.help(h,day,'explanation')};}
+ if(helpCard){const h=reward34History(helpCard,oldHelp||{ok:false,tries:0});schoolHistory[helpCard]={...h,reward34:AcademySchoolRewards.help(h,day,helpKind)};}
  if(saveAcademy())return true;
  study35State=oldStudy;janSeen=oldSeen;
  if(helpCard){if(oldHelp)schoolHistory[helpCard]=oldHelp;else delete schoolHistory[helpCard];}
@@ -2025,7 +2026,7 @@ function correction47Line(target,text,tag='p'){
  const el=document.createElement(tag);el.textContent=text;target.append(el);return el;
 }
 function correction47Focus(node){
- node.tabIndex=-1;node.focus({preventScroll:true});node.scrollIntoView({block:'nearest'});
+ node.tabIndex=-1;node.focus({preventScroll:true});node.scrollIntoView({block:'start'});
 }
 function correction47Explanation(text,answer){
  const suffix=' Forme attendue : '+answer+'.';return typeof text==='string'&&text.endsWith(suffix)?text.slice(0,-suffix.length):text;
@@ -2038,7 +2039,7 @@ function correction47DisplayPractice(which='latest',focus=true){
  feedback.replaceChildren();
  const heading=correction47Line(feedback,response?'Compare ton '+(which==='first'?'premier':'dernier')+' essai (n° '+response.number+')':'Voici la forme attendue','h3');
  const comparison=document.createElement('div');comparison.id='comparison47Panel';
- if(response)AcademyComparison47.render(comparison,{response:response.response,expected,accepted:false,policy:'conjugaison-fr',diagnostic:{category:response.result?.category,feedback:correction47Explanation(detail?.explanation||response.result?.feedback||reward34Guide(card),expected)},segments:detail?.segments||row?.segments});
+ if(response)AcademyComparison47.render(comparison,{response:response.response,expected,accepted:false,policy:'conjugaison-fr',diagnostic:{category:response.result?.category,feedback:correction47Explanation(detail?.observationExplanation||response.result?.feedback||detail?.explanation||reward34Guide(card),expected)},segments:detail?.segments||row?.segments});
  else{correction47Line(comparison,expected,'strong');correction47Line(comparison,reward34Guide(card));}
  feedback.append(comparison);
  if(state.first&&state.latest&&state.first.number!==state.latest.number){
@@ -2098,8 +2099,22 @@ function correction47RevealExam(index){
  if(!correction47PersistExposure([item.cardId])){correction47Line(panel,'Correction non affichée : la consultation n’a pas pu être enregistrée.');return;}
  const title=correction47Line(panel,item.prompt,'h3');
  if(typeof item.response==='string'){
-  const detail=review.kind==='jan'&&diagnostic42Journal.hasCard(item.cardId)?remediation47.reveal(item.cardId,item.response):null;
-  const body=document.createElement('div');AcademyComparison47.render(body,{response:item.response,expected:item.answer,accepted:false,policy:'conjugaison-fr',diagnostic:detail?{category:detail.category,feedback:correction47Explanation(detail.explanation,item.answer)}:undefined,segments:detail?.segments});panel.append(body);
+  let detail=null,diagnostic=null;
+  if(diagnostic42Journal.hasCard(item.cardId)){
+   if(review.kind==='jan')detail=remediation47.reveal(item.cardId,item.response);
+   else if(review.kind==='context'){
+    const canonical=AcademySchool.cards.find(c=>c.id===item.cardId)?.a;
+    const result=context42Bank.classify(item.variantId,item.response);
+    if(result.rule==='pronom')diagnostic={category:'presentation',feedback:'Le sujet est déjà écrit dans cette phrase. Écris seulement la forme attendue dans le blanc, sans recopier le pronom.'};
+    else if(canonical===item.answer)detail=remediation47.reveal(item.cardId,item.response);
+    else if(typeof canonical==='string'&&canonical.endsWith(item.answer)){
+     const prefix=canonical.slice(0,-item.answer.length);
+     if(/^(?:je |j['’]|tu |il |elle |nous |vous |ils |elles )$/i.test(prefix))detail=remediation47.reveal(item.cardId,prefix+item.response.trim());
+    }
+   }
+  }
+  if(detail)diagnostic={category:detail.category,feedback:correction47Explanation(detail.observationExplanation||detail.explanation,detail.answer)};
+  const body=document.createElement('div');AcademyComparison47.render(body,{response:item.response,expected:item.answer,accepted:false,policy:'conjugaison-fr',diagnostic:diagnostic||undefined,segments:detail?.segments});panel.append(body);
  }else correction47Line(panel,item.answer,'strong');
  panel.append(correction47Button('correction47ExamHide','Masquer cette correction',()=>{panel.replaceChildren();$('#correction47Exam-'+index)?.focus({preventScroll:true})}));
  correction47Focus(title);
@@ -2108,15 +2123,26 @@ function correction47RevealExam(index){
 function remediation48Render(strategy=1){
  const state=correction47Attempt;
  if(!correction47Eligible()||schoolDone||!state?.latest||state.id!==schoolCard.id||storageConflict||recoveryRequired)return false;
- const lesson=remediation47.hint(state.id,state.latest.response,strategy);if(!lesson)return false;
+ const lesson=remediation47.hint(state.id,state.latest.response,strategy);
+ if(!lesson||!Array.isArray(lesson.exposedCardIds)||!lesson.exposedCardIds.length){
+  if(!reward34Help('hint',false))return false;
+  $('#schoolFeedback').textContent='Je ne peux pas préciser cet écart avec certitude. Relis le temps, la personne et la construction demandés, puis essaie de nouveau.';
+  return false;
+ }
+ // Showing another verified form is also a consultation. Commit its exposure
+ // together with the target hint before rendering either strategy or example.
+ if(!correction47PersistExposure(lesson.exposedCardIds,state.id,'hint')){
+  $('#schoolFeedback').textContent='Explication non affichée : la consultation n’a pas pu être enregistrée. Réessaie plus tard.';return false;
+ }
+ schoolMistake=true;$('#plumeLesson').hidden=true;$('#plumeLesson').replaceChildren();
  const feedback=$('#schoolFeedback');feedback.replaceChildren();
  const panel=document.createElement('div');panel.id='remediation48Panel';
  const heading=correction47Line(panel,lesson.title||'Comprendre mon erreur','h3');
  for(const [label,value] of [['Où ?',lesson.where],['Pourquoi ?',lesson.why],['Quelle règle ?',lesson.rule],['Comment retrouver seul ?',lesson.how]]){
   if(!value)continue;const p=document.createElement('p'),strong=document.createElement('strong');strong.textContent=label+' ';p.append(strong,document.createTextNode(value));panel.append(p);
  }
- if(lesson.example){const p=document.createElement('p'),strong=document.createElement('strong');strong.textContent='Exemple différent : ';p.append(strong,document.createTextNode(lesson.example.label+' → '+lesson.example.answer));panel.append(p);}
- if(strategy===2&&lesson.miniTable?.length){const list=document.createElement('ul');for(const ex of lesson.miniTable)correction47Line(list,ex.label+' → '+ex.answer,'li');panel.append(list);}
+ if(lesson.example){const p=document.createElement('p'),strong=document.createElement('strong');strong.textContent='Exemple différent : ';p.append(strong,document.createTextNode(lesson.example.label+' → '+lesson.example.answer+(lesson.example.operation?' ('+lesson.example.operation+')':'')));panel.append(p);}
+ if(strategy===2&&lesson.miniTable?.length){const list=document.createElement('ul');for(const ex of lesson.miniTable)correction47Line(list,ex.label+' → '+ex.answer+(ex.operation?' ('+ex.operation+')':''),'li');panel.append(list);}
  panel.append(correction47Button('remediation48Understood','J’ai compris',()=>{if(!correction47Eligible()||!$('#remediation48Panel'))return;feedback.textContent='À toi de retrouver la forme demandée. Cet indice reste une aide, pas une preuve de réussite.';$('#schoolAnswer').focus({preventScroll:true})}));
  if(strategy===1)panel.append(correction47Button('remediation48Again','Toujours pas compris',()=>remediation48Render(2)));
  else correction47Line(panel,'Tu peux essayer maintenant, ou comparer volontairement ta réponse avec la correction.');
@@ -2124,8 +2150,6 @@ function remediation48Render(strategy=1){
 }
 function remediation48Hint(){
  if(!correction47Eligible()||schoolDone||!correction47Attempt?.latest||correction47Attempt.id!==schoolCard.id)return reward34Help('hint');
- if(!reward34Help('hint',false))return false;
- $('#plumeLesson').hidden=true;$('#plumeLesson').replaceChildren();
  return remediation48Render(1);
 }
 
@@ -2188,7 +2212,7 @@ function validateSchool34(e){
  if(e)e.preventDefault();if(!schoolCard)return;
  if(schoolDone){schoolPick();$('#schoolAnswer').focus();return}
  const input=$('#schoolAnswer');if(!input.value.trim()){$('#schoolFeedback').textContent='Écris une réponse avant de valider.';return}
- if(correction47&&input.value.length>4096){$('#schoolFeedback').textContent='Réponse trop longue : écris uniquement la forme demandée.';return;}
+ if(correction47&&input.value.length>256){$('#schoolFeedback').textContent='Réponse trop longue : écris uniquement la forme demandée.';return;}
  if(janPractice()&&janExam){validateJanExam();return}
  if(storageConflict||recoveryRequired){$('#schoolFeedback').textContent='Sauvegarde non fiable : progression suspendue pour protéger tes acquis.';return}
  const id=schoolCard.id,classification=schoolCard.verb&&jan15.hasCard(id)?(academy42&&diagnostic42Journal.hasCard(id)?diagnostic42.classify(id,input.value):jan15.classify(id,input.value)):null,result=janPractice()?classification:null;
@@ -2254,7 +2278,7 @@ if(janPermanent){
  $('#schoolFeedback').after(box);
 }
 
-const accentKeys=$('#accentKeys'),accentToggle=$('#accentToggle'),answerInput=$('#schoolAnswer');if(correction47)answerInput.maxLength=4096;let caret=[0,0];function rememberCaret(){caret=[answerInput.selectionStart??answerInput.value.length,answerInput.selectionEnd??answerInput.value.length]}for(const ev of ['input','select','click','keyup','blur'])answerInput.addEventListener(ev,rememberCaret);accentToggle.onclick=()=>{accentKeys.hidden=!accentKeys.hidden;$('#accentHint').hidden=accentKeys.hidden;accentToggle.setAttribute('aria-expanded',String(!accentKeys.hidden))};for(const ch of Array.from("àâäéèêëîïôöùûüÿçœæÀÂÄÉÈÊËÎÏÔÖÙÛÜŸÇŒÆ’'-–«»…!?;:")){const b=document.createElement('button');b.type='button';b.textContent=ch;const win={'à':'touche à','é':'touche é','è':'touche è','ù':'touche ù','ç':'touche ç','â':'^ puis a','ê':'^ puis e','î':'^ puis i','ô':'^ puis o','û':'^ puis u','ä':'Maj + ^ puis a','ë':'Maj + ^ puis e','ï':'Maj + ^ puis i','ö':'Maj + ^ puis o','ü':'Maj + ^ puis u','ÿ':'Maj + ^ puis y'};const lower=ch.toLowerCase();const pc=ch===lower&&win[ch]?win[ch]:'Alt + '+(ch.charCodeAt(0)<256?String(ch.charCodeAt(0)).padStart(4,'0'):'') ;const pcHint=ch===lower&&win[ch]?pc:ch.charCodeAt(0)<256?pc+' (pavé numérique, selon Windows)':'Table des caractères (Windows)';const macHint=/^[àâäéèêëîïôöùûüÿçœæ]$/i.test(ch)?'Maintenir '+({'œ':'o','æ':'a','ç':'c'}[lower]||lower.normalize('NFD')[0])+' puis choisir '+ch+' si proposé ; sinon Ctrl + Cmd + Espace':'Ctrl + Cmd + Espace (visualiseur de caractères)';const hint='PC (AZERTY Windows) : '+pcHint+' · Mac : '+macHint;b.title=hint;b.setAttribute('aria-label','Insérer '+ch+'. '+hint);const showHint=()=>{$('#accentHint').textContent=hint};b.addEventListener('mouseenter',showHint);b.addEventListener('focus',showHint);b.addEventListener('pointerdown',showHint);b.addEventListener('pointerdown',e=>e.preventDefault());b.onclick=()=>{if(answerInput.disabled)return;let a=Math.min(caret[0],answerInput.value.length),z=Math.min(caret[1],answerInput.value.length);answerInput.setRangeText(ch,a,z,'end');answerInput.focus();rememberCaret();answerInput.dispatchEvent(new Event('input',{bubbles:true}))};accentKeys.append(b)}
+const accentKeys=$('#accentKeys'),accentToggle=$('#accentToggle'),answerInput=$('#schoolAnswer');if(correction47)answerInput.maxLength=256;let caret=[0,0];function rememberCaret(){caret=[answerInput.selectionStart??answerInput.value.length,answerInput.selectionEnd??answerInput.value.length]}for(const ev of ['input','select','click','keyup','blur'])answerInput.addEventListener(ev,rememberCaret);accentToggle.onclick=()=>{accentKeys.hidden=!accentKeys.hidden;$('#accentHint').hidden=accentKeys.hidden;accentToggle.setAttribute('aria-expanded',String(!accentKeys.hidden))};for(const ch of Array.from("àâäéèêëîïôöùûüÿçœæÀÂÄÉÈÊËÎÏÔÖÙÛÜŸÇŒÆ’'-–«»…!?;:")){const b=document.createElement('button');b.type='button';b.textContent=ch;const win={'à':'touche à','é':'touche é','è':'touche è','ù':'touche ù','ç':'touche ç','â':'^ puis a','ê':'^ puis e','î':'^ puis i','ô':'^ puis o','û':'^ puis u','ä':'Maj + ^ puis a','ë':'Maj + ^ puis e','ï':'Maj + ^ puis i','ö':'Maj + ^ puis o','ü':'Maj + ^ puis u','ÿ':'Maj + ^ puis y'};const lower=ch.toLowerCase();const pc=ch===lower&&win[ch]?win[ch]:'Alt + '+(ch.charCodeAt(0)<256?String(ch.charCodeAt(0)).padStart(4,'0'):'') ;const pcHint=ch===lower&&win[ch]?pc:ch.charCodeAt(0)<256?pc+' (pavé numérique, selon Windows)':'Table des caractères (Windows)';const macHint=/^[àâäéèêëîïôöùûüÿçœæ]$/i.test(ch)?'Maintenir '+({'œ':'o','æ':'a','ç':'c'}[lower]||lower.normalize('NFD')[0])+' puis choisir '+ch+' si proposé ; sinon Ctrl + Cmd + Espace':'Ctrl + Cmd + Espace (visualiseur de caractères)';const hint='PC (AZERTY Windows) : '+pcHint+' · Mac : '+macHint;b.title=hint;b.setAttribute('aria-label','Insérer '+ch+'. '+hint);const showHint=()=>{$('#accentHint').textContent=hint};b.addEventListener('mouseenter',showHint);b.addEventListener('focus',showHint);b.addEventListener('pointerdown',showHint);b.addEventListener('pointerdown',e=>e.preventDefault());b.onclick=()=>{if(answerInput.disabled)return;let a=Math.min(caret[0],answerInput.value.length),z=Math.min(caret[1],answerInput.value.length);answerInput.setRangeText(ch,a,z,'end');answerInput.focus();rememberCaret();answerInput.dispatchEvent(new Event('input',{bubbles:true}))};accentKeys.append(b)}
 $('#schoolValidate').addEventListener('click',validateSchool);$('#schoolForm').addEventListener('submit',validateSchool);$('#schoolAnswer').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();validateSchool(e)}});$('#schoolAnswer').addEventListener('input',()=>{if(!schoolDone&&(!janPermanent||!schoolMistake))$('#schoolFeedback').textContent='Réponse modifiée : tu peux valider.'});
 window.addEventListener('blur',clear);document.addEventListener('visibilitychange',()=>{if(document.hidden){clear();saveAcademy()}});const profilePanel=document.createElement('div');profilePanel.id='profilePanel';profilePanel.hidden=true;profilePanel.innerHTML='<section><h2>Choisis ton aventure</h2><p>Chaque profil possède sa propre progression.</p><div id="profileList"></div><form id="profileCreate"><label>Pseudonyme <input id="profileName" maxlength="30" required autocomplete="off"></label><label>Avatar <select id="profileAvatar"><option>⚔️</option><option>🛡️</option><option>🔮</option><option>🌿</option><option>🦊</option><option>⭐</option></select></label><button type="submit">Créer une aventure</button></form><div class="row"><button id="profileExport">Exporter ma partie</button><button id="profileImport">Importer une partie</button><button id="qrSend">Afficher QR</button><button id="qrReceive">Scanner QR</button><input id="profileFile" type="file" accept=".json,.academy,application/json" hidden></div><p id="transferStatus" role="status"></p><div id="qrArea" hidden><div id="qrImage"></div><video id="qrVideo" playsinline muted hidden style="width:100%;max-height:200px"></video><div class="row"><button id="qrPrev">Précédent</button><button id="qrNext">Suivant</button><button id="qrStop">Fermer QR</button></div><p id="qrProgress"></p></div><button id="profileClose">Reprendre le jeu</button></section>';root.append(profilePanel);$('#profiles').onclick=menu44?()=>{home44ProfileMode='choose';showProfiles()}:showProfiles;$('#profileClose').onclick=closeProfiles;$('#profileCreate').onsubmit=e=>{e.preventDefault();const name=$('#profileName').value.trim();if(!name)return;const old=profiles;try{ensureProfileCurrent();const p={id:AcademyProfiles.allocateId(localStorage,indexRaw),name,avatar:$('#profileAvatar').value};profiles=[...profiles,p];persistProfiles();switchProfile(p.id)}catch(e){profiles=old;alert('Impossible de créer le profil : '+e.message)}};const validateTransfer=window.AcademySaves.validateTransfer;
 function transferData(){if(metroMode||janEdition)throw Error('Transfert désactivé dans ce prototype fictif.');if(recoveryRequired)throw Error('Profil à récupérer : exporte les données brutes par fichier.');const save=JSON.parse(JSON.stringify(makeSavePayload()));if(save.world!=null&&!window.AcademySaves.validWorld(save.world,save.level))save.world=null;return validateTransfer({format:'duo-adventure-academy',version:1,profile:profiles.find(p=>p.id===activeProfile),save})}
@@ -2933,7 +2957,7 @@ function context42Render(){
  input.focus({preventScroll:true});
 }
 function context42Submit(q,response){
- if(correction47&&typeof response==='string'&&response.length>4096)return;
+ if(correction47&&typeof response==='string'&&response.length>256)return;
  const l=context42State.latest;if(!l||l.status!=='active'||!context42Queue)return;
  const result=context42Bank.classify(q.variantId,response);
  let next=context42.answer(context42State,q.variantId,result.ok);
@@ -2958,7 +2982,7 @@ function context42Finish(abandon){
  const incorrect=answered.filter(x=>!x.ok);
  // A revealed correction is an exposure, just as a grimoire page. Persist it
  // before revealing any answer so immediate practice cannot count as autonomous.
- if(correction47){const entries=incorrect.map(item=>{const q=context42Bank.get(item.id);return {cardId:q.cardId,prompt:q.sentence+' ('+q.tense+')',answer:context42Bank.correction(item.id),response:correction47ContextReplies.get(item.id),attempt:l.items.indexOf(item)+1}});correction47ContextReplies.clear();correction47MountExamReview(panel,entries,'context');}
+ if(correction47){const entries=incorrect.map(item=>{const q=context42Bank.get(item.id);return {cardId:q.cardId,prompt:q.sentence+' ('+q.tense+')',answer:context42Bank.correction(item.id),variantId:item.id,response:correction47ContextReplies.get(item.id),attempt:l.items.indexOf(item)+1}});correction47ContextReplies.clear();correction47MountExamReview(panel,entries,'context');}
  else if(incorrect.length&& !study35SaveObservation(incorrect.map(item=>context42Bank.get(item.id).cardId)))study35Line(panel,'Corrections non affichées : sauvegarde de la consultation impossible.');
  else for(const item of incorrect){const q=context42Bank.get(item.id);study35Line(panel,q.sentence.replace('___',context42Bank.correction(item.id))+' ('+q.tense+')');}
  panel.append(study35Button('context42Back','Revenir aux activités',()=>{context42Leave();study35Activate('exam')}));
