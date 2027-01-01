@@ -1,0 +1,18 @@
+'use strict';
+// Exact narrow patch against D42 / D49 shared source. No canvas or save edits.
+function patch(s){
+ function once(a,b){const n=s.split(a).length-1;if(n!==1)throw Error('D50 anchor '+n+': '+a.slice(0,100));s=s.replace(a,b);}
+ once("let contextMessage={text:'',until:0,priority:0,room:null},contextSeen=new Set();","let contextMessage={text:'',until:0,priority:0,room:null},contextSeen=new Set();\n// D50: transient death feedback follows the simulation, not a wall-clock tip.\nlet deathFeedbackOwner=null;\nfunction showDeathFeedback(p){\n if(!p?.dead)return false;\n deathFeedbackOwner=p;const el=$('#message'),seconds=Math.ceil(p.dead/60),i=P.indexOf(p);\n const text=forestRetryActive(p)?'Le refuge des racines t’attend · reprise dans '+seconds+' s.':(P.length===1?'Héros':'J'+(i+1))+' éliminé · retour dans '+seconds+' s.';\n if(el.textContent!==text)el.textContent=text;\n if(el.dataset.contextKind!=='death')el.dataset.contextKind='death';\n if(el.dataset.contextVisible!=='true')el.dataset.contextVisible='true';\n return true;\n}\nfunction clearDeathFeedback(p){\n if(noki.deathFor&&(!p||noki.deathFor===p)){noki.deathFor=null;noki.message='';noki.until=0;}\n if(!deathFeedbackOwner||p&&deathFeedbackOwner!==p)return;\n deathFeedbackOwner=null;const el=$('#message');delete el.dataset.contextKind;\n // Keep legitimate contextual feedback; only remove the death-owned text.\n el.textContent=contextMessage.text;el.dataset.contextVisible=String(contextMessage.until>performance.now()&&(!soloAdventure()||contextMessage.room===adviceZone()));\n}");
+ once("if(!soloAdventure()){el.textContent=text;el.dataset.contextVisible='true';return}","if(!soloAdventure()){contextMessage={text,until:Infinity,priority,room:null};if(!deathFeedbackOwner?.dead){el.textContent=text;el.dataset.contextVisible='true'}return}");
+ once(" contextMessage={text,until:now+(priority>=3?6500:priority===2?4000:3000),priority,room};\n el.textContent=text;"," contextMessage={text,until:now+(priority>=3?6500:priority===2?4000:3000),priority,room};\n if(!deathFeedbackOwner?.dead)el.textContent=text;");
+ once("function load(i){camY=0;", "function load(i){clearDeathFeedback();camY=0;");
+ once("msg(forestRetryActive(p)?'Le refuge des racines t’attend · reprise dans 3 secondes.':'J'+(i+1)+' éliminé : retour dans 3 secondes.');return true","showDeathFeedback(p);return true");
+ once("p.on=null;p.jumps=0;burst(p.x+13,p.y+16,p.col,30)}","p.on=null;p.jumps=0;clearDeathFeedback(p);burst(p.x+13,p.y+16,p.col,30)}");
+ once("let noki={x:0,y:0,level:null,room:null,phase:0,until:0,message:'',gems:0,dead:false,ready:false};","let noki={x:0,y:0,level:null,room:null,phase:0,until:0,message:'',gems:0,dead:false,deathFor:null,ready:false};");
+ once("function nokiSay(message,priority=3){noki.message=message;noki.until=noki.phase+240;if(soloAdventure())msg('Noki · '+message,priority)}","function nokiSay(message,priority=3,deathFor=null){noki.message=message;noki.until=noki.phase+240;noki.deathFor=deathFor;if(soloAdventure()&&!deathFor)msg('Noki · '+message,priority)}");
+ once(" const message=$('#message'),hint=$('#keyboardHint');\n if(!soloAdventure())"," const message=$('#message'),hint=$('#keyboardHint');\n const dead=P.find(p=>p.dead);if(dead){showDeathFeedback(dead);hint.dataset.contextVisible='false';return}\n clearDeathFeedback();\n if(!soloAdventure())");
+ once("if(p.dead&&!noki.dead)nokiSay('Courage, on recommence !');","if(p.dead&&!noki.dead)nokiSay('Courage, on recommence !',3,p);");
+ return s;
+}
+module.exports={patch};
+if(require.main===module){const fs=require('node:fs');const file=process.argv[2];fs.writeFileSync(file,patch(fs.readFileSync(file,'utf8')));}
