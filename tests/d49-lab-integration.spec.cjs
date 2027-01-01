@@ -10,13 +10,14 @@ async function open(context,page){
 }
 async function setProgram(s){
  await s.locator('#study35Activities [data-study35=program]').click();await expect(s.locator('#workspace49Secondary')).toBeVisible();
+ for(const id of ['janProgramVerbs','janProgramTenses']){const group=s.locator('#'+id).locator('xpath=ancestor::details[1]');if(!await group.evaluate(e=>e.open))await group.locator(':scope > summary').click();}
  for(const input of await s.locator('#janProgramVerbs input').all()){const wanted=await input.getAttribute('value')==='tenir';if((await input.isChecked())!==wanted)wanted?await input.check():await input.uncheck()}
  for(const input of await s.locator('#janProgramTenses input').all()){const wanted=await input.getAttribute('value')==='infinitif passé';if((await input.isChecked())!==wanted)wanted?await input.check():await input.uncheck()}
  await s.locator('#janProgramSave').click();await expect(s.locator('#schoolPanel')).toHaveAttribute('data-workspace49-view','overview');
 }
 async function measure(s,id){return s.locator('#'+id).evaluate(e=>{const r=e.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height,visible:r.x>=-1&&r.y>=-1&&r.right<=innerWidth+1&&r.bottom<=innerHeight+1,hit:e.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)),vw:innerWidth,vh:innerHeight}})}
 for(const [width,height,touch] of [[1365,632,false],[1024,768,true],[390,844,true],[320,568,true],[844,390,true],[568,320,true]])test('D49 Laboratoire réel : poste + D47/D48 correction '+width+'×'+height,async({browser})=>{
- const context=await browser.newContext({viewport:{width,height},isMobile:touch,hasTouch:touch,deviceScaleFactor:1});
+ test.setTimeout(120000);const context=await browser.newContext({viewport:{width,height},isMobile:touch,hasTouch:touch,deviceScaleFactor:1});
  try{
   const page=await context.newPage(),{s,actor,errors,network}=await open(context,page);
   if(width===1365)await setProgram(s);

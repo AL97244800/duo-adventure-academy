@@ -637,6 +637,36 @@ body>h2,#keyboardHint{display:none}
  #duo11 #schoolPanel[data-workspace49="true"][data-workspace49-keyboard="true"] #schoolForm{grid-template-columns:minmax(0,1fr)}
 }
 #workspace49HelpLabel{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px}#workspace49Goal{font-size:12px;font-weight:500;line-height:1.2;color:#c9e8c3}#workspace49Goal[hidden]{display:none!important}
+
+/* Finite conjugations contain the additional person and pronominal instruction.
+ * On compact screens the four cues remain readable without displacing actions. */
+@media(max-width:370px), (min-width:550px) and (max-height:519px){
+ #duo11 #schoolPanel[data-workspace49="true"] #schoolQuestion{gap:3px;padding:4px;margin:0 0 3px}
+ #duo11 #schoolPanel[data-workspace49="true"] #schoolQuestion>.schoolCue{padding:2px 4px!important;margin:0;border-width:1px;line-height:1.12}
+ #duo11 #schoolPanel[data-workspace49="true"] #schoolQuestion .schoolCue small{font-size:10px;line-height:1.08;letter-spacing:0;text-transform:none}
+ #duo11 #schoolPanel[data-workspace49="true"] #schoolQuestion :is(.cueVerb,.cueTense,.cuePerson) strong{font-size:18px;line-height:1.12}
+ #duo11 #schoolPanel[data-workspace49="true"] #schoolQuestion .cuePronoun{margin:0;padding:2px 4px!important}
+ #duo11 #schoolPanel[data-workspace49="true"] #schoolQuestion .cuePronoun strong{font-size:16px;line-height:1.12;font-weight:750}
+ #duo11 #schoolPanel[data-workspace49="true"] #schoolQuestion .schoolInstruction{font-size:12px;margin:0}
+ #duo11 #schoolPanel[data-workspace49="true"] #schoolPromptRow{gap:4px}
+ #duo11 #schoolPanel[data-workspace49="true"] #schoolForm{margin:2px 0}
+ #duo11 #schoolPanel[data-workspace49="true"] #accentToggle{margin-top:5px}
+}
+@media(max-width:370px){
+ #duo11 #schoolPanel[data-workspace49="true"][data-workspace49-view="question"]>section{padding:6px}
+ #duo11 #schoolPanel[data-workspace49="true"][data-workspace49-view="question"] #workspace49HeaderActions{grid-template-columns:repeat(4,minmax(0,1fr));gap:3px}
+ #duo11 #schoolPanel[data-workspace49="true"][data-workspace49-view="question"] #workspace49HeaderActions button{font-size:0!important;padding:3px;min-height:44px;min-width:44px}
+ #duo11 #schoolPanel[data-workspace49="true"][data-workspace49-view="question"] #workspace49HeaderActions button::after{font-size:11px;font-weight:650;line-height:1.15;display:inline-block}
+ #duo11 #schoolPanel[data-workspace49="true"][data-workspace49-view="question"] #workspace49Back::after{content:"← Académie"}
+ #duo11 #schoolPanel[data-workspace49="true"][data-workspace49-view="question"] #workspace49Details::after{content:"Infos"}
+ #duo11 #schoolPanel[data-workspace49="true"][data-workspace49-view="question"] #workspace49Concentration::after{content:"Focus"}
+ #duo11 #schoolPanel[data-workspace49="true"][data-workspace49-view="question"] #schoolClose::after{content:"Fermer"}
+ #duo11 #schoolPanel[data-workspace49="true"] #workspace49Work{gap:5px}
+ #duo11 #schoolPanel[data-workspace49="true"] :is(#workspace49Left,#workspace49Right){padding:5px}
+ #duo11 #schoolPanel[data-workspace49="true"] #workspace49HelpLabel{margin:0 0 3px;font-size:15px}
+ #duo11 #schoolPanel[data-workspace49="true"] #reward34Help:not([hidden]){display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;margin:0 0 3px}
+ #duo11 #schoolPanel[data-workspace49="true"] #reward34Help button{font-size:12px;padding:4px;line-height:1.18}
+}
 </style>
 <div class="row" id="gameToolbar"><select id="level"><option value="0">1 · Forêt des ruines</option><option value="1">2 · Désert des temples</option><option value="2">3 · Cavernes de glace</option><option value="3">4 · Titan de glace</option><option value="4">5 · Jungle verticale</option><option value="5">6 · Gardien des lianes</option><option value="6">7 · Volcan des forges</option><option value="7">8 · Archipel céleste</option><option value="8">9 · Labyrinthe des ombres</option><option value="9">10 · Seigneur des ombres</option><option value="11">🛒 · Boutique</option></select><span id="score" title="Cristaux collectés dans ce niveau">💎 0/22</span><button id="noki" aria-label="Défi de français">✦ Noki</button><button id="journal" title="Journal (J)" aria-label="Journal de Noki">📖 Journal</button><button id="inventory" title="Inventaire (I)" aria-label="Inventaire">🎒 Sac</button><button id="worldMap" title="Carte (M)" aria-label="Carte des royaumes">🗺 Carte</button><button id="fitScreen" title="Rétablir l’affichage">⛶</button><button id="runeInteract" hidden>✧ Examiner</button><button id="shop" aria-label="Boutique de Merlin">🛒</button><button id="audio">🔇 Musique</button><button id="profiles">👤 Profils</button><button id="reset" title="Reprendre au départ du niveau" aria-label="Reprendre au départ du niveau">↻</button><small id="saveStatus" role="status" style="color:#a1edbd;font-size:10px">Sauvegarde…</small></div>
 <div class="row"><div class="hud" id="h0">100 / 100 PV · 🪙 5<div class="track"><div style="height:100%;width:100%;background:#65d995"></div></div><div class="track" style="height:4px"><div style="height:100%;width:100%;background:#58cfff"></div></div><small>Épée classique</small></div><span id="pickupFeedback" data-visible="false" aria-hidden="true"></span><span class="pickupAnnouncement" id="pickupAnnouncement" role="status" aria-live="polite"></span></div>
