@@ -40,3 +40,23 @@ test('real keyboard, modal and rotation do not change logical physics or stretch
  await page.setViewportSize({width:844,height:390});await expect.poll(async()=> (await measure(page)).w).toBe(Math.round(844/390*460));
  expect(errors).toEqual([]);await context.close();
 });
+
+test('opaque actual Lab host: 932×393 and desktop, permanent badge/reset isolation',async({browser},info)=>{
+ const {renderGame,renderHost}=require('../tools/build-lab51.cjs');
+ const game=renderGame(),host=renderHost();
+ for(const [width,height,touch] of [[932,393,true],[1365,632,false]]){
+  const context=await browser.newContext({viewport:{width,height},hasTouch:touch,isMobile:touch,deviceScaleFactor:1});
+  const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
+  await page.route('**/*',r=>{const url=r.request().url();if(url.endsWith('/lab51/'))return r.fulfill({contentType:'text/html; charset=utf-8',body:host});if(url.endsWith('/lab51/jeu-test.html'))return r.fulfill({contentType:'text/html; charset=utf-8',body:game});return r.abort()});
+  await page.goto('/lab51/');const frame=page.frameLocator('#laboratoire');await frame.locator('#homePlay').click();await page.waitForTimeout(300);
+  const c=await frame.locator('#duo11>canvas').evaluate(c=>{const r=c.getBoundingClientRect(),s=Math.min(r.width/c.width,r.height/c.height);return {w:c.width,h:c.height,pw:c.width*s,ph:c.height*s,opaque:self.origin==='null',dev:document.getElementById('duo11').dataset.developer,gate:document.getElementById('duo11').dataset.viewport51}});
+  const header=await page.locator('header').boundingBox();
+  console.log(JSON.stringify({actualLab:[width,height],c,header,occupancy:c.pw*c.ph/(width*height)}));
+  expect(c.opaque).toBe(true);expect(c.dev).toBe('true');expect(c.gate).toBe('true');expect(c.pw*c.ph/(width*height)).toBeGreaterThan(.85);
+  await expect(page.locator('#laboratoire')).toHaveAttribute('sandbox','allow-scripts allow-forms');expect(await page.locator('#laboratoire').getAttribute('allowfullscreen')).toBeNull();
+  await expect(page.locator('header strong')).toContainText('TESTEUR');expect(header.height).toBeLessThanOrEqual(45);
+  for(const id of ['#fullscreen51','#reset'])expect((await page.locator(id).boundingBox()).height).toBeGreaterThanOrEqual(44);
+  await page.screenshot({path:info.outputPath('lab-'+width+'x'+height+'.png')});
+  expect(errors).toEqual([]);await context.close();
+ }
+});
