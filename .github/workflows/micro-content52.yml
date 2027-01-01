@@ -1,0 +1,16 @@
+name: D52 micro content
+on:
+  push:
+    branches: [noki-d52-micro-content]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: git rev-parse HEAD
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/conjugaison-prioritaire.test.cjs tests/micro-content52.test.cjs
