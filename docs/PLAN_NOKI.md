@@ -97,3 +97,5 @@ Voir [plan directeur D42](PLAN_DIRECTEUR_PEDAGOGIQUE_42.md) et [matrice](MATRICE
 **Priorité P0 (1er janvier) :** [Directive 43 — continuité Aventurier et laboratoire](DIRECTIVE_43_CONTINUITE.md). Ne plus multiplier les liens et copies ; récupération non destructive, isolement réel, promotion explicite. Académie 03 et toutes anciennes versions conservées ; préparation Jan15 maintenue.
 
 - **Directives 43–45 — continuité/ergonomie/sauvegardes** : [chantier conjoint et preuves de livraison](CONTINUITE_ERGONOMIE_43_44_45.md). Laboratoire et Aventurier permanents; migration réelle conditionnée à validation et sauvegarde immuable; Académie 03 préservée.
+
+- **Directives 47–49 et P0 50** : [remédiation, espace de travail et rendu](REMEDIATION_47_48_49_RENDU_50.md). Priorité 15 janvier, correction Chrome avant promotion, preuves techniques et humaines distinctes.
