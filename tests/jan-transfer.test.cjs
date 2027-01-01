@@ -85,7 +85,7 @@ test('D35 : deux lecteurs séparés, exacts, readonly, aucune lecture à créati
  const make=(namespace,devMode)=>vm.runInNewContext(storageCode(namespace)+'\n({storage:localStorage,d32:typeof readD32Source===\'undefined\'?null:readD32Source,d33:typeof readD33Source===\'undefined\'?null:readD33Source})',{window:{localStorage:data},devMode});
  const normal=make('conjugaison-defis-academie-01',false);
  assert.equal(data.reads.length,0);assert.equal(data.writes.length,0);
- for(const ns of ['conjugaison-defis-01','conjugaison-defis-02','conjugaison-defis-academie-03','alpha','conjugaison-15-jan-01'])assert.equal(make(ns,false).d33,null);
+ for(const ns of ['conjugaison-defis-01','conjugaison-defis-02','alpha','conjugaison-15-jan-01'])assert.equal(make(ns,false).d33,null);
  const dev=make('conjugaison-defis-academie-01',true);assert.equal(dev.d32,null);assert.equal(dev.d33,null);
  for(const source of [normal.d32,normal.d33])for(const bad of ['academy-nal-fiction-v1',defis+key,'academy-game04/../x','academy-active-v1\n','academy-game04-'+sourceId.toUpperCase().replace(/1/g,'A'),null,{}])assert.throws(()=>source(bad),/interdite/);
  assert.equal(data.reads.length,0);assert.equal(normal.d32(key),'D32');assert.equal(normal.d33(key),'D33');
@@ -145,7 +145,7 @@ test('D39 : ouverture uniquement Académie 02 jeu, trois lecteurs distincts, lec
  const data=memory([[old+key,'D32'],[defis+key,'D33'],[academy+key,'D35'],['academy-game04','stable']]);
  const make=(namespace,devMode)=>vm.runInNewContext(storageCode(namespace)+'\n({storage:localStorage,d32:typeof readD32Source===\'undefined\'?null:readD32Source,d33:typeof readD33Source===\'undefined\'?null:readD33Source,d35:typeof readD35Source===\'undefined\'?null:readD35Source})',{window:{localStorage:data},devMode});
  const normal=make('conjugaison-defis-academie-02',false);
- for(const ns of ['conjugaison-defis-01','conjugaison-defis-academie-01','conjugaison-defis-academie-03','alpha','conjugaison-15-jan-01'])assert.equal(make(ns,false).d35,null);
+ for(const ns of ['conjugaison-defis-01','conjugaison-defis-academie-01','alpha','conjugaison-15-jan-01'])assert.equal(make(ns,false).d35,null);
  const dev=make('conjugaison-defis-academie-02',true);assert.equal(dev.d32,null);assert.equal(dev.d33,null);assert.equal(dev.d35,null);
  for(const source of [normal.d32,normal.d33,normal.d35])for(const bad of ['academy-nal-fiction-v1',academy+key,'academy-game04/../x','academy-active-v1\n','academy-game04-'+sourceId.replace(/1/g,'A'),null,{}])assert.throws(()=>source(bad),/interdite/);
  assert.equal(data.reads.length,0);assert.equal(data.writes.length,0);assert.equal(normal.d32(key),'D32');assert.equal(normal.d33(key),'D33');assert.equal(normal.d35(key),'D35');
@@ -186,4 +186,30 @@ test('D39 : refus atomique avant écriture pour toute perte d’étude, journal 
  ];const missing=d35Save();delete missing.study35State;bad.push(missing);
  for(const save of bad){const {source,target,call}=fixture(sourceId,save),before=snapshot(source),oldTarget=snapshot(target);assert.throws(()=>call({sourceVersion:35,jan35,study35}));assert.deepEqual(snapshot(target),oldTarget);assert.deepEqual(snapshot(source),before);assert.deepEqual(source.writes,[])}
  const f=fixture(sourceId,d35Save()),before=snapshot(f.target);assert.throws(()=>f.call({sourceVersion:35,jan35}));assert.throws(()=>f.call({sourceVersion:35,study35}));assert.deepEqual(snapshot(f.target),before);assert.deepEqual(f.source.writes,[]);
+});
+
+test('D42 : lecteur Académie 02 uniquement en Académie 03 normale, aucune lecture avant appel explicite',()=>{
+ const old='academy-preview:conjugaison-defis-academie-02:play:',dest='academy-preview:conjugaison-defis-academie-03:play:';
+ const data=memory([[old+key,'D39'],[old.replace('play:','dev:')+key,'DEV'],['academy-game04','stable']]);
+ const make=(namespace,devMode)=>vm.runInNewContext(storageCode(namespace)+'\n({storage:localStorage,d39:typeof readD39Source===\'undefined\'?null:readD39Source})',{window:{localStorage:data},devMode});
+ const normal=make('conjugaison-defis-academie-03',false);
+ for(const ns of ['conjugaison-defis-01','conjugaison-defis-academie-01','conjugaison-defis-academie-02','alpha','conjugaison-15-jan-01'])assert.equal(make(ns,false).d39,null);
+ assert.equal(make('conjugaison-defis-academie-03',true).d39,null);
+ for(const bad of ['academy-nal-fiction-v1',old+key,'academy-game04/../x','academy-active-v1\n','academy-game04-'+sourceId.replace(/1/g,'A'),null,{}])assert.throws(()=>normal.d39(bad),/interdite/);
+ assert.equal(data.reads.length,0);assert.equal(data.writes.length,0);assert.equal(normal.d39(key),'D39');assert.equal(normal.d39.setItem,undefined);
+ normal.storage.setItem(key,'D42');assert.equal(data.map.get(old+key),'D39');assert.equal(data.map.get(dest+key),'D42');assert.deepEqual(data.writes,[dest+key]);
+});
+test('D42 : copie D39 exhaustive, y compris programme, rappels, récompenses, historique et état étude',()=>{
+ const {source,target,call}=fixture(sourceId,d35Save()),before=snapshot(source),oldTarget=snapshot(target);
+ const list=transfer.list(k=>source.getItem(k),profiles,39);assert.deepEqual(list,{indexRaw:index,profiles:[legacy,p]});assert.ok(source.reads.every(k=>k===profiles.indexKey));source.reads.length=0;
+ const r=call({sourceVersion:39,jan35,study35});assert.equal(r.profile.name,'Copie Académie 02');
+ assert.deepEqual(JSON.parse(target.map.get(profiles.profileKey(candidate))),d35Save());assert.deepEqual(snapshot(source),before);assert.deepEqual(source.writes,[]);
+ assert.deepEqual(target.writes,[profiles.profileKey(candidate),profiles.indexKey]);assert.equal(target.map.get(profiles.activeKey),'legacy');
+ for(const [k,v] of oldTarget)if(k!==profiles.indexKey)assert.equal(target.map.get(k),v);
+});
+test('D42 : refuse état D39 incomplet ou champs inconnus (y compris états réservés D42), ne modifie aucun espace',()=>{
+ for(const save of [{...d35Save(),study35State:null},{...d35Save(),diagnostic42State:{}},{...d35Save(),contextAssessment42State:{}},{...d35Save(),jan15State:{...d35Save().jan15State,program:{...program,deadline:'2027-02-31'}}}]){
+  const {source,target,call}=fixture(sourceId,save),before=snapshot(source),oldTarget=snapshot(target);
+  assert.throws(()=>call({sourceVersion:39,jan35,study35}));assert.deepEqual(snapshot(target),oldTarget);assert.deepEqual(snapshot(source),before);assert.deepEqual(source.writes,[]);
+ }
 });

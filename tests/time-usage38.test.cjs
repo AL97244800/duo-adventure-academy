@@ -74,3 +74,60 @@ test('UMD sans stockage, ni état externe',()=>{
  assert.equal(b.classify('d38-tra-04','futur simple','recevrez').ok,true);
  assert.deepEqual(Object.keys(b).sort(),['classify','correction','get','lessons','questions','writing']);
 });
+
+test('D42 — relecture indépendante : les 25 couples temps/formes attendus correspondent au contexte et à la référence Académie',()=>{
+ // Matrice des cibles relue contre les consignes, et non dérivée du
+ // corrigé du module ou du catalogue du jeu.
+ const targets={
+  'd38-disc-01':['cueillir|indicatif présent|3'],
+  'd38-disc-02':['tenir|indicatif présent|4'],
+  'd38-disc-03':['voir|passé composé|5'],
+  'd38-disc-04':['recevoir|passé composé|2'],
+  'd38-rel-01':['cueillir|imparfait|2'],
+  'd38-rel-02':['tenir|imparfait|2'],
+  'd38-rel-03':['voir|passé simple|3'],
+  'd38-rel-04':['recevoir|passé simple|5'],
+  'd38-reg-01':['cueillir|passé composé|2','cueillir|passé simple|2'],
+  'd38-reg-02':['tenir|passé composé|3'],
+  'd38-reg-03':['voir|passé simple|4'],
+  'd38-reg-04':['recevoir|passé composé|2'],
+  'd38-ant-01':['cueillir|plus-que-parfait|5'],
+  'd38-ant-02':['tenir|plus-que-parfait|3'],
+  'd38-ant-03':['voir|plus-que-parfait|2'],
+  'd38-ant-04':['recevoir|passé simple|4'],
+  'd38-hyp-01':['cueillir|futur simple|3'],
+  'd38-hyp-02':['tenir|conditionnel présent|5'],
+  'd38-hyp-03':['voir|futur simple|4'],
+  'd38-hyp-04':['recevoir|conditionnel présent|2'],
+  'd38-tra-01':['cueillir|indicatif présent|4'],
+  'd38-tra-02':['tenir|passé simple|3'],
+  'd38-tra-03':['voir|passé composé|5'],
+  'd38-tra-04':['recevoir|futur simple|4']
+ };
+ const ref=require('./fixtures/conjugaison-reference-38.json').forms;
+ assert.deepEqual(B.questions.map(q=>q.id).sort(),Object.keys(targets).sort());
+ let validated=0;
+ for(const [id,cardIds] of Object.entries(targets)){
+  const q=B.get(id),alternatives=B.correction(id).alternatives;
+  assert.deepEqual(alternatives.map(a=>a.cardId).sort(),cardIds.slice().sort(),id);
+  for(const cardId of cardIds){
+   const [verb,tense,person]=cardId.split('|');
+   const subject=['je ','tu ','il ','nous ','vous ','ils '][Number(person)];
+   assert.equal(q.verb,verb,id);
+   assert.ok(ref[cardId].startsWith(subject),id);
+   const form=ref[cardId].slice(subject.length);
+   assert.ok(q.sentence.toLowerCase().includes(subject+'___'),id);
+   assert.equal(B.classify(id,tense,form).ok,true,id);
+   assert.equal(alternatives.find(a=>a.cardId===cardId).form,form,id);
+   validated++;
+  }
+  for(const tense of q.choices.filter(t=>!cardIds.some(cardId=>cardId.split('|')[1]===t))){
+   const [verb,,person]=cardIds[0].split('|');
+   const form=ref[[verb,tense,person].join('|')].replace(/^(je |tu |il |nous |vous |ils |j[’'])/,'');
+   assert.equal(B.classify(id,tense,form).tenseOk,false,id);
+  }
+ }
+ assert.equal(validated,25);
+ assert.doesNotMatch(B.writing.parentRubric[0],/trois événements/);
+ assert.match(B.writing.parentRubric[0],/décor ou l’habitude.*fait antérieur/);
+});

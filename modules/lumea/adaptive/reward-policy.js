@@ -15,10 +15,10 @@
    return {...base};
  }
  function help(history,day,kind){const s=state(history,day);if(!helpNames.includes(kind))throw Error('Aide inconnue');s.help=helpNames[Math.max(helpNames.indexOf(s.help),helpNames.indexOf(kind))];return s}
- function answer({history={},day,correct,assisted=false}){
+ function answer({history={},day,correct,assisted=false,autoExplain=true}){
    const s=state(history,day);
-   if(typeof correct!=='boolean'||typeof assisted!=='boolean')throw Error('Réponse invalide');
-   if(!correct){s.misses=Math.min(3,s.misses+1);if(s.misses>=3)s.help='explanation';return {state:s,points:0,coins:0,autonomous:false,tier:'error'};}
+   if(typeof correct!=='boolean'||typeof assisted!=='boolean'||typeof autoExplain!=='boolean')throw Error('Réponse invalide');
+   if(!correct){s.misses=Math.min(3,s.misses+1);if(autoExplain&&s.misses>=3)s.help='explanation';return {state:s,points:0,coins:0,autonomous:false,tier:'error'};}
    if(assisted&&s.help==='none'&&s.misses===0)s.help='hint';
    const tier=s.help==='explanation'?'correction':s.help==='hint'?'hint':s.misses===0?'first':s.misses===1?'second':s.misses===2?'third':'correction';
    const [points,coins]=levels[tier],deltaPoints=Math.max(0,points-s.points),deltaCoins=Math.max(0,coins-s.coins);

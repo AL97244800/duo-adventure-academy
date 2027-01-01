@@ -44,7 +44,7 @@
   id:'d38-ecriture-01',title:'Le message de la forêt',
   prompt:'Sur papier, écris quatre à six phrases d’une aventure : décris le décor ou une habitude à l’imparfait, raconte une action au passé simple dans ce récit, puis précise un fait qui s’était produit auparavant au plus-que-parfait. Dans une dernière phrase, fais annoncer un projet au futur simple par Noki ou imaginer une possibilité au conditionnel présent. Emploie au moins deux des quatre verbes cueillir, tenir, voir, recevoir. Relis et entoure les verbes.',
   parentRubric:Object.freeze([
-   'Les événements sont compréhensibles et le lecteur peut remettre les trois événements passés dans l’ordre.',
+   'Le décor ou l’habitude est compréhensible ; le lecteur distingue l’action racontée du fait antérieur et peut les remettre dans l’ordre.',
    'Les temps sont choisis selon leur fonction dans le récit et le projet ou l’hypothèse exprimés.',
    'Les formes verbales respectent la personne, la terminaison et les accents ; l’auxiliaire est correctement conjugué.',
    'Inviter l’enfant à expliquer un choix de temps, puis lui proposer une reformulation si nécessaire.'

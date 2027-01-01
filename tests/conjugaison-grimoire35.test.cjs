@@ -96,3 +96,23 @@ test('D35 : les 28 indices pour retrouver l’infinitif sont distincts et ne ré
  }
  assert.equal(exposed.length,28);assert.ok(exposed.every(id=>id.includes('|infinitif présent|')));
 });
+
+test('D42 — les 196 lignes et exemples prioritaires reprennent les formes de la référence grammaticale indépendante',()=>{
+ const ref=require('./fixtures/conjugaison-reference-38.json').forms;
+ let count=0;
+ for(const verb of ['cueillir','tenir','voir','recevoir']){
+  const ids=Object.keys(ref).filter(id=>id.startsWith(verb+'|'));
+  assert.equal(ids.length,49);
+  for(const id of ids){
+   const row=grimoire.card(id),expected=ref[id];
+   assert.equal(row.answer,expected,id);
+   assert.equal(row.segments.map(s=>s.text).join(''),expected,id);
+   // Exacte forme lexicale dans une phrase, avec limites de mots et casse
+   // seulement neutralisée (pour l'impératif en début de réplique).
+   const escaped=expected.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+   assert.match(row.example,new RegExp('(^|[^\\p{L}\\p{M}])'+escaped+'(?=$|[^\\p{L}\\p{M}])','iu'),id);
+   count++;
+  }
+ }
+ assert.equal(count,196);
+});

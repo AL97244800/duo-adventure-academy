@@ -1,4 +1,4 @@
-/* Copie locale volontaire D32 -> D33/D35/D39, D33 -> D35/D39 ou D35 -> D39. Aucun accès au navigateur dans ce module.
+/* Copie locale volontaire D32 -> D33/D35/D39, D33 -> D35/D39 ou D35 -> D39/D42, D39 -> D42. Aucun accès au navigateur dans ce module.
  * Seuls les générateurs concernés fournissent des lecteurs en lecture seule.
  * Pas de mutation du profil source, pas de fusion entre aventures existantes.
  */
@@ -14,8 +14,8 @@
  const rawOk=raw=>typeof raw==='string'&&raw.length>0&&raw.length<=MAX_RAW;
  const fail=message=>{throw Error(message)};
  const sameJson=(a,b)=>a===b||(Array.isArray(a)&&Array.isArray(b)&&a.length===b.length&&a.every((x,i)=>sameJson(x,b[i])))||(obj(a)&&obj(b)&&Object.keys(a).length===Object.keys(b).length&&Object.keys(a).every(k=>own(b,k)&&sameJson(a[k],b[k])));
- const sourceLabel=v=>v===35?'de l’Académie 01':v===33?'des défis':'du 15 janvier';
- const sourceSupported=v=>[32,33,35].includes(v);
+ const sourceLabel=v=>v===39?'de l’Académie 02':v===35?'de l’Académie 01':v===33?'des défis':'du 15 janvier';
+ const sourceSupported=v=>[32,33,35,39].includes(v);
  const parse=(raw,label)=>{if(!rawOk(raw))fail(label+' absente ou trop volumineuse.');try{return JSON.parse(raw)}catch(e){fail(label+' illisible.')}};
  const strings=a=>Array.isArray(a)&&a.length<=MAX_HISTORY*3&&new Set(a).size===a.length&&a.every(safeKey);
  const numberMap=o=>obj(o)&&Object.keys(o).length<=MAX_HISTORY&&Object.entries(o).every(([k,v])=>safeKey(k)&&nonneg(v));
@@ -58,11 +58,11 @@
   const label=sourceLabel(sourceVersion);
   const v=parse(raw,'Sauvegarde '+label);
   const required=['schema','difficulty','world','money','ore','art','forged','owned','weapon','climb','credited','rewards','level','history','jan15State'];
-  if(!obj(v)||v.schema!==2||required.some(k=>!own(v,k))||Object.keys(v).some(k=>!required.includes(k)&&!(sourceVersion===35&&k==='study35State'))||!approvedNames.includes(v.difficulty)||!nonneg(v.money)||!numberMap(v.ore)||!numberMap(v.art)||![v.forged,v.owned,v.credited].every(strings)||!Array.isArray(v.rewards)||v.rewards.length>MAX_HISTORY*3||new Set(v.rewards).size!==v.rewards.length||v.rewards.some(x=>typeof x==='string'?!safeKey(x):![3,5,9].includes(x))||!(v.weapon===null||safeKey(v.weapon))||typeof v.climb!=='boolean'||!historyOk(v.history,sourceVersion)||!Number.isInteger(v.level)||v.level<0||v.level>=10)fail('Progression '+label+' invalide ou incomplète.');
+  if(!obj(v)||v.schema!==2||required.some(k=>!own(v,k))||Object.keys(v).some(k=>!required.includes(k)&&!(sourceVersion>=35&&k==='study35State'))||!approvedNames.includes(v.difficulty)||!nonneg(v.money)||!numberMap(v.ore)||!numberMap(v.art)||![v.forged,v.owned,v.credited].every(strings)||!Array.isArray(v.rewards)||v.rewards.length>MAX_HISTORY*3||new Set(v.rewards).size!==v.rewards.length||v.rewards.some(x=>typeof x==='string'?!safeKey(x):![3,5,9].includes(x))||!(v.weapon===null||safeKey(v.weapon))||typeof v.climb!=='boolean'||!historyOk(v.history,sourceVersion)||!Number.isInteger(v.level)||v.level<0||v.level>=10)fail('Progression '+label+' invalide ou incomplète.');
   if(v.world!==null&&!saves.validWorld(v.world,v.level))fail('Position '+label+' incompatible : aucune copie effectuée.');
   const j=v.jan15State;
   if(sourceVersion>=33){
-   const jan=sourceVersion===35?jan35:jan33;
+   const jan=sourceVersion>=35?jan35:jan33;
    // A D33 profile copied from D32 but not yet selected may legitimately
    // lack the optional program. D33 already restores the default in that case.
    // If present, an invalid program is refused rather than silently replaced.
@@ -72,7 +72,7 @@
       !Array.isArray(j.seen)||j.seen.length>jan.cardCount||JSON.stringify(jan.cleanSeen(j.seen))!==JSON.stringify(j.seen)||
       own(j,'program')&&!jan.validateProgram(j.program))fail('Bilan '+label+' invalide ou incomplet.');
   }else if(!obj(j)||Object.keys(j).length!==2||!Array.isArray(j.events)||j.events.length>1024||!Array.isArray(j.seen)||j.seen.length>196||new Set(j.seen).size!==j.seen.length||!j.seen.every(janId)||!jan32||JSON.stringify(jan32.clean(j.events))!==JSON.stringify(j.events))fail('Bilan '+label+' invalide ou incomplet.');
-  if(sourceVersion===35){
+  if(sourceVersion>=35){
    // La copie D32/D33 non encore ouverte dans D35 peut ne pas avoir d'état
    // de mémorisation. En revanche un état présent doit être conservable au
    // complet ; jamais de nettoyage silencieux des données source.
@@ -107,7 +107,7 @@
   if(destination.profiles.length>=MAX_PROFILES)fail('Trop d’aventures dans cette édition.');
   const active=target.getItem(profiles.activeKey);
   const id=profiles.allocateId(target,targetIndexRaw,randomUUID);
-  const profile={id,name:sourceVersion===35?'Copie Académie 01':sourceVersion===33?'Copie Défis 01':'Copie du 15 janvier',avatar:chosen.avatar};
+  const profile={id,name:sourceVersion===39?'Copie Académie 02':sourceVersion===35?'Copie Académie 01':sourceVersion===33?'Copie Défis 01':'Copie du 15 janvier',avatar:chosen.avatar};
   profiles.assertProfileCurrent(read,sourceToken);
   profiles.assertAvailable(target,id,targetIndexRaw);
   if(target.getItem(profiles.activeKey)!==active)fail('Profil des défis modifié : recharge le jeu.');
