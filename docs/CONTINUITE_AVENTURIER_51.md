@@ -15,3 +15,6 @@ La migration de métadonnées D45 v3 reste son pilote distinct. Le catalogue acc
 
 ## Limites
 L'origine de confiance reste commune sur GitHub Pages et le navigateur peut purger l'espace local ; le catalogue et l'archive ne sont pas un système de synchronisation distante ni une authentification parentale. Web Locks/IndexedDB et récupération PWA/Safari/iPhone physiques à vérifier. Limite de quota : refus, aucun effacement automatique. Les autres 25 éditions restent accessibles via le gestionnaire historique sans migration dans ce pilote. Le runtime réel, les preuves scolaires et la géométrie doivent être vérifiés avant tout déploiement enfant. Les tests ne prouvent ni apprentissage durable, ni compatibilité physique. Zéro euro et données fictives.
+
+### Convergence rendu D51, candidate interne uniquement
+Le patch `tools/patch-viewport51.cjs` est repris à l’identique de cfed952240e6fbbc2d55a8d792b9530fa6d20d92 (aucun hôte Laboratoire). Il est appliqué au runtime avec métadonnées puis activé par le constructeur autonome. Le reset Canvas D50 demeure. Les tests ciblés vérifient rendu, plein écran natif, rotation, métadonnées et intégrité des sources figées. Validation matériel iOS/Safari/PC et autorisation d’Anthony toujours bloquantes avant publication.

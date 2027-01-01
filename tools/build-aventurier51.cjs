@@ -45,7 +45,7 @@ function renderGame({sourceRoot=ROOT}={}){
  const newStart=`${['modules/saves/continuity43.js','modules/saves/legacy43.js','modules/saves/permanent51.js'].map(p=>lib(p,sourceRoot)).join('\n')}
 <script>
 (async()=>{try{${routeGuard}
-window.__ACADEMY_MENU44__=true;window.__ACADEMY_CORRECTION47__=true;window.__ACADEMY_WORKSPACE49__=true;window.__ACADEMY_PERMANENT51_EDITION__='aventurier51';window.__ACADEMY_SAVE_META51__=true;
+window.__ACADEMY_VIEWPORT51__=true;window.__ACADEMY_MENU44__=true;window.__ACADEMY_CORRECTION47__=true;window.__ACADEMY_WORKSPACE49__=true;window.__ACADEMY_PERMANENT51_EDITION__='aventurier51';window.__ACADEMY_SAVE_META51__=true;
 ${depsCode}
 await permanent.exclusive(window.localStorage,navigator.locks,async permanentSession=>{
  const info=permanentSession.summary(),selected=info.profiles.find(p=>p.active);
