@@ -96,7 +96,7 @@ function build({legacy,continuity,touch,validateMetadata=null}={}){
      if(!rows.some(p=>p.id===draft.records[ACTIVE]))fail('Profil actif absent ; original conservé.');
      current();
      try{native.setItem(KEY,next);}catch(e){try{if(native.getItem(KEY)!==raw)poisoned=true}catch{poisoned=true}throw e;}
-     if(native.getItem(KEY)!==next){poisoned=true;fail('Écriture permanente non confirmée.','WRITE_CONFLICT');}
+     try{if(native.getItem(KEY)!==next)fail('Écriture permanente non confirmée.','WRITE_CONFLICT');}catch(e){poisoned=true;fail('Issue de l’écriture permanente incertaine ; recharge pour vérifier, aucun nouvel enregistrement.','WRITE_CONFLICT');}
      raw=next;catalog=draft;
     }
     return result;
@@ -116,7 +116,7 @@ function build({legacy,continuity,touch,validateMetadata=null}={}){
   function install(selection){
    current();const proof=verified.get(selection);if(!proof)fail('Archive locale vérifiée requise ; fichier ou test refusé.');
    const id=selection.id,old=Object.entries(catalog.adoptions).find(([,a])=>a.sourceId===proof.prefs.profile.id);
-   if(old){if(old[0]!==id)fail('Une copie permanente de cette partie existe déjà ; aucune fusion.');return {id,status:'already-installed',active:catalog.records[ACTIVE]===id};}
+   if(old){if(old[0]!==id)fail('Une copie permanente de cette partie existe déjà ; aucune fusion.');const exists=summary().profiles.some(p=>p.id===id&&p.hasSave);return {id,status:exists?'already-installed':'retained-archive',active:exists&&catalog.records[ACTIVE]===id};}
    return atomic(()=>{
     const rows=own(draft.records,INDEX)?json(draft.records[INDEX],60000):[];
     if(rows.length>=maxProfiles||rows.some(p=>p.id===id)||own(draft.records,gameKey(id))||own(draft.records,gameKey(id)+'-backup'))fail('Identifiant permanent déjà utilisé ; aucun écrasement.');
@@ -131,7 +131,7 @@ function build({legacy,continuity,touch,validateMetadata=null}={}){
     return {id,status:'installed',active:draft.records[ACTIVE]===id};
    });
   }
-  function select(id){current();if(!summary().profiles.some(p=>p.id===id))fail('Partie permanente non reconnue.');storage.setItem(ACTIVE,id);}
+  function select(id){current();const p=summary().profiles.find(p=>p.id===id);if(!p||!p.hasSave&&own(catalog.adoptions,id))fail('Partie permanente non disponible ; archive conservée.');storage.setItem(ACTIVE,id);}
   return Object.freeze({storage,summary,install,select});
  }
  async function exclusive(native,locks,task){
