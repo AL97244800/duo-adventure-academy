@@ -2067,7 +2067,7 @@ function correction47Mask(){
 function correction47SimilarButton(){
  const state=correction47Attempt;
  if(!correction47Eligible()||!janPractice()||!state?.revealed||state.id!==schoolCard.id||!schoolDone)return;
- const sourceId=state.id,candidate=remediation47.similar({cardId:sourceId,program:janProgram,exclude:janSession});
+ const sourceId=state.id,exclude=[...new Set([...janSession,...study35.recentIds({state:study35State,now:Date.now()})])],candidate=remediation47.similar({cardId:sourceId,program:janProgram,exclude});
  if(!candidate)return;
  $('#schoolFeedback').append(correction47Button('correction47Similar','Essayer une forme similaire (guidée)',()=>{
   if(!correction47Eligible()||!schoolDone||correction47Attempt?.id!==sourceId||!janPractice()||storageConflict||recoveryRequired)return;
