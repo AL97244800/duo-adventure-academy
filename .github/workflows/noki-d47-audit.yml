@@ -1,0 +1,12 @@
+name: D47 independent didactic audit
+on:
+  push:
+    branches: [noki-d47-audit]
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: node --test tests/d47-didactic-audit.test.cjs tests/conjugaison-reference-38.test.cjs
