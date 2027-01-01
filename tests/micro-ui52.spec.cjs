@@ -17,14 +17,18 @@ async function open(page){
 }
 async function prove(page,p){expect(p.errors).toEqual([]);expect(p.network).toEqual([]);expect(await page.evaluate(s=>Object.keys(s).every(k=>localStorage.getItem(k)===s[k]),sentinels)).toBe(true)}
 async function wrong(page){await page.locator('#schoolAnswer').fill('zzzz');await page.locator('#schoolValidate').click();await expect(page.locator('#schoolFeedback')).toContainText('Pas encore');}
-for(const [width,height,touch] of [[1365,632,false],[390,844,true]])test('D52 aide et changement de méthode '+width+'×'+height,async({browser})=>{
+for(const [width,height,touch] of [[1365,632,false],[390,844,true],[844,390,true]])test('D52 aide et changement de méthode '+width+'×'+height,async({browser},info)=>{
  const cx=await browser.newContext({viewport:{width,height},hasTouch:touch,isMobile:touch,deviceScaleFactor:1}),page=await cx.newPage(),p=await open(page);
  const first=await card(page),before=await read(page);expect(first).toMatch(/^(tenir|voir)\|/);
  await wrong(page);await wrong(page);await expect(page.locator('#micro52Guide')).toContainText('Changer de méthode');await expect(page.locator('#micro52Guide')).toBeFocused();await expect(page.locator('#schoolValidate')).toHaveText('Réessayer sans nouvel indice');
  const errors=await read(page);expect(errors.jan15State.events).toHaveLength(before.jan15State.events.length+2);expect(errors.money).toBe(before.money);
  await page.locator('#micro52Guide').click();await expect(page.locator('#micro52GuidePanel')).toBeVisible();await expect(page.locator('#micro52GuidePanel')).toContainText('Mini-défi guidé');
+ await expect(page.locator('#micro52GuidePanel h3')).toBeFocused();await expect(page.locator('#micro52GuidePanel h3')).toBeInViewport({ratio:.9});await expect(page.locator('#micro52ReturnAnswer')).toBeInViewport({ratio:.9});
+ await page.screenshot({path:info.outputPath('guide.png')});
+ const hit=await page.locator('#micro52ReturnAnswer').evaluate(el=>{const b=el.getBoundingClientRect();return b.height>=44&&el.contains(document.elementFromPoint(b.x+b.width/2,b.y+b.height/2));});expect(hit).toBe(true);
+ await page.locator('#micro52ReturnAnswer').click();await expect(page.locator('#schoolAnswer')).toBeFocused();await expect(page.locator('#schoolAnswer')).toBeInViewport({ratio:.9});await page.screenshot({path:info.outputPath('return.png')});
  const afterGuide=await read(page);expect(afterGuide.jan15State.events).toEqual(errors.jan15State.events);expect(afterGuide.money).toBe(errors.money);
- await page.locator('#micro52Guide').click();await expect(page.locator('#micro52GuidePanel')).toContainText('Assembler');
+ await page.locator('#micro52Guide').click();await expect(page.locator('#micro52GuidePanel')).toContainText('Assembler');await expect(page.locator('#micro52GuidePanel h3')).toBeInViewport({ratio:.9});await page.locator('#micro52ReturnAnswer').click();
  await page.locator('#schoolAnswer').fill(await answer(page,first));await page.locator('#schoolValidate').click();await expect(page.locator('#schoolFeedback')).toContainText('Réussite accompagnée');
  const corrected=await read(page);expect(corrected.jan15State.events.at(-1).outcome).toBe('assisted');expect(corrected.history[first].independent).not.toBe(true);
  await page.locator('#schoolValidate').click();const second=await card(page);expect(second).not.toBe(first);

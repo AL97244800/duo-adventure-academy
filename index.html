@@ -830,6 +830,8 @@ function micro52Guide(){
  $('#plumeLesson').hidden=true;$('#plumeLesson').replaceChildren();const feedback=$('#schoolFeedback');feedback.replaceChildren();
  const panel=document.createElement('div');panel.id='micro52GuidePanel';panel.style.cssText='display:grid;gap:6px';const add=(tag,text)=>{if(typeof text!=='string'||!text)return;const x=document.createElement(tag);x.textContent=text;panel.append(x)};
  add('h3','Mini-défi guidé · ' + (method==='worked'?'Observer':method==='assembly'?'Assembler':method==='transform'?'Transformer':'Corriger'));
+ const returnButton=micro52Button('micro52ReturnAnswer','Répondre · retour au champ',()=>{if(!micro52Active()||schoolCard.id!==id)return;const field=$('#schoolAnswer');field.focus({preventScroll:true});field.scrollIntoView({block:'center',inline:'nearest',behavior:'auto'});});
+ returnButton.style.justifySelf='start';panel.append(returnButton);
  add('p',activity.consigne);
  if(activity.example){add('p',activity.example.label);add('strong',activity.example.answer);add('p',activity.example.operation)}
  if(activity.fault)add('strong','À corriger : '+activity.fault);
@@ -841,7 +843,7 @@ function micro52Guide(){
   tiles.append(micro52Button('micro52ClearTiles','Recommencer l’assemblage',()=>{if(!micro52Active()||schoolCard.id!==id)return;input.value='';buttons.forEach(b=>b.disabled=false);caret=[0,0];}));panel.append(tiles);
  }
  add('p','Écris ensuite la forme demandée (tu peux modifier ta réponse). Cet essai est accompagné ; il ne valide pas à lui seul ton autonomie.');
- feedback.append(panel);micro52Sync();input.focus({preventScroll:true});
+ feedback.append(panel);micro52Sync();const heading=panel.querySelector('h3');correction47Focus(heading);
 }
 
 const janDay=()=>AcademyRemediation.localDay(new Date());
