@@ -38,7 +38,7 @@ for(const [width,height,hasTouch] of [[1365,632,false],[390,844,true],[844,390,t
  console.log('D51 viewport '+width+'x'+height+' '+JSON.stringify({before,after}));
  expect(after.overflow).toBe(false);expect(after.heights.reduce((n,x)=>n+x,0)).toBeLessThan(before.heights.reduce((n,x)=>n+x,0)*.62);
  expect(after.names+after.full).toBeGreaterThan(before.names+before.full);
- if(width===390)expect(after.full).toBeGreaterThanOrEqual(2);
+ if(width===390&&height===844||width===844&&height===390)expect(after.full).toBeGreaterThanOrEqual(2);
  if(width===320)expect(after.names).toBeGreaterThanOrEqual(2);
  const first=b.locator('.card').first();for(const el of await first.locator('.cardactions a,.cardactions summary,.cardactions .comparecheck').all()){const r=await el.boundingBox();expect(r.height).toBeGreaterThanOrEqual(44);expect(r.width).toBeGreaterThanOrEqual(44)}
  const named=b.locator('.card').filter({has:b.getByRole('heading',{name:'Héros fictif <script>',exact:true})});await expect(named.locator('.realm')).toHaveText('Forêt des ruines · niveau 1');await expect(named.locator('.place')).toHaveText('Ruines centrales');await expect(named.locator('.powers')).toContainText('Plume magique');await expect(named.locator('.resourceLine')).toContainText('43 pièces');await expect(named.locator('.resourceLine')).toContainText('7 Fer');await expect(named.locator('.dateLine')).toHaveText('Date inconnue · Durée inconnue');
