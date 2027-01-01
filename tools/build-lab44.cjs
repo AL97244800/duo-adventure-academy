@@ -124,7 +124,7 @@ function hostRuntime(){
   const channel=new MessageChannel();record.port=channel.port1;record.port.onmessage=event=>receive(record,event.data);
   record.frame.contentWindow.postMessage({type:'lab44-init',snapshot:record.snapshot},'*',[channel.port2])
  });
- document.getElementById('reset').onclick=()=>{clear(pending);clear(current);pending=current=null;note.textContent='Session volatile, aucun accès aux aventures.';frame([])};
+ document.getElementById('reset').onclick=()=>{if(!window.confirm('Réinitialiser le Laboratoire ? Toutes les parties fictives de cette séance seront effacées. Les aventures Aventurier restent intactes.'))return;clear(pending);clear(current);pending=current=null;note.textContent='Session volatile, aucun accès aux aventures.';frame([])};
  frame([])
 }
 function renderHost(){
