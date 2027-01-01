@@ -1,0 +1,17 @@
+name: D48 audit UX aides
+on:
+  push:
+    branches: [noki-d48-help-audit]
+jobs:
+  audit48:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: git rev-parse HEAD && sha256sum index.html
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --ignore-scripts --no-audit --no-fund
+      - run: npx playwright install --with-deps chromium
+      - run: npx playwright test tests/help48-audit.spec.cjs --workers=1 --reporter=list
