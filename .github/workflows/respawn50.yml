@@ -1,0 +1,31 @@
+name: D50 respawn status Chrome
+on:
+  push:
+    branches: [noki-d50-respawn]
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - run: git rev-parse HEAD
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --ignore-scripts --no-audit --no-fund --no-package-lock
+      - run: npx playwright install --with-deps chromium firefox
+      - name: Chrome stable
+        run: |
+          if ! command -v google-chrome >/dev/null; then npx playwright install chrome; fi
+          google-chrome --version
+          D50_CHROME_STABLE=1 npx playwright test tests/d50-respawn.spec.cjs --browser=chromium --workers=1
+      - run: npx playwright test tests/d50-respawn.spec.cjs --browser=chromium --workers=1
+      - run: npx playwright test tests/d50-respawn.spec.cjs --browser=firefox --workers=1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: respawn50-proof
+          path: test-results
+          retention-days: 7
