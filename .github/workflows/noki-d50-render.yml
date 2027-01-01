@@ -1,0 +1,25 @@
+name: D50 preuve graphique isolée
+on:
+  push:
+    branches: [noki-d50-render]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --ignore-scripts --no-audit --no-fund
+      - run: npx playwright install --with-deps chromium firefox
+      - run: if command -v google-chrome >/dev/null 2>&1 || command -v google-chrome-stable >/dev/null 2>&1; then echo 'D50_CHROME=1' >> "$GITHUB_ENV"; fi
+      - run: npx playwright test tests/render50-probe.spec.cjs --workers=1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: d50-rendu-diagnostic
+          path: test-results
+          retention-days: 7

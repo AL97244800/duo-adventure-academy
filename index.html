@@ -1631,7 +1631,18 @@ function followMetroVertical(p){
  if(p.y<camY-24||p.y+32>camY+484)camY=goal;else camY+=(goal-camY)*.18;
  camY=cl(camY,Math.min(goal,p.y+32-430),Math.max(goal,p.y-48));camY=cl(camY,b.minY,b.maxY-460);
 }
-function draw(){forestLabels.length=0;const depth=L.branches?.find(b=>P[0].x>=b.base&&P[0].x<b.base+800)?.depth||0;const forestActive=n===0&&!L.shop,bounds=!L.shop&&adventureCameraBounds(n,P[0]);
+// D50 : un rendu ne dépend jamais du bitmap ni de l'état graphique précédent.
+ // reset() efface aussi le chemin, le clipping et toute la pile save/restore.
+ // Sur les moteurs plus anciens, réassigner la largeur identique est le repli
+ // standard qui réinitialise intégralement le contexte sans changer le format.
+ function beginCanvasFrame(ctx,canvas){
+  const w=canvas.width,h=canvas.height;
+  if(typeof ctx.reset==='function')ctx.reset();else canvas.width=w;
+  ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';ctx.beginPath();
+  // Fond opaque de secours, même si une vignette mise en cache est indisponible.
+  ctx.fillStyle='#192e35';ctx.fillRect(0,0,w,h);
+ }
+ function draw(){beginCanvasFrame(g,c);forestLabels.length=0;const depth=L.branches?.find(b=>P[0].x>=b.base&&P[0].x<b.base+800)?.depth||0;const forestActive=n===0&&!L.shop,bounds=!L.shop&&adventureCameraBounds(n,P[0]);
  if(metroActive())followMetroVertical(P[0]);else if(forestActive)followForestVertical(P[0],depth);else{const yGoal=cl(P[0].y-190,0,depth);camY+=(yGoal-camY)*.18;if(!depth)camY=0}
  if(bounds){
   const p=P[0],lead=reduceMotion?0:cl((p.vx||0)*12,-64,64),goal=clampCamera(p.x-387+lead,bounds);
@@ -2878,12 +2889,12 @@ function layoutPortraitDetail(){
 function drawPortraitDetail(){
  if(detailDock.hidden||!detailEnabled||!detailCtx||!P[0]||L.shop||split>0)return;
  const p=P[0],x=cl(p.x+12-cam-120,0,560),y=cl(p.y+15-camY-50,0,360);
- detailCtx.drawImage(c,x,y,240,100,0,0,240,100);
+ beginCanvasFrame(detailCtx,detailCanvas);detailCtx.drawImage(c,x,y,240,100,0,0,240,100);
 }
 detailButton.onclick=()=>{detailEnabled=!detailEnabled;detailButton.textContent=detailEnabled?'Loupe : oui':'Loupe : non';detailButton.setAttribute('aria-pressed',String(detailEnabled));detailCanvas.hidden=!detailEnabled;c.focus({preventScroll:true});};
 // Older engines may lack ResizeObserver; in that case hide the enhancement.
 if(typeof ResizeObserver==='function'){const observer=new ResizeObserver(layoutPortraitDetail);observer.observe(c);observer.observe(root);window.addEventListener('resize',layoutPortraitDetail);layoutPortraitDetail();}
-$('#homeRumble').textContent='Vibrations : '+(rumbleEnabled?'activées':'désactivées');$('#homeRumble').onclick=()=>{rumbleEnabled=!rumbleEnabled;try{localStorage.setItem('pad-rumble',rumbleEnabled?'on':'off')}catch{}$('#homeRumble').textContent='Vibrations : '+(rumbleEnabled?'activées':'désactivées');if(rumbleEnabled)rumble(150,.5,.5)};$('#homeRumbleTest').onclick=()=>{rumble(400,.65,.65);$('#padStatus').textContent=padDevices.some(p=>p.vibrationActuator||p.hapticActuators?.length)?'Signal de vibration envoyé (selon pilote)':'Vibrations non exposées par le navigateur'};let last=0,acc=0;function frame(t){pollPads();if(prologue.isOpen()){last=t;acc=0;if(root.isConnected)requestAnimationFrame(frame);return}updateTutorialHint();acc+=Math.min(100,t-(last||t));last=t;while(acc>=1000/60){if(!homeOpen&&!schoolOpen&&!profileOpen&&!runeOpen&&!switchingProfile)update();acc-=1000/60}draw();drawPortraitDetail();if(root.isConnected)requestAnimationFrame(frame)}requestAnimationFrame(frame);
+$('#homeRumble').textContent='Vibrations : '+(rumbleEnabled?'activées':'désactivées');$('#homeRumble').onclick=()=>{rumbleEnabled=!rumbleEnabled;try{localStorage.setItem('pad-rumble',rumbleEnabled?'on':'off')}catch{}$('#homeRumble').textContent='Vibrations : '+(rumbleEnabled?'activées':'désactivées');if(rumbleEnabled)rumble(150,.5,.5)};$('#homeRumbleTest').onclick=()=>{rumble(400,.65,.65);$('#padStatus').textContent=padDevices.some(p=>p.vibrationActuator||p.hapticActuators?.length)?'Signal de vibration envoyé (selon pilote)':'Vibrations non exposées par le navigateur'};let last=0,acc=0;function frame(t){pollPads();if(prologue.isOpen()||(typeof g.isContextLost==='function'&&g.isContextLost())){last=t;acc=0;if(root.isConnected)requestAnimationFrame(frame);return}updateTutorialHint();acc+=Math.min(100,t-(last||t));last=t;while(acc>=1000/60){if(!homeOpen&&!schoolOpen&&!profileOpen&&!runeOpen&&!switchingProfile)update();acc-=1000/60}draw();drawPortraitDetail();if(root.isConnected)requestAnimationFrame(frame)}requestAnimationFrame(frame);
 })();
 </script>
 </div></body></html>
