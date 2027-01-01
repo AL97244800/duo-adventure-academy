@@ -24,6 +24,7 @@ function validate(m,binding={}){
  const dates=[m.createdAt,m.lastSavedAt,m.lastSessionStartedAt];const b=m.backup;
  if(b!==null){
   if(!exact(b,['snapshotId','savedAt','copiedAt'])||!(b.snapshotId===null||validSnapshotId(b.snapshotId))||!validISO(b.savedAt)||!validISO(b.copiedAt)||b.snapshotId===null&&b.savedAt!==null||b.savedAt!==null&&b.copiedAt!==null&&Date.parse(b.savedAt)>Date.parse(b.copiedAt))return null;
+  if(b.snapshotId!==null){const [id,seq]=b.snapshotId.split(':');if(id!==m.adventureId||Number(seq)>=m.sequence)return null;}
   // Backup may be a different historical device-clock timeline.
   if(b.copiedAt!==null&&(m.clockFloorMs===null||Date.parse(b.copiedAt)>m.clockFloorMs))return null;
  }
@@ -31,10 +32,11 @@ function validate(m,binding={}){
  if(m.createdAt!==null&&m.lastSessionStartedAt!==null&&Date.parse(m.lastSessionStartedAt)>m.clockFloorMs)return null;
  return Object.freeze({...m,backup:b===null?null:Object.freeze({...b})});
 }
-function fromRaw(raw,binding={}){
- if(typeof raw!=='string'||raw.length===0||raw.length>MAX_RAW)return null;
- try{const x=JSON.parse(raw);return x?.schema===2?validate(x.saveMeta51,binding):null}catch{return null}
+function rawState(raw,binding={}){
+ if(typeof raw!=='string'||raw.length===0||raw.length>MAX_RAW)return {present:false,meta:null};
+ try{const x=JSON.parse(raw),present=object(x)&&Object.hasOwn(x,'saveMeta51');return {present,meta:present&&x.schema===2?validate(x.saveMeta51,binding):null};}catch{return {present:false,meta:null}}
 }
+function fromRaw(raw,binding={}){return rawState(raw,binding).meta;}
 // Trusted D43 migration only. Original raw snapshot and source archive retain
 // their old profile/scope bytes; a subsequent destination write may carry the
 // adventure lineage and original known timestamps, never a Lab identity.
@@ -43,10 +45,10 @@ function rebind(meta,from,to){
  const next=validate({...old,profileId:to.profileId,sourceKind:to.sourceKind,edition:to.edition,backup:null},to);
  if(!next)throw Error('Métadonnées de migration incompatibles.');return next;
 }
-function createSession({binding,previous,newAdventure=false,wallNow,monoNow,randomUUID,maxGapMs=1000}={}){
+function createSession({binding,previous,previousFromBackup=false,newAdventure=false,wallNow,monoNow,randomUUID,maxGapMs=1000}={}){
  if(!bindingOK(binding)||typeof wallNow!=='function'||typeof monoNow!=='function'||typeof randomUUID!=='function'||!int(maxGapMs)||maxGapMs<1||maxGapMs>1000)throw Error('Contexte local des métadonnées indisponible.');
  binding={profileId:binding.profileId,sourceKind:binding.sourceKind,edition:binding.edition};
- let last=validate(previous,binding),pending=0,previousFrame=null,activeFrame=false,reservation=null;
+ let last=validate(previous,binding),fromBackup=previousFromBackup===true,pending=0,previousFrame=null,activeFrame=false,reservation=null;
  const makeId=()=>{const id=randomUUID();if(typeof id!=='string'||!UUID.test(id))throw Error('Identifiant de métadonnées invalide.');return id;};
  const adventureId=last?.adventureId||makeId(),sessionId=makeId(),origin=last?.origin||(newAdventure?'new':'legacy');
  let opened;try{opened=wallNow()}catch{opened=null}
@@ -62,12 +64,13 @@ function createSession({binding,previous,newAdventure=false,wallNow,monoNow,rand
  }
  function prepare({previousRaw,backupRaw,rotate,kind='automatic'}={}){
   if(reservation||typeof rotate!=='boolean'||!['automatic','manual'].includes(kind)||![previousRaw,backupRaw].every(x=>x===null||typeof x==='string'&&x.length<=MAX_RAW)||rotate&&previousRaw===null)throw Error('Préparation de sauvegarde non valide.');
-  if(last){const primary=fromRaw(previousRaw,binding),backup=fromRaw(backupRaw,binding);if(!equal(primary,last)&&!equal(backup,last))throw Error('Métadonnées devenues périmées ; recharge le profil.');}
+  const inspected=rawState(fromBackup?backupRaw:previousRaw,binding),actual=inspected.meta;if((inspected.present&&!actual)||(last?!equal(actual,last):inspected.present))throw Error('Métadonnées devenues périmées ; recharge le profil.');
   let ms;try{ms=wallNow()}catch{ms=null}
   const oldFloor=last?.clockFloorMs??null,known=validTime(ms)&&(oldFloor===null||ms>=oldFloor),floor=known?ms:oldFloor,date=known?iso(ms):null;
   const sessionAt=known&&openedAt!==null&&openedAt<=ms?iso(openedAt):null;
   const createdAt=last?last.createdAt:(origin==='new'?date:null);
-  const oldBackupMeta=fromRaw(rotate?previousRaw:backupRaw,binding),backupExists=rotate?previousRaw!==null:backupRaw!==null;
+  const foundBackup=fromRaw(rotate?previousRaw:backupRaw,binding),backupExists=rotate?previousRaw!==null:backupRaw!==null;
+  const sequence=(last?.sequence||0)+1;const oldBackupMeta=foundBackup?.adventureId===adventureId&&foundBackup.sequence<sequence?foundBackup:null;
   let backup=null;
   if(backupExists){const id=oldBackupMeta?snapshotId(oldBackupMeta):null,savedAt=oldBackupMeta?.lastSavedAt??null;
    const copy=rotate?date:id!==null&&last?.backup?.snapshotId===id&&last.backup.savedAt===savedAt?last.backup.copiedAt:null;
@@ -76,13 +79,13 @@ function createSession({binding,previous,newAdventure=false,wallNow,monoNow,rand
    // in the new primary after successful rotation, never as original date.
    backup={snapshotId:id,savedAt,copiedAt};
   }
-  const total=(last?.observedPlayMs||0)+pending,sequence=(last?.sequence||0)+1;
+  const total=(last?.observedPlayMs||0)+pending;
   if(!int(total)||!int(sequence))throw Error('Compteurs de sauvegarde hors limites.');
   const metadata=validate({schema:1,adventureId,...binding,writer:'daa-d51-v1',origin,createdAt,lastSavedAt:date,lastSessionStartedAt:sessionAt,sessionId,observedPlayMs:total,playTimeComplete:origin==='new',saveKind:kind,sequence,clockFloorMs:floor,backup},binding);
   if(!metadata)throw Error('Métadonnées incompatibles ; sauvegarde suspendue.');
   reservation=Object.freeze({metadata,pendingMs:pending});return reservation;
  }
- function commit(ticket){if(ticket!==reservation||!ticket)throw Error('Confirmation de sauvegarde non valide.');last=ticket.metadata;pending-=ticket.pendingMs;reservation=null;return last;}
+ function commit(ticket){if(ticket!==reservation||!ticket)throw Error('Confirmation de sauvegarde non valide.');last=ticket.metadata;fromBackup=false;pending-=ticket.pendingMs;reservation=null;return last;}
  function abort(ticket){if(ticket&&ticket===reservation)reservation=null;}
  return Object.freeze({sample,interrupt,prepare,commit,abort,current:()=>last,pending:()=>pending});
 }

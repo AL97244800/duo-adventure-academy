@@ -212,17 +212,16 @@ function precisePlace(v,saves,edition){
 // ancien JSON, un résultat pédagogique ou une heure locale de lecture ne
 // peuvent jamais devenir une date de sauvegarde reconnue.
 function extractMetadata(v,edition,profileId,helpers={}){
- const none={lastSavedAt:null,playTimeMs:null,observedPlayMs:null};
+ const none={lastSavedAt:null,playTimeMs:null,observedPlayMs:null,createdAt:null,lastSessionStartedAt:null,backupSavedAt:null,backupCopiedAt:null,saveKind:null};
  if(!v||v.schema!==2||!edition||edition.meta51Writer!=='daa-d51-v1'||typeof edition.meta51Edition!=='string'||!edition.meta51Edition||typeof edition.sha!=='string'||!/^[a-f0-9]{40}$/.test(edition.sha)||typeof edition.prefix!=='string'||edition.prefix.includes(':dev:')||typeof helpers.meta51?.validate!=='function')return none;
  const expectedPrefix=edition.meta51Edition==='root'?'':'academy-preview:'+edition.meta51Edition+':play:';if(edition.prefix!==expectedPrefix)return none;
  try{
   const verified=helpers.meta51.validate(v.saveMeta51,{profileId,sourceKind:'play',edition:edition.meta51Edition});
   if(!verified||verified.writer!=='daa-d51-v1'||verified.profileId!==profileId||verified.sourceKind!=='play'||verified.edition!==edition.meta51Edition)return none;
-  const stamp=verified.lastSavedAt;
   // Deux garde-fous supplémentaires à l'affichage, sans inventer d'heure.
-  const date=typeof stamp==='string'&&Number.isFinite(Date.parse(stamp))&&new Date(stamp).toISOString()===stamp?stamp:null;
+  const stamp=value=>typeof value==='string'&&Number.isFinite(Date.parse(value))&&new Date(value).toISOString()===value?value:null;
   const observed=Number.isSafeInteger(verified.observedPlayMs)&&verified.observedPlayMs>=0?verified.observedPlayMs:null;
-  return {lastSavedAt:date,playTimeMs:verified.playTimeComplete===true?observed:null,observedPlayMs:observed};
+  return {lastSavedAt:stamp(verified.lastSavedAt),playTimeMs:verified.playTimeComplete===true?observed:null,observedPlayMs:observed,createdAt:stamp(verified.createdAt),lastSessionStartedAt:stamp(verified.lastSessionStartedAt),backupSavedAt:stamp(verified.backup?.savedAt),backupCopiedAt:stamp(verified.backup?.copiedAt),saveKind:['automatic','manual'].includes(verified.saveKind)?verified.saveKind:null};
  }catch(e){return none}
 }
 function describe(v,legacy,saves,edition,helpers,profileId){

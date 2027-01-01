@@ -58,11 +58,11 @@ test('D51 date connue uniquement dans fixture de futur écrivain, heure françai
  expect(candidate.split(needle).length).toBe(2);
  const fixtureHtml=candidate.replace(needle,needle+' "meta51Writer":"daa-d51-v1","meta51Edition":"'+sheetEdition+'",');
  const values={...fixtures,[ns+'academy-game04-'+id]:JSON.stringify({...save,saveMeta51:metadata(id,'2027-01-03T22:04:00.000Z')}),[ns+'academy-game04-'+other]:JSON.stringify({...save,saveMeta51:metadata(other,'2027-01-02T21:15:00.000Z',{origin:'legacy',createdAt:null,observedPlayMs:720000,playTimeComplete:false})}),['academy-game04']:JSON.stringify({...JSON.parse(fixtures['academy-game04']),saveMeta51:metadata('legacy','2099-12-30T12:00:00.000Z',{edition:'root'})})};
- const proof=await boot(page,fixtureHtml,values);await expect(page.locator('#sort option[value=recent]')).toBeEnabled();await expect(page.locator('#sort')).toHaveValue('edition');
+ const proof=await boot(page,fixtureHtml,values);await expect(page.locator('#sort option[value=recent]')).toBeEnabled();await expect(page.locator('#sort')).toHaveValue('recent');
  const named=page.locator('.card').filter({has:page.getByRole('heading',{name:'Héros fictif <script>',exact:true})});await expect(named.locator('.dateLine')).toContainText('03/01/2027 23:04');await expect(named.locator('.dateLine')).toContainText('2 h 10 min');
- const otherCard=page.locator('.card').filter({has:page.getByRole('heading',{name:'Deuxième aventure fictive',exact:true})});await expect(otherCard.locator('.dateLine')).toContainText('02/01/2027 22:15');await expect(otherCard.locator('.dateLine')).toContainText('Durée inconnue');
- await page.locator('#sort').selectOption('recent');
+ const otherCard=page.locator('.card').filter({has:page.getByRole('heading',{name:'Deuxième aventure fictive',exact:true})});await expect(otherCard.locator('.dateLine')).toContainText('02/01/2027 22:15');await expect(otherCard.locator('.dateLine')).toContainText('12 min mesurées');
+ await expect(page.locator('.card h2').nth(0)).toHaveText('Héros fictif <script>');await page.locator('#sort').selectOption('edition');await expect(page.locator('.card h2').nth(0)).toHaveText('Mon aventure');await page.locator('#sort').selectOption('recent');
  await expect(page.locator('.card h2').nth(0)).toHaveText('Héros fictif <script>');await expect(page.locator('.card h2').nth(1)).toHaveText('Deuxième aventure fictive');await expect(page.locator('.card .dateLine').nth(2)).toContainText('Date inconnue');await expect(page.locator('#results')).not.toContainText('2099-12-30');
- await otherCard.locator('summary').click();await expect(otherCard).toContainText('Temps observé depuis l’instrumentation : 12 min (incomplet)');
+ await otherCard.locator('summary').click();await expect(otherCard).toContainText('Temps observé depuis l’instrumentation : 12 min (incomplet)');await expect(otherCard).toContainText('Première sauvegarde de l’aventure');await expect(otherCard).toContainText('Dernière session commencée');
  await prove(page,proof,values);await ctx.close();
 });
