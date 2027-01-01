@@ -48,3 +48,11 @@ test('Forge garde-fou refus save avant affichage, aucun modèle ni crédit',asyn
  const p=await setup(browser,390,844,true),f=p.frame,before=await read(f);const entry=await forgeEntry(f);await f.locator('#duo11').evaluate(()=>window.__forgeTest.fail(true));await entry.click();await phase(f,'blocked');await expect(f.locator('#recevoir52View')).toContainText('Aucun modèle n’est affiché');await expect(f.locator('.recevoir52-block')).toHaveCount(0);const after=await read(f);expect(after.events).toEqual(before.events);expect(after.money).toBe(before.money);expect(after.history).toEqual(before.history);expect(after.seen).toEqual(before.seen);await f.locator('#recevoir52Exit').click();await prove(p);await p.cx.close();
 });
 test('Forge accessible depuis accueil Académie et retour jeu en une action',async({browser})=>{const p=await setup(browser,390,844,true,true),f=p.frame;await expect(f.locator('#recevoir52FromAcademy')).toBeVisible();await enterForge(f);await f.locator('#recevoir52Exit').click();await expect(f.locator('#schoolPanel')).toBeHidden();await expect(f.locator('#academyHome')).toBeHidden();await expect(f.locator('#duo11>canvas')).toBeVisible();await f.locator('#noki').click();await expect(f.locator('#schoolPanel')).toBeVisible();await prove(p);await p.cx.close()});
+test('Forge saisie avec faible hauteur simulée : champ et validation restent visibles',async({browser},info)=>{
+ const p=await setup(browser,844,390,true),f=p.frame;await enterForge(f);await f.locator('#recevoir52Next').click();await f.locator('#recevoir52Ending-0').click();await f.locator('#recevoir52Next').click();await phase(f,'written');
+ await p.page.setViewportSize({width:844,height:270});await f.locator('#recevoir52Answer').focus();
+ await expect(f.locator('#recevoir52View')).toHaveAttribute('data-compact','true');await expect(f.locator('#recevoir52Answer')).toBeFocused();
+ await hit(f,'#recevoir52Answer');await hit(f,'#recevoir52Validate');
+ await p.page.screenshot({path:info.outputPath('forge-saisie-faible-hauteur.png')});
+ await f.locator('#recevoir52Answer').fill('je recevrai');await f.locator('#recevoir52Validate').click();await phase(f,'result');await expect(f.locator('#recevoir52View')).toContainText('Forme retrouvée après apprentissage');await f.locator('#recevoir52Exit').click();await prove(p);await p.cx.close();
+});
