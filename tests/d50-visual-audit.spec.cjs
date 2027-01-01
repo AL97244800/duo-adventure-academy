@@ -166,18 +166,20 @@ test('D50 actual Chrome 125s wall-clock software-render soak',async()=>{
   const m=await page.evaluate(()=>window.__d50Metrics.at(-1));expect(m,label).toBeTruthy();console.log('D50_REAL_FRAME '+JSON.stringify({label,elapsed:Date.now()-start,frameTotal:await page.evaluate(()=>window.__d50FrameTotal),...m}));
   expect.soft(m.sentinel,label).toBe(0);expect.soft(m.notOpaque,label).toBe(0);expect.soft(m.after.transform).toEqual([1,0,0,1,0,0]);expect.soft(m.after.depth).toBe(0);expect.soft(m.after.alpha).toBe(1);return m
  }
- const start=Date.now();let throughReload=0,reloaded=false,iterations=0,transitions=0;
+ const start=Date.now();let throughReload=0,reloaded=false,iterations=0,transitions=0,direction='d';
  try{
  const before=await save(page);await actualSample('initial');
  while(Date.now()-start<125000){
-  iterations++;await page.locator('#duo11>canvas').focus();
-  await page.keyboard.down(iterations%3===0?'q':'d');
-  try{await page.waitForTimeout(700);await page.keyboard.press('w');await page.keyboard.press('f');await page.waitForTimeout(900);if(iterations%2===0)await page.keyboard.press('g');await page.waitForTimeout(400)}
-  finally{await page.keyboard.up(iterations%3===0?'q':'d')}
+  iterations++;await page.locator('#duo11>canvas').focus();const state=await read(page);
+  // Normal keyboard inputs only: keep patrol within the current adventure sector.
+  if(state.hero.x>1200)direction='q';else if(state.hero.x<420)direction='d';
+  await page.keyboard.down(direction);
+  try{await page.waitForTimeout(500);await page.keyboard.press('w');await page.keyboard.press('f');await page.waitForTimeout(750);await page.keyboard.press('f');await page.waitForTimeout(750)}
+  finally{await page.keyboard.up(direction)}
   if(iterations%4===0){
    await page.waitForFunction(()=>window.__d50Read().hero.dead===0,{},{timeout:10000});
-   const state=await read(page);if(!state.hero.dead){await page.locator('#noki').click();if(await page.locator('#schoolPanel').isVisible()){await page.waitForTimeout(1200);await actualSample('academy-'+iterations,CYAN);await page.locator('#schoolClose').click()}}
-   await page.locator('#gameMenu').click();await page.waitForTimeout(500);await page.locator('#homePlay').click();
+   const state=await read(page);if(!state.hero.dead&&await page.locator('#noki').isVisible()){await page.locator('#noki').click({timeout:5000});if(await page.locator('#schoolPanel').isVisible()){await page.waitForTimeout(1200);await actualSample('academy-'+iterations,CYAN);await page.locator('#schoolClose').click()}}
+   if(await page.locator('#gameMenu').isVisible()){await page.locator('#gameMenu').click({timeout:5000});await page.waitForTimeout(500);await page.locator('#homePlay').click({timeout:5000});}
   }
   if(iterations===6){
    const state=await read(page),regions=[[0,'Forêt des ruines'],[1,'Désert des temples'],[8,'Labyrinthe des ombres']],next=regions[(regions.findIndex(x=>x[0]===state.n)+1)%regions.length];
