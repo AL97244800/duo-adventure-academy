@@ -38,7 +38,8 @@ function bootMeta51(v){
   const edition=!devMode&&window.__ACADEMY_PERMANENT51_EDITION__==='aventurier51'?'aventurier51':isolatedPreview?/^academy-preview:([a-z0-9-]+):(?:play|dev):$/.exec(previewStoragePrefix)?.[1]:'root';
   meta51Binding={profileId:activeProfile,sourceKind:devMode?'test':'play',edition};
   const fresh=!v&&!!profileToken&&profileToken.primaryRaw===null&&profileToken.backupRaw===null&&(activeProfile!=='legacy'||profileToken.legacySchoolRaw===null);
-  meta51Session=AcademySaveMeta51.createSession({binding:meta51Binding,previous:v?.saveMeta51,newAdventure:fresh,wallNow:()=>Date.now(),monoNow:()=>performance.now(),randomUUID:meta51UUID});
+  const chosen=AcademySaveMeta51.validate(v?.saveMeta51,meta51Binding),primary=AcademySaveMeta51.fromRaw(profileToken?.primaryRaw,meta51Binding);if(v&&Object.hasOwn(v,'saveMeta51')&&!chosen)throw Error('Métadonnées antérieures invalides ; originale conservée.');const previousFromBackup=!!chosen&&(!primary||AcademySaveMeta51.snapshotId(primary)!==AcademySaveMeta51.snapshotId(chosen));
+  meta51Session=AcademySaveMeta51.createSession({binding:meta51Binding,previous:v?.saveMeta51,previousFromBackup,newAdventure:fresh,wallNow:()=>Date.now(),monoNow:()=>performance.now(),randomUUID:meta51UUID});
   const m=meta51Session.current();if(m)$('#saveStatus').title=meta51Date(m);else if(v)$('#saveStatus').title='Dernière sauvegarde : date antérieure inconnue';
  }catch(e){meta51Session=null;/* Never prevent restoration of old progress. */}
 }
@@ -51,7 +52,7 @@ function meta51ModeReady(){return saveMeta51Mode&&!!meta51Binding}
 function refreshMeta51Details(){
  const panel=$('#saveMeta51Details');if(!panel||!meta51ModeReady())return;const m=meta51Session?.current(),p=AcademySaveMeta51.display(m||null,meta51Binding);
  let backup=null,copy=null,exists=false;try{const raw=localStorage.getItem(AcademySaves.profileKey(activeProfile)+'-backup');exists=raw!==null;backup=AcademySaveMeta51.fromRaw(raw,meta51Binding);if(backup&&m?.backup?.snapshotId===AcademySaveMeta51.snapshotId(backup)&&m.backup.savedAt===backup.lastSavedAt)copy=AcademySaveMeta51.formatDate(m.backup.copiedAt)}catch{}
- const rows=['Création : '+(p.createdAt||'date inconnue'),'Dernière sauvegarde : '+(p.lastSavedAt||'date inconnue'),'Dernière session : '+(p.lastSessionStartedAt||'date inconnue'),'Temps de jeu : '+(p.playTime||'durée inconnue'),'Sauvegarde de secours : '+(!exists?'aucune':AcademySaveMeta51.formatDate(backup?.lastSavedAt??null)||'date d’origine inconnue'),'Date de copie du secours : '+(copy||'inconnue ou non vérifiable'),'Les dates reflètent l’horloge de cet appareil. Les dates pédagogiques sont distinctes.'];
+ const rows=['Première sauvegarde de l’aventure : '+(p.createdAt||'date inconnue'),'Dernière sauvegarde : '+(p.lastSavedAt||'date inconnue'),'Dernière session : '+(p.lastSessionStartedAt||'date inconnue'),'Temps de jeu : '+(p.playTime||'durée inconnue'),'Sauvegarde de secours : '+(!exists?'aucune':AcademySaveMeta51.formatDate(backup?.lastSavedAt??null)||'date d’origine inconnue'),'Date de copie du secours : '+(copy||'inconnue ou non vérifiable'),'Les dates reflètent l’horloge de cet appareil. Les dates pédagogiques sont distinctes.'];
  panel.replaceChildren(...rows.map(text=>{const el=document.createElement('p');el.textContent=text;el.style.margin='4px 0';return el}));
 }
 `);

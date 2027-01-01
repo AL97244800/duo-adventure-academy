@@ -1,0 +1,21 @@
+name: D51 runtime metadata pilot
+on:
+  push:
+    branches: [noki-d51-runtime-metadata]
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - run: git rev-parse HEAD
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --ignore-scripts --no-audit --no-fund --no-package-lock
+      - run: node --test tests/save-meta51.test.cjs
+      - run: npm test
+      - run: npx playwright install --with-deps chromium
+      - run: npx playwright test tests/save-meta51.spec.cjs --workers=1
