@@ -202,6 +202,41 @@ const editions=Object.freeze([
     "sha": "168bb58576f1047fc7a2c563f6a092ff7b2e8af9"
   },
   {
+    "label": "Jalon 0.6.3",
+    "prefix": "academy-jalon06:",
+    "path": "../test-jalon-06/",
+    "sha": "b4adada9f9d13ecfbc83e4bcf8fcf1010131d0f8",
+    "sourceVersion": "0.6.3"
+  },
+  {
+    "label": "Progression 0.6.5",
+    "prefix": "academy-progression065:",
+    "path": "../test-progression/",
+    "sha": "5ba2f90f0aedd6e1422d8c2bd0c53fa0ec66863c",
+    "sourceVersion": "0.6.5"
+  },
+  {
+    "label": "Progression 0.6.8",
+    "prefix": "academy-progression068:",
+    "path": "../test-progression-068/",
+    "sha": "1d7a1f3f75ef5bffef171ba82966c92fc58fd84e",
+    "sourceVersion": "0.6.8"
+  },
+  {
+    "label": "Joy-Con 0.7a",
+    "prefix": "academy-joycon069:",
+    "path": "../test-joycon/",
+    "sha": "438a526ce5e9f0c9936c74bdd3b1560f2af1f7f8",
+    "sourceVersion": "0.7a"
+  },
+  {
+    "label": "Metroidvania 0.7p",
+    "prefix": "academy-metroidvania07:",
+    "path": "../test-metroidvania-07/",
+    "sha": "c1a04b38168abf4caf5272c42d2fef5b3e3866c8",
+    "sourceVersion": "0.7p"
+  },
+  {
     "label": "Forêt — aperçu 01",
     "prefix": "academy-preview:foret-adulte-01:play:",
     "path": "../test-foret-adulte-01/",
@@ -387,7 +422,7 @@ function describe(v,legacy,saves,edition,helpers){
  if(v.climb)knownPowers.push(powerNames.climb);
  const metro=edition.prefix==='academy-preview:metro31-s3-slice3:play:';
  const progress=levelNames.map((name,i)=>({name,level:i+1,finished:reward.has('cleared:'+i),visited:reward.has('visited:'+i)||v.level===i,
-  unlocked:edition.prefix!==''&&(i===0||(edition.prefix==='academy-preview:metro31-s3-slice3:play:'?i===1&&reward.has('cleared:0')&&owned.has('jump'):reward.has('cleared:'+(i-1))&&owned.has(requirements[i-1])))})).filter(l=>(!metro||l.level<=2)&&(l.finished||l.visited||l.unlocked));
+  unlocked:edition.prefix!==''&&edition.sourceVersion!=='0.6.3'&&(i===0||(edition.prefix==='academy-preview:metro31-s3-slice3:play:'?i===1&&reward.has('cleared:0')&&owned.has('jump'):reward.has('cleared:'+(i-1))&&owned.has(requirements[i-1])))})).filter(l=>(!metro||l.level<=2)&&(l.finished||l.visited||l.unlocked));
  const bosses=[];if(reward.has('forest:donjon:guardian'))bosses.push('Gardien des racines');
  for(const [i,name] of [[3,'Titan de glace'],[5,'Gardien des lianes'],[9,'Seigneur des ombres']])if(!metro&&(reward.has(i)||reward.has('cleared:'+i)))bosses.push(name);
  const questNames={0:'Lys, herboriste',1:'Sahir, cartographe',2:'Neva, archiviste',4:'Mousse, botaniste',6:'Brann, forgeron',7:'Aëla, messagère',8:'Ombrel, veilleur'};

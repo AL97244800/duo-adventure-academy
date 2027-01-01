@@ -1,0 +1,20 @@
+name: D45 inventaire 26 éditions
+on:
+  push:
+    branches: [noki-d45-recovery-26]
+permissions:
+  contents: read
+jobs:
+  recovery26:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: git rev-parse HEAD && sha256sum tools/recovery43.html
+      - run: git fetch --depth=1 origin d2ea7c984ec6fce229b7277bf625d036924b5f5a
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --ignore-scripts --no-audit --no-fund --no-package-lock
+      - run: npx playwright install --with-deps chromium
+      - run: npx playwright test tests/recovery43.spec.cjs tests/recovery45.spec.cjs tests/recovery26.spec.cjs --workers=1 --reporter=list
