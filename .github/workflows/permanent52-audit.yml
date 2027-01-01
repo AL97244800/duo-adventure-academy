@@ -1,0 +1,22 @@
+name: D52 permanent independent
+on:
+  push:
+    branches: [noki-d52-permanent-audit]
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - run: git rev-parse HEAD && git hash-object index.html
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: |
+          npm install --ignore-scripts --no-package-lock --no-audit --no-fund
+          npx playwright install --with-deps chromium
+      - run: npx playwright test tests/permanent52-independent.spec.cjs --workers=1 --grep 'independent permanent recognition' --reporter=list
