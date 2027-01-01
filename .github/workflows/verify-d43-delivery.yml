@@ -15,7 +15,7 @@ jobs:
           python3 - <<'PY'
           import hashlib,urllib.request,concurrent.futures,time
           base = 'https://al97244800.github.io/duo-adventure-academy/'
-          expected = {"":"168bb58576f1047fc7a2c563f6a092ff7b2e8af9","test-foret-adulte-01/":"1e1a01e44156c94af4cf2a3e877faf10b81c7cc2","test-foret-adulte-02/":"21475124b05a4ba7e7a0a8916c8b96ed303321f4","test-foret-adulte-03/":"b637a79a2a9ac7260c5505825bff43659e41fc14","test-foret-adulte-04/":"0b2a544ede2daa76611a5b20ed5a197fff3ba0bc","test-foret-adulte-05/":"b37f9c90c46f45fa25ab17ead52f172c0215c9e1","test-foret-adulte-06/":"8160dfb87142e2754fa21b0839ea84e587dab507","test-foret-adulte-07/":"a1872cd1a67f80bf3297cdf442f3e914ffe144fb","test-foret-adulte-08/":"4288211f4777e78c339ce9d671c677ab2b027cde","test-foret-adulte-09/":"b8a141d5d9c29478691d693c7a40ca4e179d9a2d","test-foret-adulte-10/":"2c9bd1eca791815a8ef77c9534d67d18c2e1dbf6","test-foret-adulte-11/":"0afe908da8110b22ec9046760e765ef35b239e4b","test-foret-adulte-12/":"d8e8cfa053c5b758bcf3c079030698a5eb24a0cb","test-foret-adulte-13/":"e4337966e593494398a8ea7b0d2185a3d98567e0","test-foret-adulte-14/":"c81a3a0f7d963284a24ccb61e25366ebeed36b55","test-conjugaison-15-janvier-01/":"072ea62ac396005f60ed831f05dc20fefb4191ea","test-foret-metroidvania-01/":"1cec9f348d57132e90e0e954809f9574e6290f18","test-conjugaison-defis-01/":"bf83b273ff932e2eef92902a4275676a005667c8","test-academie-conjugaison-01/":"59a87debffaf31b7f0b58f14f2ce0920a58cdc88","test-academie-conjugaison-02/":"780d85f7bd5a449d1aa58f86471ed27858f4b2de","test-academie-conjugaison-03/":"04ef2460051c2e1d53f429480384d24de4eefbd7","aventurier/":"f40076b6a5736fe2cd258f764841dae70d0e6710"}
+          expected = {"":"168bb58576f1047fc7a2c563f6a092ff7b2e8af9","test-foret-adulte-01/":"1e1a01e44156c94af4cf2a3e877faf10b81c7cc2","test-foret-adulte-02/":"21475124b05a4ba7e7a0a8916c8b96ed303321f4","test-foret-adulte-03/":"b637a79a2a9ac7260c5505825bff43659e41fc14","test-foret-adulte-04/":"0b2a544ede2daa76611a5b20ed5a197fff3ba0bc","test-foret-adulte-05/":"b37f9c90c46f45fa25ab17ead52f172c0215c9e1","test-foret-adulte-06/":"8160dfb87142e2754fa21b0839ea84e587dab507","test-foret-adulte-07/":"a1872cd1a67f80bf3297cdf442f3e914ffe144fb","test-foret-adulte-08/":"4288211f4777e78c339ce9d671c677ab2b027cde","test-foret-adulte-09/":"b8a141d5d9c29478691d693c7a40ca4e179d9a2d","test-foret-adulte-10/":"2c9bd1eca791815a8ef77c9534d67d18c2e1dbf6","test-foret-adulte-11/":"0afe908da8110b22ec9046760e765ef35b239e4b","test-foret-adulte-12/":"d8e8cfa053c5b758bcf3c079030698a5eb24a0cb","test-foret-adulte-13/":"e4337966e593494398a8ea7b0d2185a3d98567e0","test-foret-adulte-14/":"c81a3a0f7d963284a24ccb61e25366ebeed36b55","test-conjugaison-15-janvier-01/":"072ea62ac396005f60ed831f05dc20fefb4191ea","test-foret-metroidvania-01/":"1cec9f348d57132e90e0e954809f9574e6290f18","test-conjugaison-defis-01/":"bf83b273ff932e2eef92902a4275676a005667c8","test-academie-conjugaison-01/":"59a87debffaf31b7f0b58f14f2ce0920a58cdc88","test-academie-conjugaison-02/":"780d85f7bd5a449d1aa58f86471ed27858f4b2de","test-academie-conjugaison-03/":"04ef2460051c2e1d53f429480384d24de4eefbd7","aventurier/":"f40076b6a5736fe2cd258f764841dae70d0e6710","laboratoire/":"2ce2e1bbb0c0e2b56bc5ede8f25ef295a530418b","laboratoire/jeu-test.html":"d60bcfdd5b6dfcdaf6226a99bc14fa6872bcc94c"}
           def check(item):
               path,want = item
               with urllib.request.urlopen(base+path,timeout=20) as r:
@@ -23,10 +23,10 @@ jobs:
                   got=hashlib.sha1(f'blob {len(data)}\0'.encode()+data).hexdigest()
                   if r.status!=200 or got!=want: raise RuntimeError(f'{path or "root"}: {r.status} {got} != {want}')
                   return f'{path or "root"} HTTP200 blob {got}'
-          new=[('aventurier/',expected['aventurier/'])]
+          new=[(p,expected[p]) for p in ['aventurier/','laboratoire/','laboratoire/jeu-test.html']]
           for i in range(30):
               try:
-                  print(check(new[0]),flush=True)
+                  for item in new: print(check(item),flush=True)
                   break
               except Exception as e:
                   print('Attente propagation',i+1,str(e),flush=True)
