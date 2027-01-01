@@ -17,7 +17,7 @@ test('D47 independent: an ordinary white exam correction cannot directly yield a
  await expect(page.locator('#schoolQuestion')).toHaveAttribute('data-card-id',id);await expect(page.locator('#reward34Correction')).toBeHidden();
  await page.locator('#schoolAnswer').fill('être tenu');await page.locator('#schoolValidate').click();
  await expect(page.locator('#schoolQuestion')).toContainText('Évaluation blanche terminée');
- await expect(page.locator('#schoolFeedback')).toContainText('avoir tenu');
+ await expect(page.locator('#schoolFeedback')).not.toContainText('avoir tenu');await page.locator('#correction47Exam-0').click();await expect(page.locator('#comparison47ExamPanel')).toContainText('avoir tenu');
  const afterExam=await read(page);expect(afterExam.money).toBe(15);expect(afterExam.jan15State.events.at(-1)).toMatchObject({mode:'exam',outcome:'error'});expect(JSON.stringify(afterExam)).not.toContain('être tenu');
  await page.locator('#study35Activities [data-study35=practice]').click();await page.locator('#schoolAnswer').fill('avoir tenu');await page.locator('#schoolValidate').click();
  const saved=await read(page);console.log('D47_POST_EXAM '+JSON.stringify({money:saved.money,event:saved.jan15State.events.at(-1),history:saved.history[id],exposure:saved.study35State?.cards[id]}));
