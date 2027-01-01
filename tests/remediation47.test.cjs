@@ -136,3 +136,26 @@ test('D48 : règles ciblées pour les erreurs réelles, quatre verbes, temps com
  for(const [cardId,a] of [['tenir|indicatif présent|0','je tiens'],['pouvoir|indicatif présent|0','je puis'],['naître|passé composé|0','je suis née']])assert.equal(api.hint(cardId,a,1),null);
  assert.equal(api.hint(id,'être tenu',3),null);assert.equal(api.hint(id,'',1),null);
 });
+test('D48 : méthodes non personnelles exactes et indices distincts pour le participe passé',()=>{
+ for(const cardId of ['tenir|infinitif passé|0','voir|infinitif passé|0','recevoir|infinitif passé|0','cueillir|infinitif passé|0']){
+  const wrong=byId.get(cardId).a.replace('avoir','être');
+  for(const n of [1,2]){const h=api.hint(cardId,wrong,n);assert.match(h.rule,/à l’infinitif, sans sujet/);assert.doesNotMatch(h.how,/personne demandée|temps et au sujet|conjugue d’abord/i);}
+ }
+ const p=api.hint('tenir|passé composé|0',"j'ai tenir",2);assert.match(p.rule,/radical ten-/);
+ const noAccent=api.hint('recevoir|indicatif présent|3','nous reçevons');assert.match(noAccent.rule,/sans cédille.*n’a pas de marque d’accent/);
+ for(const [cardId,response] of [['tenir|participe passé|0','tenue'],['voir|participe présent|0','???'],['tenir|infinitif présent|0','???']]){
+  for(const n of [1,2]){const h=api.hint(cardId,response,n);assert.doesNotMatch(h.how,/personne demandée|compare les sujets|retrouve sa place/i);noLeak(h,byId.get(cardId));}
+ }
+});
+test('D48 : 2015 autres erreurs de forme plausibles sur toutes les 196 cibles, 4030 guidages sans fuite',()=>{
+ let cases=0,forms=new Set();
+ for(const c of priority){
+  const wrong=new Set([c.a.normalize('NFD').replace(/\p{M}/gu,'').normalize('NFC'),bodyOf(c.a),c.a+'s',c.a.slice(0,-1),c.a+'.',c.a.replace(/(ai|as|a|avons|avez|ont|avais|avait|avions|aviez|avaient|avoir)(?= )/u,'être')]);
+  for(const other of priority.filter(x=>x.verb===c.verb&&x.id!==c.id).slice(0,6))wrong.add(other.a);
+  for(const response of wrong){if(!response||jan.classify(c.id,response).ok)continue;if(api.describe(c.id,response).status!=='error')continue;
+   cases++;forms.add(c.id);const one=api.hint(c.id,response,1),two=api.hint(c.id,response,2);assert.ok(one&&two,c.id);noLeak(one,c);noLeak(two,c);
+   assert.notEqual(verifiedExample(one.example,c),verifiedExample(two.example,c));
+  }
+ }
+ assert.equal(forms.size,196);assert.equal(cases,2015);
+});
