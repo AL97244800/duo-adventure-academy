@@ -537,6 +537,89 @@ body>h2,#keyboardHint{display:none}
 #duo11[data-correction47="true"] #comparison47ExamChoices{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:4px}
 #duo11[data-correction47="true"] #remediation48Panel{border:1px solid #6b9b8e;border-radius:8px;padding:8px;line-height:1.35;background:#18333d}
 #duo11[data-correction47="true"] #remediation48Panel button{min-height:44px;margin:6px 6px 0 0;white-space:normal}
+/* D49: separate activity selection from the answer workspace; no game layout
+ * rules outside the explicitly enabled school dialog. Existing IDs/listeners and
+ * hidden attributes remain authoritative. */
+#duo11 #schoolPanel[data-workspace49="true"]>[hidden],
+#duo11 #schoolPanel[data-workspace49="true"] :is(#workspace49Overview,#workspace49Work,#workspace49Secondary,#workspace49Back,#workspace49Details,#workspace49Concentration,#workspace49HelpLabel,#workspace49HelpPlaceholder,#workspace49ExamProgress)[hidden]{display:none!important}
+#duo11 #schoolPanel[data-workspace49="true"]>section{
+ width:min(1120px,100%);max-width:100%;margin:auto;padding:12px;box-sizing:border-box;overflow:auto;scrollbar-gutter:stable;min-width:0;
+}
+#duo11 #schoolPanel[data-workspace49="true"]>section>.row{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;padding:0 0 8px;border-bottom:1px solid #6c978c;margin-bottom:8px}
+#duo11 #schoolPanel[data-workspace49="true"]>section>.row>b{font-size:clamp(15px,2vw,20px);color:#e9e9c2;line-height:1.2}
+#workspace49HeaderActions{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:5px;max-width:100%;min-width:0}
+#duo11 #schoolPanel[data-workspace49="true"] :is(button,input:not([type=checkbox]),select,summary){max-width:100%;min-height:44px;box-sizing:border-box;touch-action:manipulation;white-space:normal;overflow-wrap:anywhere}
+#duo11 #schoolPanel[data-workspace49="true"] :is(button,input,select,summary):focus-visible{outline:3px solid #ffdc84;outline-offset:2px}
+#workspace49Overview,#workspace49Work,#workspace49Secondary{min-width:0;max-width:100%;box-sizing:border-box}
+#workspace49Overview{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;align-items:start}
+#workspace49Work{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;align-items:start}
+#workspace49Left,#workspace49Right{min-width:0;box-sizing:border-box;padding:10px;border:1px solid #527f82;border-radius:12px;background:#172b3b;overflow-wrap:anywhere}
+#workspace49Left{display:flex;flex-direction:column;align-items:stretch;gap:5px}
+#workspace49Right{background:#1b3440}
+#workspace49HelpLabel,#workspace49DetailsHeading{margin:0 0 6px;font-size:17px;color:#dfeada}
+#workspace49HelpPlaceholder{color:#c3d5d9;margin:4px 0;font-size:14px}
+#workspace49DetailsHeading{padding-bottom:8px;border-bottom:1px solid #6b9785}
+#workspace49Secondary{padding:10px;background:#173541;border:1px solid #6e9382;border-radius:12px;margin:6px 0}
+#duo11 #schoolPanel[data-workspace49="true"] #jan15Extras{width:100%;max-width:100%;max-height:none;overflow:visible;margin:6px 0;box-sizing:border-box}
+#duo11 #schoolPanel[data-workspace49="true"] #schoolQuestion{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:0 0 6px;padding:8px;text-align:left;align-items:start;}
+#duo11 #schoolPanel[data-workspace49="true"] #schoolQuestion>.schoolCue{border-top:0;padding:4px 7px;background:#223b4a;border-radius:7px;min-width:0}
+#duo11 #schoolPanel[data-workspace49="true"] #schoolQuestion>.schoolCue:only-child,#duo11 #schoolPanel[data-workspace49="true"] #schoolQuestion>.schoolInstruction,#duo11 #schoolPanel[data-workspace49="true"] #schoolQuestion>.dictationTitle,#duo11 #schoolPanel[data-workspace49="true"] #schoolQuestion>.dictationHint{grid-column:1/-1}
+#duo11 #schoolPanel[data-workspace49="true"] #schoolQuestion .cueVerb strong{font-size:clamp(22px,3vw,34px)}
+#duo11 #schoolPanel[data-workspace49="true"] #schoolQuestion .cueTense strong,#duo11 #schoolPanel[data-workspace49="true"] #schoolQuestion .cuePerson strong{font-size:clamp(18px,2vw,23px)}
+#duo11 #schoolPanel[data-workspace49="true"] #schoolQuestion small{font-size:11px;line-height:1.25}
+#duo11 #schoolPanel[data-workspace49="true"] #schoolForm{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;margin:4px 0;align-items:stretch}
+#duo11 #schoolPanel[data-workspace49="true"] #schoolAnswer{width:100%;height:auto;min-height:48px;min-width:0;max-width:100%;font-size:18px;background:#132737;color:#f8f6e8;border:1px solid #7fa8aa;border-radius:8px;padding:8px}
+#duo11 #schoolPanel[data-workspace49="true"] #schoolValidate{max-width:none;min-width:44px;min-height:48px;white-space:normal;background:#345f63;border-color:#96c4a4}
+#duo11 #schoolPanel[data-workspace49="true"] #reward34Help{gap:6px;margin:0 0 6px}
+#duo11 #schoolPanel[data-workspace49="true"] #reward34Help button{flex:1 1 144px;min-width:44px;min-height:44px;white-space:normal}
+#duo11 #schoolPanel[data-workspace49="true"] #plumeLessonButton{display:block;width:100%;margin:4px 0}
+#duo11 #schoolPanel[data-workspace49="true"] #plumeLessonButton[hidden]{display:none!important}
+#duo11 #schoolPanel[data-workspace49="true"] #schoolFeedback{margin:8px 0 0;line-height:1.4;overflow-wrap:anywhere}
+#duo11 #schoolPanel[data-workspace49="true"] #schoolFeedback:empty{display:none!important}
+#duo11 #schoolPanel[data-workspace49="true"] #schoolFeedback :is(p,h3){margin:6px 0}
+#duo11 #schoolPanel[data-workspace49="true"] #plumeLesson{margin:6px 0;min-width:0}
+#duo11 #schoolPanel[data-workspace49="true"] #accentToggle{margin:2px 0;align-self:start;min-height:44px}
+#duo11 #schoolPanel[data-workspace49="true"] #accentKeys button{min-width:44px;min-height:44px}
+#duo11 #schoolPanel[data-workspace49="true"][data-workspace49-result="true"] :is(#schoolForm,#accentToggle,#accentKeys,#accentHint){display:none!important}
+#duo11 #schoolPanel[data-workspace49="true"] #context42Panel{width:100%;box-sizing:border-box;margin:0;max-width:850px;justify-self:center}
+#duo11 #schoolPanel[data-workspace49="true"] #context42Panel form{grid-template-columns:minmax(0,1fr);gap:4px}
+#duo11 #schoolPanel[data-workspace49="true"] #context42Panel :is(input,button){min-height:44px}
+#duo11 #schoolPanel[data-workspace49="true"][data-workspace49-focus="true"]>section{background:#1b2f3b;box-shadow:none;border-color:#91aa9e}
+#duo11 #schoolPanel[data-workspace49="true"][data-workspace49-focus="true"] #workspace49HelpPlaceholder{display:none!important}
+@media(min-width:900px) and (min-height:520px){
+ #duo11 #schoolPanel[data-workspace49="true"][data-workspace49-view="question"]>section{display:flex;flex-direction:column;max-height:100%;height:min(740px,100%);overflow:hidden}
+ #duo11 #schoolPanel[data-workspace49="true"][data-workspace49-view="question"]>section>.row{flex:none}
+ #duo11 #schoolPanel[data-workspace49="true"][data-workspace49-view="question"] #workspace49Work{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr);align-items:start;gap:12px;flex:1;min-height:0;overflow:hidden}
+ #duo11 #schoolPanel[data-workspace49="true"][data-workspace49-view="question"] :is(#workspace49Left,#workspace49Right){max-height:100%;overflow:auto;overscroll-behavior:contain}
+ #duo11 #schoolPanel[data-workspace49="true"] #workspace49Right{scrollbar-gutter:stable}
+ #duo11 #schoolPanel[data-workspace49="true"] #study35Activities nav{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #duo11 #schoolPanel[data-workspace49="true"] #context42Panel form{grid-template-columns:minmax(0,1fr) auto;align-items:center}
+ #duo11 #schoolPanel[data-workspace49="true"] #context42Panel form>label,#duo11 #schoolPanel[data-workspace49="true"] #context42Panel form>.context42-accents{grid-column:1/-1}
+}
+@media(max-width:899px){
+ #duo11 #schoolPanel[data-workspace49="true"]>section{padding:8px;width:min(760px,100%);scrollbar-gutter:auto}
+ #workspace49Left,#workspace49Right{padding:7px}
+ #duo11 #schoolPanel[data-workspace49="true"]>section>.row{gap:4px;margin-bottom:5px;padding-bottom:5px}
+ #workspace49HeaderActions{justify-content:flex-start;gap:4px}
+}
+@media(max-width:480px){
+ #workspace49HeaderActions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%}
+ #workspace49HeaderActions>[hidden]{display:none!important}
+ #duo11 #schoolPanel[data-workspace49="true"] #schoolForm{grid-template-columns:minmax(0,1fr)}
+ #duo11 #schoolPanel[data-workspace49="true"] #schoolQuestion{padding:5px;gap:4px}
+ #duo11 #schoolPanel[data-workspace49="true"] #schoolQuestion .cueVerb strong{font-size:24px}
+ #duo11 #schoolPanel[data-workspace49="true"] #schoolQuestion .cueTense strong,#duo11 #schoolPanel[data-workspace49="true"] #schoolQuestion .cuePerson strong{font-size:18px}
+}
+@media(max-height:500px){
+ #duo11 #schoolPanel[data-workspace49="true"]>section{padding:7px}
+ #duo11 #schoolPanel[data-workspace49="true"]>section>.row{gap:3px;padding-bottom:4px;margin-bottom:4px}
+ #duo11 #schoolPanel[data-workspace49="true"] #schoolQuestion>.schoolCue{padding:2px 5px}
+ #duo11 #schoolPanel[data-workspace49="true"] #schoolQuestion .cueVerb strong{font-size:23px}
+ #duo11 #schoolPanel[data-workspace49="true"] #schoolQuestion .cueTense strong,#duo11 #schoolPanel[data-workspace49="true"] #schoolQuestion .cuePerson strong{font-size:17px}
+}
+#duo11[data-dialog-compact="true"] #schoolPanel[data-workspace49="true"][data-workspace49-view="question"]>section{display:block;height:auto;max-height:100%;overflow:auto}
+#duo11[data-dialog-compact="true"] #schoolPanel[data-workspace49="true"][data-workspace49-view="question"] #workspace49Work{grid-template-columns:minmax(0,1fr);display:grid;overflow:visible}
+#duo11[data-dialog-compact="true"] #schoolPanel[data-workspace49="true"] :is(#workspace49Left,#workspace49Right){overflow:visible;max-height:none}
 </style>
 <div class="row" id="gameToolbar"><select id="level"><option value="0">1 · Forêt des ruines</option><option value="1">2 · Désert des temples</option><option value="2">3 · Cavernes de glace</option><option value="3">4 · Titan de glace</option><option value="4">5 · Jungle verticale</option><option value="5">6 · Gardien des lianes</option><option value="6">7 · Volcan des forges</option><option value="7">8 · Archipel céleste</option><option value="8">9 · Labyrinthe des ombres</option><option value="9">10 · Seigneur des ombres</option><option value="11">🛒 · Boutique</option></select><span id="score" title="Cristaux collectés dans ce niveau">💎 0/22</span><button id="noki" aria-label="Défi de français">✦ Noki</button><button id="journal" title="Journal (J)" aria-label="Journal de Noki">📖 Journal</button><button id="inventory" title="Inventaire (I)" aria-label="Inventaire">🎒 Sac</button><button id="worldMap" title="Carte (M)" aria-label="Carte des royaumes">🗺 Carte</button><button id="fitScreen" title="Rétablir l’affichage">⛶</button><button id="runeInteract" hidden>✧ Examiner</button><button id="shop" aria-label="Boutique de Merlin">🛒</button><button id="audio">🔇 Musique</button><button id="profiles">👤 Profils</button><button id="reset" title="Reprendre au départ du niveau" aria-label="Reprendre au départ du niveau">↻</button><small id="saveStatus" role="status" style="color:#a1edbd;font-size:10px">Sauvegarde…</small></div>
 <div class="row"><div class="hud" id="h0">100 / 100 PV · 🪙 5<div class="track"><div style="height:100%;width:100%;background:#65d995"></div></div><div class="track" style="height:4px"><div style="height:100%;width:100%;background:#58cfff"></div></div><small>Épée classique</small></div><span id="pickupFeedback" data-visible="false" aria-hidden="true"></span><span class="pickupAnnouncement" id="pickupAnnouncement" role="status" aria-live="polite"></span></div>
@@ -583,6 +666,7 @@ body>h2,#keyboardHint{display:none}
 <script src="modules/ui/settings44.js"></script>
 <script src="modules/ui/comparison47.js"></script>
 <script src="modules/ui/prologue.js"></script>
+<script src="modules/ui/workspace49.js"></script>
 <script>
 (()=>{
 const devMode=new URLSearchParams(location.search).get('dev')==='1';
@@ -2983,6 +3067,8 @@ function study35Mount(){
 
 if(academy35)study35Mount();
 if(academy42)context42Mount();
+const workspace49Controller=academy42&&window.__ACADEMY_WORKSPACE49__===true?AcademyWorkspace49.mount({panel:$('#schoolPanel'),state:()=>({open:schoolOpen,context:$('#schoolPanel').classList.contains('context42-open'),contextActive:!!context42Queue,mode:study35Mode,jan:janPractice(),exam:!!janExam,hasCard:!!schoolCard,cardId:schoolCard?.id}),goMission:()=>study35Activate('mission'),goOther:()=>$('#schoolBackGrimoire').click()}):null;
+function workspace49Back(){return workspace49Controller?.back()===true;}
 load(restoreAcademy());resumeWorld();difficultySelect.value=difficulty;balance();c.focus();
 const home=document.createElement('div');home.id='academyHome';home.style.cssText='display:none;position:fixed;inset:0;z-index:105;background:linear-gradient(155deg,#102833,#172338 60%,#294b42);color:#fff;overflow:auto;padding:max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom));box-sizing:border-box';home.innerHTML='<section style="max-width:480px;margin:auto;text-align:center;display:grid;gap:10px"><div style="font-size:clamp(23px,5vw,36px);font-weight:bold;color:#f5d28e">DUO ADVENTURE<br>ACADEMY</div><div style="font-size:32px;color:#a8e8d1">✦</div><div id="homeProfile"></div><label for="homeDifficulty">Difficulté de l’aventure</label><select id="homeDifficulty" aria-label="Difficulté" style="font-size:16px;padding:8px"><option value="discovery">Découverte</option><option value="adventure">Aventure</option><option value="expert">Expert</option><option value="legend">Légendaire</option></select><p id="homeDifficultyHint" style="margin:0;color:#c5dbe4"></p><button id="homePlay" style="background:#306b58;color:white;padding:12px">▶ Jouer / Continuer</button><button id="homeProfiles">👤 Profils · Nouvelle aventure</button><button id="homeAudio">🔇 Musique désactivée</button><div id="padStatus" style="font-size:13px;color:#a8e8d1">Appuie sur les boutons des Joy-Con pour les détecter.</div><button id="homeRumble">Vibrations : activées</button><button id="homeRumbleTest">Tester les vibrations</button><button id="homeHelp">📖 Comment jouer</button><div id="homeHelpText" hidden style="text-align:left;background:#243b4b;padding:12px;border-radius:8px"></div><small>Parties enregistrées sur cet appareil · Aucun compte requis</small></section>';root.append(home);if(isolatedPreview){const badge=document.createElement('p');badge.style.cssText='padding:10px;border:1px solid #e8c978;border-radius:8px;color:#ffe4a0;margin:0';badge.textContent='Aperçu adulte expérimental · Forêt des ruines à sept salles. Crée un profil fictif ; ne transfère pas de sauvegarde réelle.';home.querySelector('section').prepend(badge);}
 function syncCompactHUD(){
@@ -3218,7 +3304,7 @@ function menu44Capture(e){
  if(e.key==='Escape'){
   if(e.repeat)return;e.preventDefault();e.stopImmediatePropagation();
   if(profileOpen){if(home44ProfileMode==='manage'){home44ProfileMode='choose';renderProfile44()}else closeProfiles()}
-  else if(schoolOpen)closeSchool44();else backHome44();
+  else if(schoolOpen){if(!workspace49Back())closeSchool44()}else backHome44();
  }else if(e.key==='Tab'){
   const controls=[...scope.querySelectorAll('button,input,select,a[href],summary,textarea')].filter(el=>!el.disabled&&el.tabIndex>=0&&el.getClientRects().length&&getComputedStyle(el).visibility!=='hidden'&&!el.closest('[inert]'));
   if(!controls.length)return;
@@ -3241,7 +3327,7 @@ const prologueButton=document.createElement('button');prologueButton.id='homePro
 const prologue=AcademyPrologue.mount({host:root,getAudio:()=>music?audio:null,getReducedMotion:()=>reduceMotion,onOpen:()=>{if(!homeOpen||schoolOpen||profileOpen||runeOpen)return false;clear();runeOpen=true;home.style.display='none'},onClose:()=>{runeOpen=false;clear();home.style.display='block';prologueButton.focus()}});
 prologueButton.onclick=()=>prologue.open();
 function menuControls(){const panels=Array.from(root.querySelectorAll(janPermanent?'button,select,input,a[href],summary':'button,select,input,a[href]')).filter(e=>!e.disabled&&e.getClientRects().length&&getComputedStyle(e).visibility!=='hidden'&&!e.closest('[inert]'));if(prologue.isOpen())return panels.filter(e=>$('#prologuePanel').contains(e));if(nalPanelVisible())return panels.filter(e=>$('#nalDemoPanel').contains(e));let scope=profileOpen?$('#profilePanel'):schoolOpen?$('#schoolPanel'):homeOpen?home:null;if(runeOpen){if(collectionPanel.style.display==='grid')return panels.filter(e=>collectionPanel.contains(e));const visible=panels.filter(e=>e.closest('[role="dialog"]')||e.closest('[id$="Panel"]'));if(visible.length)return visible}if(scope)return panels.filter(e=>scope.contains(e));return panels.filter(e=>!e.closest('#controls'))}
-function padNavigate(dir,confirm,back){const controls=menuControls();if(!controls.length)return;if(menu44&&(dir||confirm||back)&&controls.includes(document.activeElement))menuFocus=document.activeElement;else if(!controls.includes(menuFocus))menuFocus=controls.includes(document.activeElement)?document.activeElement:controls[0];if(dir){if(menuFocus.matches('input[type=range]')&&(dir==='left'||dir==='right')){const step=Number(menuFocus.step)||1,min=Number(menuFocus.min)||0,max=Number(menuFocus.max)||100;menuFocus.value=cl(Number(menuFocus.value)+(dir==='left'?-step:step),min,max);menuFocus.dispatchEvent(new Event('input',{bubbles:true}));menuFocus.dispatchEvent(new Event('change',{bubbles:true}))}else if(menuFocus.tagName==='SELECT'&&(dir==='left'||dir==='right')){const opts=Array.from(menuFocus.options);let i=menuFocus.selectedIndex+(dir==='left'?-1:1);while(i>=0&&i<opts.length&&opts[i].disabled)i+=dir==='left'?-1:1;if(i>=0&&i<opts.length){menuFocus.selectedIndex=i;menuFocus.dispatchEvent(new Event('change',{bubbles:true}))}}else{const i=controls.indexOf(menuFocus);menuFocus=menu44&&homeOpen&&home44View==='main'&&!profileOpen&&!schoolOpen&&!runeOpen?menu44Direction(controls,menuFocus,dir)||controls[(i+(dir==='up'||dir==='left'?-1:1)+controls.length)%controls.length]:controls[(i+(dir==='up'||dir==='left'?-1:1)+controls.length)%controls.length]}menuFocus.focus({preventScroll:true});menuFocus.scrollIntoView({block:'nearest'});rumble(25,.08,.12)}if(confirm){menuFocus.focus();if(menuFocus.tagName==='SELECT'){const opts=Array.from(menuFocus.options);let i=menuFocus.selectedIndex;for(let j=0;j<opts.length;j++){i=(i+1)%opts.length;if(!opts[i].disabled){menuFocus.selectedIndex=i;menuFocus.dispatchEvent(new Event('change',{bubbles:true}));break}}}else if(menuFocus.tagName!=='INPUT'||nalPanelVisible()&&menuFocus.type==='checkbox')menuFocus.click();rumble(45,.15,.25)}if(back){if(nalPanelVisible())$('#nalDemoClose').click();else if(profileOpen){if(menu44&&home44ProfileMode==='manage'){home44ProfileMode='choose';renderProfile44()}else closeProfiles()}else if(schoolOpen){if(menu44)closeSchool44();else closeSchool()}else if(collectionPanel.style.display==='grid'){if(!(menu44&&typeof settings44!=='undefined'&&settings44?.back()))closeCollection()}else if(runeOpen){const close=controls.find(e=>/fermer|retour|quitter/i.test(e.textContent));if(close)close.click()}else if(homeOpen){if(menu44)backHome44();else closeHome()}else if(L.shop)leave();menuFocus=null}}
+function padNavigate(dir,confirm,back){const controls=menuControls();if(!controls.length)return;if(menu44&&(dir||confirm||back)&&controls.includes(document.activeElement))menuFocus=document.activeElement;else if(!controls.includes(menuFocus))menuFocus=controls.includes(document.activeElement)?document.activeElement:controls[0];if(dir){if(menuFocus.matches('input[type=range]')&&(dir==='left'||dir==='right')){const step=Number(menuFocus.step)||1,min=Number(menuFocus.min)||0,max=Number(menuFocus.max)||100;menuFocus.value=cl(Number(menuFocus.value)+(dir==='left'?-step:step),min,max);menuFocus.dispatchEvent(new Event('input',{bubbles:true}));menuFocus.dispatchEvent(new Event('change',{bubbles:true}))}else if(menuFocus.tagName==='SELECT'&&(dir==='left'||dir==='right')){const opts=Array.from(menuFocus.options);let i=menuFocus.selectedIndex+(dir==='left'?-1:1);while(i>=0&&i<opts.length&&opts[i].disabled)i+=dir==='left'?-1:1;if(i>=0&&i<opts.length){menuFocus.selectedIndex=i;menuFocus.dispatchEvent(new Event('change',{bubbles:true}))}}else{const i=controls.indexOf(menuFocus);menuFocus=menu44&&homeOpen&&home44View==='main'&&!profileOpen&&!schoolOpen&&!runeOpen?menu44Direction(controls,menuFocus,dir)||controls[(i+(dir==='up'||dir==='left'?-1:1)+controls.length)%controls.length]:controls[(i+(dir==='up'||dir==='left'?-1:1)+controls.length)%controls.length]}menuFocus.focus({preventScroll:true});menuFocus.scrollIntoView({block:'nearest'});rumble(25,.08,.12)}if(confirm){menuFocus.focus();if(menuFocus.tagName==='SELECT'){const opts=Array.from(menuFocus.options);let i=menuFocus.selectedIndex;for(let j=0;j<opts.length;j++){i=(i+1)%opts.length;if(!opts[i].disabled){menuFocus.selectedIndex=i;menuFocus.dispatchEvent(new Event('change',{bubbles:true}));break}}}else if(menuFocus.tagName!=='INPUT'||nalPanelVisible()&&menuFocus.type==='checkbox')menuFocus.click();rumble(45,.15,.25)}if(back){if(nalPanelVisible())$('#nalDemoClose').click();else if(profileOpen){if(menu44&&home44ProfileMode==='manage'){home44ProfileMode='choose';renderProfile44()}else closeProfiles()}else if(schoolOpen){if(!workspace49Back()){if(menu44)closeSchool44();else closeSchool()}}else if(collectionPanel.style.display==='grid'){if(!(menu44&&typeof settings44!=='undefined'&&settings44?.back()))closeCollection()}else if(runeOpen){const close=controls.find(e=>/fermer|retour|quitter/i.test(e.textContent));if(close)close.click()}else if(homeOpen){if(menu44)backHome44();else closeHome()}else if(L.shop)leave();menuFocus=null}}
 
 const padButton=(p,i)=>!!p?.buttons?.[i]?.pressed;
 function pollPads(){

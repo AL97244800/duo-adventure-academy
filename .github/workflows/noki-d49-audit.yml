@@ -1,4 +1,4 @@
-name: D49 independent Academy baseline
+name: D49 independent Academy candidate
 on:
   push:
     branches: [noki-d49-audit]
