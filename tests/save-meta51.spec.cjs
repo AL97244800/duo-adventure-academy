@@ -86,3 +86,31 @@ test('D51 fermeture normale de page : observer le véritable pagehide avant de r
  const state=await ctx.storageState(),entry=state.origins.flatMap(origin=>origin.localStorage).find(x=>x.name===key);expect(entry).toBeTruthy();
  const after=JSON.parse(entry.value);expect(after.saveMeta51.adventureId).toBe(before.saveMeta51.adventureId);expect(after.saveMeta51.sequence).toBeGreaterThan(before.saveMeta51.sequence);expect(after.saveMeta51.lastSavedAt>=before.saveMeta51.lastSavedAt).toBe(true);expect(after.saveMeta51.observedPlayMs).toBeGreaterThanOrEqual(before.saveMeta51.observedPlayMs);expect(after.history).toEqual(before.history);
 });
+test('D51 fermeture et relance du navigateur Chromium sur le meme disque sans export ni reimport',async({baseURL,playwright})=>{
+ test.setTimeout(90000);
+ const fs=require('node:fs/promises'),os=require('node:os'),path=require('node:path');
+ const dir=await fs.mkdtemp(path.join(os.tmpdir(),'daa51-fictive-'));
+ let ctx;
+ try{
+  ctx=await playwright.chromium.launchPersistentContext(dir,{headless:true,baseURL,timezoneId:'Europe/Paris',locale:'fr-FR'});
+  const p=ctx.pages()[0],proof=await boot(p);
+  await p.locator('#homePlay').click();await p.clock.runFor(600);
+  await p.locator('#noki').click();await p.locator('#study35Activities [data-study35=practice]').click();
+  const answer=await p.evaluate(()=>AcademySchool.cards.find(c=>c.id===document.querySelector('#schoolQuestion').dataset.cardId).a);
+  await p.locator('#schoolAnswer').fill(answer);await p.locator('#schoolValidate').click();await expect(p.locator('#schoolFeedback')).toContainText('Bravo');
+  await p.locator('#schoolClose').click();await pause(p);const before=await manual(p);
+  expect(before.saveMeta51.observedPlayMs).toBeGreaterThan(0);expect(before.jan15State.events.at(-1).outcome).toBe('autonomous');
+  await check(p,proof);await ctx.close();ctx=null;
+  ctx=await playwright.chromium.launchPersistentContext(dir,{headless:true,baseURL,timezoneId:'Europe/Paris',locale:'fr-FR'});
+  const q=ctx.pages()[0],proof2=await boot(q);
+  const reopened=await read(q);
+  expect(reopened.saveMeta51.adventureId).toBe(before.saveMeta51.adventureId);expect(reopened.saveMeta51.createdAt).toBe(before.saveMeta51.createdAt);
+  expect(reopened.saveMeta51.sequence).toBeGreaterThanOrEqual(before.saveMeta51.sequence);expect(reopened.saveMeta51.lastSavedAt>=before.saveMeta51.lastSavedAt).toBe(true);
+  expect(reopened.saveMeta51.observedPlayMs).toBe(before.saveMeta51.observedPlayMs);
+  expect(reopened.jan15State).toEqual(before.jan15State);expect(reopened.history).toEqual(before.history);expect(reopened.owned).toEqual(before.owned);expect(reopened.money).toBe(before.money);
+  await expect(q.locator('#home44Save')).toContainText('Dernière sauvegarde');
+  await q.locator('#homePlay').click();const after=await read(q);
+  expect(after.saveMeta51.sessionId).not.toBe(before.saveMeta51.sessionId);expect(after.jan15State.events).toEqual(before.jan15State.events);
+  await check(q,proof2);
+ }finally{if(ctx)await ctx.close();await fs.rm(dir,{recursive:true,force:true})}
+});
