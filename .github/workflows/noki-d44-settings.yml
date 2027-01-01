@@ -1,0 +1,19 @@
+name: D44 Paramètres isolés
+on:
+  push:
+    branches: [noki-d44-settings]
+permissions:
+  contents: read
+jobs:
+  settings:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: git rev-parse HEAD
+      - run: npm install --ignore-scripts --no-audit --no-fund
+      - run: node --test tests/preview.test.cjs
+      - run: npx playwright install --with-deps chromium
+      - run: npx playwright test tests/settings44.spec.cjs --workers=1
