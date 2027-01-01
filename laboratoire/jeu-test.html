@@ -2767,6 +2767,196 @@ root.AcademyNALDemo=Object.freeze({mount,purge,storageKey});
 
 </script>
 <script>
+/* Module intégré : modules/lumea/adaptive/microcycle52.js */
+/* D52 — Adaptation de l'atelier existant. Sélection et suggestions locales, sans
+ * mutation de preuves, monnaie, échéances ou sauvegardes. Une recommandation
+ * ne constitue ni une évaluation ni un diagnostic émotionnel. */
+(function(root,factory){'use strict';const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.AcademyMicrocycle52=api})(globalThis,()=>{
+'use strict';
+const cmp=(a,b)=>a<b?-1:a>b?1:0;
+const fan=(id)=>typeof id==='string'?id.split('|').slice(0,2).join('|'):'';
+function build(school,jan15,study35){
+ if(!school||!Array.isArray(school.cards)||typeof jan15?.validateProgram!=='function'||typeof jan15?.clean!=='function'||typeof study35?.summarize!=='function')throw Error('Moteur de microcycle indisponible');
+ const cards=new Map(school.cards.filter(c=>c?.verb&&jan15.hasCard(c.id)).map(c=>[c.id,c]));
+ const ids=list=>Array.isArray(list)?[...new Set(list.filter(id=>cards.has(id)))]:[];
+ const scope=p=>p===undefined?jan15.defaultProgram:jan15.validateProgram(p);
+ function stage(row){
+  if(row.status==='unencountered')return 'diagnostic';
+  if(row.status==='discovered')return 'memory';
+  if(row.status==='memorizing')return row.memoryCorrect>0?'application':'guided';
+  if(row.status==='assisted')return 'application';
+  if(row.status==='autonomous'||row.status==='consolidated')return 'consolidation';
+  return 'diagnostic';
+ }
+ function next(args={}){
+  const {events=[],history={},state,now,day,seen=[],previousId=null,deferredIds=[],includeReserved=false,plumeObjective=false}=args;
+  const program=scope(args.program);if(!program)return null;
+  const plan=jan15.plan(day,program);if(!plan.quantity)return null;
+  const summary=study35.summarize({state,events,history,program,now,day});if(!summary.valid)return null;
+  const session=ids(seen),deferred=new Set(ids(deferredIds)),blocked=new Set([...session,...deferred,previousId]);
+  const active=summary.rows.filter(r=>cards.has(r.cardId));
+  const families=new Map(),verbs=new Map(),tenses=new Map();
+  for(const r of active){const f=fan(r.cardId),arr=families.get(f)||[];arr.push(r.cardId);families.set(f,arr)}
+  const initial=program.verbs.length===4&&['cueillir','tenir','voir','recevoir'].every(v=>program.verbs.includes(v))&&program.tenses.length===12;
+  const reserved=new Set(includeReserved||plan.phase==='free'?[]:initial?jan15.reservedIds:[...families.values()].filter(f=>f.length>1).map(f=>f.at(-1)));
+  const familySeen=new Map();
+  for(const id of session){const c=cards.get(id),t=id.split('|')[1],f=fan(id);verbs.set(c.verb,(verbs.get(c.verb)||0)+1);tenses.set(t,(tenses.get(t)||0)+1);familySeen.set(f,(familySeen.get(f)||0)+1)}
+  const setbacks=new Map(),eventDay=jan15.clean(events).filter(e=>e.day===day&&e.mode==='practice');
+  for(const e of eventDay){const f=fan(e.cardId);if(e.outcome==='error')setbacks.set(f,(setbacks.get(f)||0)+1);else if(e.outcome==='autonomous')setbacks.set(f,0)}
+  // Ne pas faire revenir une forme juste corrigée avant son échéance.
+  // Une difficulté peut être travaillée volontairement dans le grimoire ou
+  // via le bouton d'aide ; le moteur ne l'impose pas après deux échecs.
+  const dueOrNew=active.filter(r=>!blocked.has(r.cardId)&&!reserved.has(r.cardId)&&(r.due||r.status==='unencountered'));
+  let pool=dueOrNew.filter(r=>(setbacks.get(fan(r.cardId))||0)<2);
+  // Même dans un programme étroit, l'épuisement ou deux échecs d'une
+  // famille appellent une pause/une méthode volontaire, jamais une boucle.
+  if(!pool.length)return null;
+  const prior=cards.get(previousId),priorTense=typeof previousId==='string'?previousId.split('|')[1]:null,priorFamily=fan(previousId);
+  const plumeVerbs=['cueillir','tenir','voir','recevoir'],goalIds=new Set();
+  if(plumeObjective===true){
+   for(const e of jan15.clean(events)){if(e.day<=day&&e.mode==='practice'&&e.outcome==='autonomous'&&plumeVerbs.includes(cards.get(e.cardId)?.verb))goalIds.add(e.cardId)}
+   for(const [id,c] of cards)if(plumeVerbs.includes(c.verb)&&history&&typeof history==='object'&&Object.hasOwn(history,id)&&history[id]?.jan15Autonomous===true)goalIds.add(id);
+  }
+  const goalVerbs=new Set([...goalIds].map(id=>id.split('|')[0])),goalTenses=new Set([...goalIds].map(id=>id.split('|')[1]));
+  const goalPending=plumeObjective===true&&(goalIds.size<8||goalVerbs.size<4||goalTenses.size<3);
+  // Pour le défi Plume, l'infinitif présent est déjà donné par le nom du verbe.
+  // Choisir une vraie restitution si le programme offre une autre forme disponible.
+  // Ne pas effacer de preuve passée ni interdire un entraînement explicite à cet infinitif.
+  if(goalPending){const genuine=pool.filter(r=>r.tense!=='infinitif présent');if(genuine.length)pool=genuine;}
+  const others=pool.filter(x=>fan(x.cardId)!==priorFamily);if(others.length)pool=others;
+  const score=r=>{
+   const due=r.due?40:0,novel=r.status==='unencountered'?25:0;
+   // Au début alterner découverte et rappel dû ; limiter l'effet d'une
+   // famille abondante sans écarter un rappel réellement en retard.
+   const mix=r.due&&session.length%3===2?10:r.status==='unencountered'&&session.length%3===1?10:0;
+   const diversity=20*(verbs.get(r.verb)||0)+10*(tenses.get(r.tense)||0)+22*(familySeen.get(fan(r.cardId))||0);
+   const goal=goalPending&&plumeVerbs.includes(r.verb)?(!goalVerbs.has(r.verb)?45:0)+(goalTenses.size<3&&!goalTenses.has(r.tense)?25:0)+(!goalIds.has(r.cardId)?8:0):0;
+   return due+novel+mix+goal-diversity-(prior?.verb===r.verb?7:0)-(priorTense===r.tense?5:0);
+  };
+  pool.sort((a,b)=>score(b)-score(a)||cmp(a.reviewDay||'',b.reviewDay||'')||cmp(a.cardId,b.cardId));
+  const row=pool[0],phase=stage(row);
+  return Object.freeze({card:cards.get(row.cardId),stage:phase,reason:row.due?'rappel-du':'decouverte'});
+ }
+ function afterError({cardId,attempts}={}){
+  if(!cards.has(cardId)||!Number.isSafeInteger(attempts)||attempts<1)return null;
+  return Object.freeze({stage:attempts>=2?'guided':'diagnostic',offerGuide:true,canDefer:true});
+ }
+ function defer({cardId,seen=[],deferredIds=[]}={}){
+  const previous=ids(seen),skips=ids(deferredIds);
+  if(!cards.has(cardId))return {seen:previous,deferredIds:skips};
+  return {seen:ids([...previous,cardId]),deferredIds:ids([...skips,cardId])};
+ }
+ function progress(args={}){const program=scope(args.program);if(!program)return null;
+  const s=study35.summarize({...args,program});if(!s.valid)return null;
+  const rows=s.rows,active=new Set(rows.map(r=>r.cardId)),failed=new Set(),recovered=new Set(),lastDays=new Map();
+  for(const e of jan15.clean(args.events)){if(!active.has(e.cardId)||e.day>args.day||!['practice','memorize'].includes(e.mode)||e.day<(lastDays.get(e.cardId)||''))continue;
+   lastDays.set(e.cardId,e.day);if(e.outcome==='error')failed.add(e.cardId);else if(failed.has(e.cardId))recovered.add(e.cardId);
+  }
+  return Object.freeze({total:s.total,counts:{...s.counts},dueCount:s.dueCount,autonomousForms:rows.filter(r=>r.autonomous>0||r.historicalAutonomous).length,assistedForms:rows.filter(r=>r.assisted>0).length,
+  correctedForms:recovered.size,spacedForms:rows.filter(r=>r.spacedReviews>0).length});
+ }
+ return Object.freeze({next,afterError,defer,progress});
+}
+return Object.freeze({build});
+});
+
+</script>
+<script>
+/* Module intégré : modules/lumea/adaptive/micro-content52.js */
+/* D52: short guided activities on the verified January catalogue.
+ * No storage, points or evidence; all decisions remain in the existing NAL runtime. */
+(function(root,factory){'use strict';const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.AcademyMicroContent52=api})(globalThis,()=>{
+'use strict';
+const verbs=['cueillir','tenir','voir','recevoir'];
+const types=Object.freeze(['worked','assembly','transform','correction','context','write']);
+const norm=s=>typeof s==='string'?s.normalize('NFC').toLowerCase().replace(/’/g,"'").trim(): '';
+const body=s=>norm(s).replace(/^(?:je |tu |il |nous |vous |ils |j')/u,'');
+const tokens=s=>norm(s).match(/[\p{L}\p{M}]+/gu)||[];
+const has=(text,target)=>{const a=tokens(text),b=tokens(target);return b.length>0&&a.some((_,i)=>b.every((v,j)=>a[i+j]===v));};
+const compound=new Set(['passé composé','plus-que-parfait','infinitif passé']);
+const objects={cueillir:['une feuille blanche','des fleurs au refuge','des fruits près du sentier'],tenir:['la corde sans la lâcher','la carte du village','une lanterne bien droite'],voir:['les tours du sanctuaire','une lumière dans les ruines','le passage devant le refuge'],recevoir:['une clé du gardien','un message de Merlin','un cristal du refuge']};
+const contextPrefix={'indicatif présent':'En ce moment, ','imparfait':'Chaque soir, ','futur simple':'Bientôt, ','conditionnel présent':'Si le chemin était libre, ','passé simple':'À cet instant, ','passé composé':'Ce matin, ','plus-que-parfait':'Avant la nuit, '};
+function context(row,v){
+ const obj=objects[row.verb][v%3],t=row.tense;
+ if(Object.hasOwn(contextPrefix,t))return contextPrefix[t]+'… '+obj+'.';
+ if(t==='infinitif présent')return 'Noki me demande de … '+obj+'.';
+ if(t==='infinitif passé')return 'Après … '+obj+', le héros repart.';
+ if(t==='participe présent')return 'Le héros, … '+obj+', poursuit sa quête.';
+ if(t==='participe passé')return 'Le héros a … '+obj+'.';
+ if(t==='impératif présent')return 'Merlin dit : « … '+obj+' ! »';
+ return null;
+}
+function build(school,study,jan){
+ if(!Array.isArray(school?.cards)||typeof study?.card!=='function'||typeof jan?.classify!=='function')throw Error('Catalogue D52 indisponible');
+ const pool=school.cards.filter(c=>verbs.includes(c.verb)).map(c=>{const r=study.card(c.id);if(!r||!jan.classify(c.id,r.answer).ok||r.segments.map(x=>x.text).join('')!==r.answer)throw Error('Forme D52 incohérente');return r;});
+ if(pool.length!==196||new Set(pool.map(r=>r.cardId)).size!==196)throw Error('Corpus D52 incomplet');
+ const rows=new Map(pool.map(r=>[r.cardId,r]));
+ const allExposures=text=>pool.filter(r=>has(text,body(r.answer))).map(r=>r.cardId);
+ const sameForm=(a,b)=>body(a.answer)===body(b.answer);
+ function peers(r,mode){
+  return pool.filter(x=>x.cardId!==r.cardId&&!sameForm(r,x)&&!has(x.answer,body(r.answer))&&!has(x.prompt,body(r.answer))&&(mode==='transform'?x.verb===r.verb:x.tense===r.tense)).sort((a,b)=>{
+   const rank=x=>(x.verb===r.verb?0:4)+(x.tense===r.tense?0:2)+(x.person===r.person?0:1);return rank(a)-rank(b)||a.cardId.localeCompare(b.cardId,'fr');
+  });
+ }
+ function operation(r){
+  if(compound.has(r.tense)){const aux=r.segments.find(x=>x.kind==='auxiliary');return aux?'Dans cet exemple, '+aux.text+' est l’auxiliaire. Garde le participe passé séparé.':'Repère les deux mots : avoir, puis le participe passé.';}
+  if(r.tense==='participe passé')return 'Observe la forme de base, sans auxiliaire.';
+  if(r.tense==='infinitif présent')return 'Observe la forme du dictionnaire.';
+  if(r.tense==='participe présent')return 'Repère la fin en -ant.';
+  if(r.tense==='impératif présent')return 'Observe la forme sans pronom sujet.';
+  const fin=r.segments.find(x=>x.kind==='termination');if(fin)return 'Repère la terminaison de cet exemple : -'+fin.text+'.';
+  return 'Repère le sujet et la fin du verbe.';
+ }
+ function example(x){return Object.freeze({cardId:x.cardId,label:x.prompt,answer:x.answer,operation:operation(x)});}
+ function falseForm(r,v){
+  const n=norm(r.answer),stripped=n.normalize('NFD').replace(/\p{M}/gu,'');
+  const altered=[stripped, n.replace(/(\p{L})$/u,'$1$1')];
+  const peers=pool.filter(x=>x.verb===r.verb&&x.cardId!==r.cardId&&!jan.classify(r.cardId,x.answer).ok&&!has(x.answer,body(r.answer))).map(x=>x.answer);
+  const a=[...new Set([...peers,...altered])].filter(s=>s!==n&&!jan.classify(r.cardId,s).ok&&!has(s,body(r.answer)));
+  return a.length?a[v%a.length]:null;
+ }
+ function makeTiles(r,v){
+  let pieces=r.segments.map(x=>x.text).filter(Boolean);
+  if(pieces.length<2)pieces=[...r.answer];
+  // Attach spaces to the preceding tile to make whitespace visible on labels.
+  const out=[];for(const p of pieces){if(/^\s+$/u.test(p)&&out.length)out[out.length-1]+=p;else out.push(p);}
+  if(out.length<2||out.join('')!==r.answer)return null;
+  let shuffled=out.slice().reverse();if(v%2&&out.length>2)shuffled=[...out.slice(1),out[0]];
+  if(shuffled.join('')===r.answer)shuffled=[...out.slice(1),out[0]];
+  return shuffled.join('')!==r.answer?Object.freeze(shuffled):null;
+ }
+ function activity(cardId,method,options={}){
+  if(!options||typeof options!=='object'||Array.isArray(options))return null;
+  const {variant=0}=options;
+  const r=rows.get(cardId);if(!r||!types.includes(method)||!Number.isInteger(variant)||variant<0||variant>1000)return null;
+  let prompt=r.prompt,consigne='',exposures=[],extra={};let assisted=!(method==='write'||method==='context')||r.tense==='infinitif présent';
+  if(method==='write')consigne='Écris la forme demandée de mémoire.';
+  if(method==='context'){prompt=context(r,variant);if(!prompt||has(prompt,body(r.answer)))return null;consigne='Complète la phrase avec la forme entière demandée.'; if(!/^(infinitif|participe|impératif)/u.test(r.tense))consigne+=' Écris aussi le pronom.';}
+  if(method==='assembly'){let tiles=makeTiles(r,variant);if(!tiles)return null;consigne='Remets les morceaux dans l’ordre.';extra.tiles=tiles;exposures.push(r.cardId);}
+  if(method==='correction'){let fault=falseForm(r,variant);if(!fault)return null;consigne='Le manuscrit contient une forme à corriger. Écris celle demandée.';extra.fault=fault;exposures.push(...allExposures(fault));}
+  if(method==='worked'||method==='transform'){
+   let candidates=peers(r,method);
+   if(!candidates.length&&method==='transform')return null;
+   // For worked examples, an alternative verb of the same tense remains useful.
+   candidates=candidates.filter(x=>!has(operation(x),body(r.answer)));
+   if(!candidates.length)return null;
+   const x=candidates[variant%candidates.length];extra.example=example(x);
+   consigne=method==='worked'?'Observe cet autre exemple. Puis retrouve la forme demandée.':'Transforme cet autre exemple pour répondre à la consigne.';
+   exposures.push(x.cardId,...allExposures(x.answer),...allExposures(x.prompt),...allExposures(operation(x)));
+  }
+  // Prompt lemma can be the requested infinitive. Never call that retrieval autonomous.
+  if(r.tense==='infinitif présent')exposures.push(r.cardId);
+  return Object.freeze({cardId,method,consigne,prompt,expectedFormat:'form',assisted,exposedCardIds:Object.freeze([...new Set(exposures)].sort()),...extra});
+ }
+ const methods=id=>Object.freeze(types.filter(type=>activity(id,type)!==null));
+ const evaluate=(id,response)=>rows.has(id)?jan.classify(id,response):null;
+ return Object.freeze({activity,methods,evaluate});
+}
+return Object.freeze({build});
+});
+
+</script>
+<script>
 /* Module intégré : modules/lumea/adaptive/transfer-questions36.js */
 /* D36 : reformulations contextualisées de connaissances déjà vérifiées.
  * Pas de nouveau paradigme, de donnée personnelle ni de crédit. Le catalogue
@@ -4453,6 +4643,57 @@ window.AcademyProgression={items,minerals,abilities,recipes,artifacts};
 
 </script>
 <script>
+/* Module intégré : modules/ui/progress52.js */
+/* D52 progress display only. Never awards coins or changes learning state.
+ * Counts evidence already committed by the existing journal, not answer text,
+ * claimed mastery, seen-only consultations, or a guessed emotional state. */
+(function(root,factory){'use strict';const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.AcademyProgress52=api})(globalThis,()=>{'use strict';
+const learning=e=>e&&['practice','memorize'].includes(e.mode)&&typeof e.cardId==='string'&&['autonomous','assisted','error'].includes(e.outcome);
+function summarize(before,after,oldTried=[]){
+ if(!Array.isArray(before)||!Array.isArray(after)||after.length<before.length)return null;
+ // Journals are append-only under the existing record contract. Prefix mismatch
+ // means a profile/other reset: do not infer a delta or pretend it was committed.
+ if(before.some((e,i)=>e!==after[i]&&JSON.stringify(e)!==JSON.stringify(after[i])))return null;
+ const old=new Set([...oldTried,...before.filter(learning).map(e=>e.cardId)]);
+ const first=new Set(),pending=new Set(),corrected=new Set();let autonomous=0,assisted=0;
+ for(const e of after.slice(before.length).filter(learning)){
+  if(!old.has(e.cardId))first.add(e.cardId);
+  if(e.outcome==='error')pending.add(e.cardId);
+  else{if(pending.has(e.cardId))corrected.add(e.cardId);if(e.outcome==='autonomous')autonomous++;else assisted++;}
+ }
+ return Object.freeze({newForms:first.size,autonomous,assisted,corrected:corrected.size});
+}
+function label(n,one,many){return n+' '+(n===1?one:many)}
+function summaryText(s){return !s?'Bilan temporairement indisponible.':s.newForms||s.autonomous||s.assisted||s.corrected?[label(s.newForms,'nouvelle forme essayée','nouvelles formes essayées'),label(s.autonomous,'réussite sans aide','réussites sans aide'),label(s.assisted,'réussite avec aide','réussites avec aide'),label(s.corrected,'erreur surmontée','erreurs surmontées')].join(' · '):''}
+function mount({panel,state,goMerchant}){
+ const q=id=>panel.querySelector('#'+id),overview=q('study35Activities'),right=q('workspace49Right'),direct=q('study39DirectPractice');if(!overview||!right||!direct)return null;
+ direct.textContent='✦ Défi direct · essayer sans aide';overview.prepend(direct);
+ const create=(host,suffix)=>{const box=document.createElement('div');box.id='progress52'+suffix;box.hidden=true;box.style.cssText='display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;line-height:1.25;color:#e5efdc;font-size:12px;margin:4px 0';const summary=document.createElement('small');summary.setAttribute('role','status');summary.style.flex='1 1 190px';const button=document.createElement('button');button.type='button';button.id='progress52Merchant'+suffix;button.textContent='Voir Merlin pour la Plume';button.style.minHeight='44px';button.onclick=()=>{const s=state();if(s.open&&s.jan&&!s.exam&&!s.context&&s.canMerchant)goMerchant()};box.append(summary,button);host.append(box);return {box,summary,button}};
+ const a=create(overview,'Overview'),b=create(right,'Question');
+ let opened=false,baseline=[],historical=[];
+ const hide=(n,v)=>{if(n.hidden!==v)n.hidden=v;const display=v?'none':n===a.box||n===b.box?'flex':'';if(n.style.display!==display)n.style.display=display;};
+ const write=(n,v)=>{if(n.textContent!==v)n.textContent=v};
+ function sync(){
+  const s=state(),active=s.open&&!panel.hidden;
+  if(!active){opened=false;for(const x of [a,b])hide(x.box,true);return;}
+  if(!opened){baseline=s.events.slice();historical=s.oldTried.slice();opened=true}
+  const text=summaryText(summarize(baseline,s.events,historical));
+  const plume=s.owned?'Plume acquise.':s.ready?'Défi Plume réussi (achat séparé : 20 pièces'+(s.money<20?', il manque '+(20-s.money):' disponibles')+').':'Plume : '+Math.min(8,s.goal.count)+'/8 formes sans aide, '+s.goal.verbs+'/4 verbes, '+Math.min(3,s.goal.tenses)+'/3 catégories. Ce n’est pas une note.';
+  const display=[text,plume].filter(Boolean).join(' — ');
+  const view=panel.dataset.workspace49View;
+  for(const [x,applicable] of [[a,view==='overview'],[b,view==='question']]){
+   const valid=applicable&&s.jan&&!s.exam&&!s.context&&s.mode!=='examResult';
+   const can=valid&&s.canMerchant&&!s.owned;
+   write(x.summary,display);hide(x.button,!can);hide(x.box,!valid||(!display&&!can));
+  }
+ }
+ const observer=new MutationObserver(sync);observer.observe(panel,{subtree:true,attributes:true,attributeFilter:['hidden','data-workspace49-view','class'],childList:true,characterData:true});sync();return Object.freeze({sync});
+}
+return Object.freeze({mount,summarize,summaryText});
+});
+
+</script>
+<script>
 /* Module intégré : modules/ui/workspace49.js */
 /* D49: view-only pedagogical workspace. Moves existing controls, never creates
  * questions, interprets answers, changes learning state or persists anything.
@@ -4565,6 +4806,7 @@ window.__ACADEMY_MENU44__=true;
 window.__ACADEMY_CORRECTION47__=true;
 window.__ACADEMY_WORKSPACE49__=true;
 window.__ACADEMY_VIEWPORT51__=true;
+window.__ACADEMY_MICROCYCLE52__=true;
 function validateSnapshot(snapshot){
  const uuid='[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}';
  const keyPattern=new RegExp('^(?:academy-(?:profiles-v1|active-v1|school02|motion-v1|graphics-v1)|pad-rumble|academy-game04(?:-'+uuid+')?(?:-backup)?|academy-touch-preferences-v1:(?:legacy|'+uuid+')|academy-nal-(?:vault-)?fiction-v1:'+uuid+')$');
@@ -4606,6 +4848,70 @@ let study35State=academy35?study35.clean(null):null,study35Mode='menu',study35Re
 const janCurriculum=janPermanent||janEdition&&AcademyRemediation.localDay(new Date())>='2026-12-31';
 let janEvents=[],janSeen=[],janSession=[],janExam=null,janProgram=janPermanent?jan15.defaultProgram:null,janProgramRaw=null,janProgramInvalid=false;
 const janProgramArgs=()=>janPermanent?{program:janProgram}:{};
+const micro52=correction47&&window.__ACADEMY_MICROCYCLE52__===true;
+const micro52Policy=micro52?AcademyMicrocycle52.build(AcademySchool,jan15,study35):null;
+const micro52Content=micro52?AcademyMicroContent52.build(AcademySchool,studyContent,jan15):null;
+let micro52Deferred=[],micro52GuideStep=0,micro52Stage='diagnostic';
+function micro52Active(){return micro52&&schoolOpen&&janPractice()&&study35Mode==='practice'&&!janExam&&!context42Queue&&!!schoolCard&&!schoolDone&&study35.hasCard(schoolCard.id)}
+function micro52Button(id,label,callback){const b=document.createElement('button');b.type='button';b.id=id;b.textContent=label;b.style.minHeight='44px';b.style.whiteSpace='normal';b.onclick=callback;return b;}
+function micro52Sync(){
+ if(!micro52)return;
+ let host=$('#micro52Actions');
+ if(!host){host=document.createElement('div');host.id='micro52Actions';host.style.cssText='display:flex;flex-wrap:wrap;gap:6px;margin:6px 0';host.append(micro52Button('micro52Guide','Un mini-défi pour apprendre',micro52Guide),micro52Button('micro52Defer','Je ne sais pas encore',micro52Defer));$('#schoolExercise').append(host);}
+ const visible=micro52Active();host.hidden=!visible;host.style.display=visible?'flex':'none';
+ if(!visible)return;
+ const count=correction47Attempt?.id===schoolCard.id?correction47Attempt.count:0;
+ const policy=micro52Policy.afterError({cardId:schoolCard.id,attempts:count});
+ const methods=['worked','assembly','transform','correction'].filter(m=>micro52Content.methods(schoolCard.id)?.includes(m));
+ const recommend=policy?.offerGuide&&count>=2;
+ const exhausted=micro52GuideStep>=methods.length;
+ const guide=$('#micro52Guide'),defer=$('#micro52Defer');
+ const label=exhausted?'Mini-défis parcourus':recommend?'Changer de méthode · mini-défi':['guided','memory'].includes(micro52Stage)?'Découvrir avec un mini-défi':'Un mini-défi pour apprendre';
+ if(guide.textContent!==label)guide.textContent=label;
+ guide.disabled=exhausted;guide.style.background=recommend&&!exhausted?'#326d58':'';guide.style.fontWeight=recommend&&!exhausted?'700':'';
+ defer.style.background=recommend&&exhausted?'#326d58':'';defer.style.fontWeight=recommend&&exhausted?'700':'';
+ if(recommend&&$('#schoolValidate').textContent==='Réessayer')$('#schoolValidate').textContent='Réessayer sans nouvel indice';
+}
+function micro52Defer(){
+ if(!micro52Active())return;
+ const decision=micro52Policy.defer({cardId:schoolCard.id,seen:janSession,deferredIds:micro52Deferred});
+ janSession=decision.seen;micro52Deferred=decision.deferredIds;
+ janPick();
+ const feedback=$('#schoolFeedback');
+ const note=document.createElement('p');note.textContent=schoolCard?'C’est noté pour cette séance. On change de défi, sans sanction ni perte d’acquis.':'Tu peux reprendre cette notion plus tard. Rien n’est perdu.';
+ feedback.prepend(note);
+ if(schoolCard)$('#schoolAnswer').focus({preventScroll:true});
+}
+function micro52Guide(){
+ if(!micro52Active()||storageConflict||recoveryRequired)return;
+ const id=schoolCard.id,methods=['worked','assembly','transform','correction'].filter(m=>micro52Content.methods(id)?.includes(m));
+ if(!methods.length)return;
+ if(micro52GuideStep>=methods.length)return;
+ const method=methods[micro52GuideStep],activity=micro52Content.activity(id,method,{variant:micro52GuideStep});
+ if(!activity||activity.cardId!==id||activity.assisted!==true)return;
+ // Persist the target as helped as well as all displayed examples BEFORE revealing.
+ const ids=[...new Set([id,...activity.exposedCardIds])];
+ if(!correction47PersistExposure(ids,id,'explanation')){$('#schoolFeedback').textContent='Mini-défi non affiché : sauvegarde indisponible. Tu peux reprendre plus tard.';return;}
+ micro52GuideStep++;schoolMistake=true;
+ $('#plumeLesson').hidden=true;$('#plumeLesson').replaceChildren();const feedback=$('#schoolFeedback');feedback.replaceChildren();
+ const panel=document.createElement('div');panel.id='micro52GuidePanel';panel.style.cssText='display:grid;gap:6px';const add=(tag,text)=>{if(typeof text!=='string'||!text)return;const x=document.createElement(tag);x.textContent=text;panel.append(x)};
+ add('h3','Mini-défi guidé · ' + (method==='worked'?'Observer':method==='assembly'?'Assembler':method==='transform'?'Transformer':'Corriger'));
+ const returnButton=micro52Button('micro52ReturnAnswer','Répondre · retour au champ',()=>{if(!micro52Active()||schoolCard.id!==id)return;const field=$('#schoolAnswer');field.focus({preventScroll:true});field.scrollIntoView({block:'center',inline:'nearest',behavior:'auto'});});
+ returnButton.style.justifySelf='start';panel.append(returnButton);
+ add('p',activity.consigne);
+ if(activity.example){add('p',activity.example.label);add('strong',activity.example.answer);add('p',activity.example.operation)}
+ if(activity.fault)add('strong','À corriger : '+activity.fault);
+ if(activity.prompt&&method!=='worked')add('p',activity.prompt);
+ const input=$('#schoolAnswer');input.value='';caret=[0,0];
+ if(method==='assembly'&&Array.isArray(activity.tiles)){
+  const tiles=document.createElement('div');tiles.style.cssText='display:flex;gap:4px;flex-wrap:wrap';tiles.setAttribute('aria-label','Morceaux à assembler');
+  const buttons=[];activity.tiles.forEach((tile,i)=>{if(typeof tile!=='string')return;const b=micro52Button('micro52Tile-'+i,tile===' '?'Espace':tile,()=>{if(!micro52Active()||schoolCard.id!==id||b.disabled)return;input.value+=tile;b.disabled=true;caret=[input.value.length,input.value.length];});buttons.push(b);tiles.append(b)});
+  tiles.append(micro52Button('micro52ClearTiles','Recommencer l’assemblage',()=>{if(!micro52Active()||schoolCard.id!==id)return;input.value='';buttons.forEach(b=>b.disabled=false);caret=[0,0];}));panel.append(tiles);
+ }
+ add('p','Écris ensuite la forme demandée (tu peux modifier ta réponse). Cet essai est accompagné ; il ne valide pas à lui seul ton autonomie.');
+ feedback.append(panel);micro52Sync();const heading=panel.querySelector('h3');correction47Focus(heading);
+}
+
 const janDay=()=>AcademyRemediation.localDay(new Date());
 const janName=academy35?'Académie de conjugaison':janPermanent?'Défis de conjugaison':'Conjugaison — 15 janvier';
 const janVerbs=['cueillir','tenir','voir','recevoir'];
@@ -4882,7 +5188,7 @@ function replacePadKeys(next){const old=new Set(padInput);padInput.clear();for(c
 function neutralStick(){stick.style.setProperty('--stick-x','0px');stick.style.setProperty('--stick-y','0px')}
 function releasePointer(id,el,cancelled=false){const v=heldPointers.get(id);if(!v||el&&v.el!==el)return;heldPointers.delete(id);for(const k of v.keys){syncKey(k);if(cancelled&&!K[k])press[k]=false}if(![...heldPointers.values()].some(p=>p.el===v.el)){v.el.classList.remove('held');if(v.el===stick)neutralStick()}if(v.el.hasPointerCapture?.(id))try{v.el.releasePointerCapture(id)}catch{}refreshTouchControls()}
 function resetInputs(){keyboardHeld.clear();padInput.clear();for(const [id,p] of [...heldPointers]){heldPointers.delete(id);p.el.classList.remove('held');if(p.el.hasPointerCapture?.(id))try{p.el.releasePointerCapture(id)}catch{}}neutralStick();for(let k in K)K[k]=false;for(let k in press)press[k]=false;queueMicrotask(()=>refreshTouchControls())}
-root.addEventListener('keydown',e=>{if(homeOpen||schoolOpen||profileOpen||runeOpen)return;if(e.key.toLowerCase()==='e'){e.preventDefault();if(!e.repeat)openSchool();return}const k=norm(e.key);if(inputKeys.has(k)){e.preventDefault();const id=e.code||e.key;keyboardHeld.set(id,k);syncKey(k)}});
+root.addEventListener('keydown',e=>{if(homeOpen||schoolOpen||profileOpen||runeOpen)return;if(e.key.toLowerCase()==='e'){e.preventDefault();if(!e.repeat)openDirect52();return}const k=norm(e.key);if(inputKeys.has(k)){e.preventDefault();const id=e.code||e.key;keyboardHeld.set(id,k);syncKey(k)}});
 window.addEventListener('keyup',e=>{const id=e.code||e.key,k=keyboardHeld.get(id);keyboardHeld.delete(id);if(k)syncKey(k)});
 c.addEventListener('pointerdown',()=>c.focus());c.addEventListener('blur',clear);
 function gameTouchAvailable(){return !homeOpen&&!schoolOpen&&!profileOpen&&!runeOpen&&!switchingProfile&&!L.shop&&root.dataset.touchControls!=='hidden'}
@@ -5987,7 +6293,7 @@ function plume39Lesson(card){
  if(table?.family)study35Line(box,table.family);
  study35Line(box,'Aide demandée : cette réponse sera accompagnée. Tu pourras réessayer seul sur une autre forme.');
 }
-function schoolStats(){schoolWallet();renderTree();if(janPermanent)reward34Chrome();const t=activeSection,box=$('#masteryProgress'),plume=sections[0];$('#schoolPlume').hidden=janCurriculum?t===plume:!(n===0||L.shop&&saved?.n===0)||has(0,'jump')||t===plume||sectionReady(plume);box.hidden=!t;$('#masteryTrack').setAttribute('aria-label',academy39?'Objectif d’entraînement requis (achat séparé, pas un score de maîtrise)':janPractice()?'Objectif d’entraînement pour la Plume':'Progression de maîtrise');$('#schoolCategories').hidden=!!t;$('#schoolBackGrimoire').hidden=!t;$('#plumeStory').hidden=t!==plume;$('#plumeLessonButton').hidden=t!==plume||!schoolCard||schoolDone;$('#plumeGoMerchant').hidden=t!==plume||has(0,'jump')||!sectionReady(plume)||!(n===0||L.shop&&merchant==='merlin'&&saved?.n===0);$('#schoolIntro').hidden=!!t;if(janCurriculum){$('#jan15Extras').hidden=t!==plume;if(janPermanent&&t!==plume)$('#janProgramDetails').open=false;if(t===plume&&$('#jan15Bilan').open&&!janExam)janSummary($('#jan15BilanContent'));}if(t===plume){const passed=sectionCards(plume).filter(c=>schoolHistory[c.id]?.independent);$('#plumeDiversity').textContent=janCurriculum?('Objectif Plume : '+Math.min(janObjective().count,8)+'/8 formes autonomes différentes · '+janObjective().verbs+'/4 verbes · '+janObjective().tenses+' catégories (3 minimum)'):'Formes autonomes : être '+passed.filter(c=>c.verb==='être').length+' · avoir '+passed.filter(c=>c.verb==='avoir').length;$('#plumeStoryText').textContent=has(0,'jump')?(janCurriculum?'Ta Plume est acquise ! Continue ici ton entraînement sans aucun risque de la perdre.':'La Plume t’accompagne ! Saute puis appuie de nouveau sur Saut en plein vol.'):sectionReady(plume)?'Les runes du grimoire se sont éclairées : Merlin peut maintenant te confier la Plume (20 pièces). Le second saut ouvrira la route de la falaise.':janCurriculum?(academy39?'La falaise bloque la route. Ton programme personnel reste libre ; la quête de la Plume demande séparément 8 formes autonomes sur cueillir, tenir, voir et recevoir, dans au moins 3 catégories.':janPermanent?'La falaise bloque la route. Pour la Plume : travaille cueillir, tenir, voir et recevoir, dans au moins trois catégories. Le programme peut être choisi ci-dessous.':'La falaise bloque la route. Travaille cueillir, tenir, voir et recevoir aux différents modes et temps pour éveiller la Plume.'):'La falaise bloque la route. Être et avoir au présent sont les mots-clefs du grimoire : entraîne-toi pour éveiller le double saut.';}if(t){const total=sectionTotal(t),done=sectionCount(t),ready=sectionReady(t),owned=accounts[0].owned.has(t.power),percent=academy39?acquisition39Percent(t,done,total,ready):Math.min(100,Math.floor(done/total*100));$('#masteryTitle').textContent=academy39?'Entraînement requis → '+t.reward:t.name+' → '+t.reward;$('#masteryPoints').textContent=done+'/'+total+(janPractice()?' formes autonomes (objectif Plume)':janPermanent?' points d’objectif d’acquisition':' points de maîtrise');$('#masteryPercent').textContent=percent+' %';$('#masteryFill').style.width=percent+'%';$('#masteryTrack').setAttribute('aria-valuenow',String(percent));$('#masteryStatus').textContent=academy39?acquisition39Status(t):owned?'✓ Pouvoir acquis':ready?(t.power==='jump'?'✓ Objectif d’entraînement atteint : la Plume est disponible chez Merlin (20 pièces). À consolider lors de prochaines révisions.':'✓ Objectif d’entraînement atteint : pouvoir disponible chez le marchand'):percent===100?(janPractice()?(janPermanent?'Huit formes atteintes : complète les quatre verbes de la Plume et trois catégories minimum.':'Huit formes atteintes : complète les quatre verbes et trois catégories minimum.'):'Points atteints : complète les formes ou notions encore nécessaires.'):'';}$('#remTopic').hidden=schoolKind!=='rem';$('#schoolStats').textContent=Object.values(schoolHistory).filter(x=>x.ok).length+' notions réussies · '+(janPermanent?'jusqu’à 3 pièces par forme, selon les essais':' +3 pièces à la première réussite')+(activeSection?' · '+sectionCount(activeSection)+'/'+sectionTotal(activeSection)+(janPractice()?' formes autonomes (objectif Plume)':janPermanent?' points d’objectif d’acquisition':' points de maîtrise')+(sectionReady(activeSection)?(academy39?' ✓ Objectif d’entraînement atteint':' ✓ Pouvoir débloqué'):''):'');if(academy35)study35Chrome()}
+function schoolStats(){schoolWallet();renderTree();if(janPermanent)reward34Chrome();const t=activeSection,box=$('#masteryProgress'),plume=sections[0];$('#schoolPlume').hidden=janCurriculum?t===plume:!(n===0||L.shop&&saved?.n===0)||has(0,'jump')||t===plume||sectionReady(plume);box.hidden=!t;$('#masteryTrack').setAttribute('aria-label',academy39?'Objectif d’entraînement requis (achat séparé, pas un score de maîtrise)':janPractice()?'Objectif d’entraînement pour la Plume':'Progression de maîtrise');$('#schoolCategories').hidden=!!t;$('#schoolBackGrimoire').hidden=!t;$('#plumeStory').hidden=t!==plume;$('#plumeLessonButton').hidden=t!==plume||!schoolCard||schoolDone;$('#plumeGoMerchant').hidden=t!==plume||has(0,'jump')||!sectionReady(plume)||!(n===0||L.shop&&merchant==='merlin'&&saved?.n===0);$('#schoolIntro').hidden=!!t;if(janCurriculum){$('#jan15Extras').hidden=t!==plume;if(janPermanent&&t!==plume)$('#janProgramDetails').open=false;if(t===plume&&$('#jan15Bilan').open&&!janExam)janSummary($('#jan15BilanContent'));}if(t===plume){const passed=sectionCards(plume).filter(c=>schoolHistory[c.id]?.independent);$('#plumeDiversity').textContent=janCurriculum?('Objectif Plume : '+Math.min(janObjective().count,8)+'/8 formes autonomes différentes · '+janObjective().verbs+'/4 verbes · '+janObjective().tenses+' catégories (3 minimum)'):'Formes autonomes : être '+passed.filter(c=>c.verb==='être').length+' · avoir '+passed.filter(c=>c.verb==='avoir').length;$('#plumeStoryText').textContent=has(0,'jump')?(janCurriculum?'Ta Plume est acquise ! Continue ici ton entraînement sans aucun risque de la perdre.':'La Plume t’accompagne ! Saute puis appuie de nouveau sur Saut en plein vol.'):sectionReady(plume)?'Les runes du grimoire se sont éclairées : Merlin peut maintenant te confier la Plume (20 pièces). Le second saut ouvrira la route de la falaise.':janCurriculum?(academy39?'La falaise bloque la route. Ton programme personnel reste libre ; la quête de la Plume demande séparément 8 formes autonomes sur cueillir, tenir, voir et recevoir, dans au moins 3 catégories.':janPermanent?'La falaise bloque la route. Pour la Plume : travaille cueillir, tenir, voir et recevoir, dans au moins trois catégories. Le programme peut être choisi ci-dessous.':'La falaise bloque la route. Travaille cueillir, tenir, voir et recevoir aux différents modes et temps pour éveiller la Plume.'):'La falaise bloque la route. Être et avoir au présent sont les mots-clefs du grimoire : entraîne-toi pour éveiller le double saut.';}if(t){const total=sectionTotal(t),done=sectionCount(t),ready=sectionReady(t),owned=accounts[0].owned.has(t.power),percent=academy39?acquisition39Percent(t,done,total,ready):Math.min(100,Math.floor(done/total*100));$('#masteryTitle').textContent=academy39?'Entraînement requis → '+t.reward:t.name+' → '+t.reward;$('#masteryPoints').textContent=done+'/'+total+(janPractice()?' formes autonomes (objectif Plume)':janPermanent?' points d’objectif d’acquisition':' points de maîtrise');$('#masteryPercent').textContent=percent+' %';$('#masteryFill').style.width=percent+'%';$('#masteryTrack').setAttribute('aria-valuenow',String(percent));$('#masteryStatus').textContent=academy39?acquisition39Status(t):owned?'✓ Pouvoir acquis':ready?(t.power==='jump'?'✓ Objectif d’entraînement atteint : la Plume est disponible chez Merlin (20 pièces). À consolider lors de prochaines révisions.':'✓ Objectif d’entraînement atteint : pouvoir disponible chez le marchand'):percent===100?(janPractice()?(janPermanent?'Huit formes atteintes : complète les quatre verbes de la Plume et trois catégories minimum.':'Huit formes atteintes : complète les quatre verbes et trois catégories minimum.'):'Points atteints : complète les formes ou notions encore nécessaires.'):'';}$('#remTopic').hidden=schoolKind!=='rem';$('#schoolStats').textContent=Object.values(schoolHistory).filter(x=>x.ok).length+' notions réussies · '+(janPermanent?'jusqu’à 3 pièces par forme, selon les essais':' +3 pièces à la première réussite')+(activeSection?' · '+sectionCount(activeSection)+'/'+sectionTotal(activeSection)+(janPractice()?' formes autonomes (objectif Plume)':janPermanent?' points d’objectif d’acquisition':' points de maîtrise')+(sectionReady(activeSection)?(academy39?' ✓ Objectif d’entraînement atteint':' ✓ Pouvoir débloqué'):''):'');if(academy35)study35Chrome();if(micro52)micro52Sync()}
 function renderSchoolQuestion(card){if(correction47){correction47ClearPractice();correction47ClearExam()}if(academy42){diagnostic42Last=null;diagnostic42CorrectionShown=false}const q=$('#schoolQuestion');q.replaceChildren();if(academy35)q.dataset.cardId=card.id;if(!card.verb){if(card.list){const tag=document.createElement('small');tag.textContent='Dictée de mots · Liste '+card.list;const title=document.createElement('strong');title.className='dictationTitle';title.textContent='Écris le mot entendu';const hint=document.createElement('div');hint.className='dictationHint';hint.textContent='Tu peux réécouter autant de fois que nécessaire.';q.append(tag,title,hint)}else q.textContent=card.prompt;return}const [verb,tense,person]=card.prompt.split(' · ');const add=(label,value,cls)=>{const row=document.createElement('div');row.className='schoolCue '+cls;const tag=document.createElement('small');tag.textContent=label;const strong=document.createElement('strong');strong.textContent=value;row.append(tag,strong);q.append(row)};if(academy35&&tense==='infinitif présent'){const cue=AcademySchool.cards.find(x=>x.id===verb+'|indicatif présent|2');add('Forme au présent de l’indicatif : retrouve son infinitif',cue?.a||'Retrouve l’infinitif','cueVerb')}else add('Verbe à conjuguer',verb,'cueVerb');add('Temps / mode',tense,'cueTense');if(person&&person.trim())add('Personne / forme',person.replace(/\s*\(.*\)$/,''),'cuePerson');if(person?.includes('avec le pronom')){add('Réponse obligatoire',person.includes('masculin')?'Pronom masculin + verbe':person.includes('féminin')?'Pronom féminin + verbe':'Pronom personnel + verbe','cuePronoun')}else if(person?.includes('sans pronom')||tense?.includes('impératif')){add('Réponse','Sans pronom personnel','cuePronoun')}else{const hint=document.createElement('div');hint.className='schoolInstruction';hint.textContent='Écris la forme demandée.';q.append(hint)}}
 let questionStarted=0;function schoolPick(){if(correction47){correction47ClearPractice();correction47ClearExam()}$('#plumeLesson').hidden=true;questionStarted=Date.now();if(janPractice()){janPick();return}if(schoolKind==='rem'){const m=window.AcademyRemediation;const topic=$('#remTopic').value;const allPool=activeSection?.rem?sectionCards(activeSection):m.cards.filter(c=>!topic||c.topic===topic);const missing=activeSection?allPool.filter(c=>!schoolHistory[c.id]?.independent):[];const pool=missing.length?missing:allPool;schoolCard=masteryPick(allPool,schoolCard?.id);schoolDone=false;schoolMistake=false;$('#schoolValidate').disabled=false;$('#schoolValidate').textContent='Valider';$('#schoolValidate').classList.remove('nextExercise');$('#schoolAnswer').value='';caret=[0,0];$('#schoolAnswer').disabled=false;$('#schoolFeedback').textContent='';renderSchoolQuestion(schoolCard);$('#schoolListen').hidden=!schoolCard.listen;schoolStats();return}let all=window.AcademySchool?.cards||[];let today=AcademyRemediation.localDay(new Date());let pool=all.filter(x=>schoolKind==='verb'?x.verb&&x.date<=today:x.list);if(activeSection)pool=sectionCards(activeSection).filter(c=>!c.date||c.date<=today);if(!pool.length){schoolCard=null;schoolDone=false;schoolMistake=false;$('#schoolQuestion').textContent='Aucun exercice disponible pour cette notion à cette date. Choisis une autre notion.';$('#schoolAnswer').value='';$('#schoolAnswer').disabled=true;$('#schoolValidate').disabled=true;$('#schoolListen').hidden=true;$('#schoolFeedback').textContent='';schoolStats();return}let fresh=pool.filter(x=>!(activeSection?schoolHistory[x.id]?.independent:schoolHistory[x.id]?.ok)&&x.id!==schoolCard?.id);let choices=fresh.length?fresh:pool.filter(x=>x.id!==schoolCard?.id);schoolCard=masteryPick(pool,schoolCard?.id);schoolDone=false;schoolMistake=false;$('#schoolValidate').disabled=false;$('#schoolValidate').textContent='Valider';$('#schoolValidate').classList.remove('nextExercise');$('#schoolAnswer').value='';caret=[0,0];$('#schoolAnswer').disabled=false;$('#schoolFeedback').textContent='';renderSchoolQuestion(schoolCard);$('#schoolListen').hidden=!schoolCard.list;schoolStats()}
 function schoolSpeak(){if(!schoolCard||!window.speechSynthesis)return;let u=new SpeechSynthesisUtterance(schoolCard.a);u.lang='fr-FR';u.rate=.8;speechSynthesis.cancel();speechSynthesis.speak(u)}
@@ -6013,8 +6319,8 @@ function adjustMobileDialogs(){
 function scheduleDialogViewport(){if(!dialogViewportFrame)dialogViewportFrame=requestAnimationFrame(()=>{dialogViewportFrame=0;adjustMobileDialogs()})}
 window.addEventListener('resize',scheduleDialogViewport);dialogViewport?.addEventListener('resize',scheduleDialogViewport);dialogViewport?.addEventListener('scroll',scheduleDialogViewport);
 $('#schoolAnswer').addEventListener('focus',scheduleDialogViewport);adjustMobileDialogs();
-function closeSchool(){if(correction47)correction47ClearAll();if(menu44)home44SchoolOrigin=null;if(academy42){context42Leave();diagnostic42Last=null;diagnostic42CorrectionShown=false}if(academy35){study35Mode='menu';study35CardId=null;study35RecallRecorded=false;const panel=$('#study35Content');if(panel)panel.replaceChildren();$('#schoolTree').hidden=false;$('#schoolExercise').hidden=false;$('#schoolFeedback').hidden=false;$('#accentToggle').hidden=false}if(janCurriculum){janSession=[];if(janPermanent)$('#janProgramDetails').open=false;if(janExam){janExam=null;janExamChrome(false)}}if(L.shop)shopUI();nokiSay(schoolDone?'Bien joué, compagnon !':'On repart à l’aventure !',1);schoolOpen=false;$('#schoolPanel').hidden=true;if(d44HUD)collectionInert(false);window.speechSynthesis?.cancel();clear();c.focus()}
-c.addEventListener('pointerdown',e=>{const b=c.getBoundingClientRect();const scale=Math.min(b.width/800,b.height/460);if(!scale)return;const x=(e.clientX-b.left-(b.width-800*scale)/2)/scale,y=(e.clientY-b.top-(b.height-460*scale)/2)/scale;if(Math.hypot(x-noki.screenX,y-noki.screenY)<36)openSchool()});$('#noki').onclick=openSchool;$('#schoolClose').onclick=menu44?closeSchool44:closeSchool;$('#schoolBackGrimoire').onclick=()=>{activeSection=null;schoolKind='verb';schoolPick()};$('#plumeLessonButton').onclick=()=>{if(schoolDone||!schoolCard||activeSection!==sections[0]||janExam)return;if(correction47&&schoolCard.verb&&study35.hasCard(schoolCard.id)){const id=schoolCard.id;if(!correction47PersistExposure([id],id)){$('#schoolFeedback').textContent='Grimoire non affiché : sauvegarde de la consultation impossible.';return}schoolMistake=true;if(correction47Eligible()){if(!correction47Attempt||correction47Attempt.id!==id)correction47Attempt={id,first:null,latest:null,count:0,revealed:false,masked:false};correction47Attempt.revealed=true;correction47Attempt.masked=false;diagnostic42CorrectionShown=true;}if(academy39)plume39Lesson(schoolCard);$('#plumeLesson').hidden=false;$('#schoolFeedback').textContent='Grimoire consulté : la forme peut être indiquée. Cet essai sera accompagné.';if(correction47Eligible())$('#schoolFeedback').append(correction47Button('correction47Mask','Masquer et réécrire de mémoire',correction47Mask));return}if(janPermanent&&!reward34Help('hint',false))return;schoolMistake=true;if(academy39)plume39Lesson(schoolCard);$('#plumeLesson').hidden=false;$('#schoolFeedback').textContent='Noki t’accompagne : cette tentative sera considérée comme aidée.'};if(correction47)$('#plumeLessonButton').textContent='Consulter le grimoire (réponse possible, essai accompagné)';$('#plumeGoMerchant').onclick=()=>{if(!sectionReady(sections[0])||has(0,'jump'))return;closeSchool();if(!L.shop)enterShop('merlin')};$('#schoolPlume').onclick=()=>{activeSection=sections[0];schoolKind='verb';if(academy39)janSetupOverview();else schoolPick()};$('#schoolVerb').onclick=()=>{activeSection=null;schoolKind='verb';schoolPick()};$('#schoolDict').onclick=()=>{activeSection=null;schoolKind='dict';schoolPick()};const remSelect=$('#remTopic');remSelect.add(new Option('Toutes les notions',''));for(const t of window.AcademyRemediation.groups)remSelect.add(new Option(t.name,t.id));remSelect.onchange=()=>{activeSection=null;schoolPick()};$('#schoolRem').onclick=()=>{activeSection=null;schoolKind='rem';schoolPick()};$('#schoolListen').onclick=schoolSpeak;$('#schoolNext').onclick=()=>{schoolPick();$('#schoolAnswer').focus()};
+function closeSchool(){if(micro52){micro52Deferred=[];micro52Stage='diagnostic';}if(correction47)correction47ClearAll();if(menu44)home44SchoolOrigin=null;if(academy42){context42Leave();diagnostic42Last=null;diagnostic42CorrectionShown=false}if(academy35){study35Mode='menu';study35CardId=null;study35RecallRecorded=false;const panel=$('#study35Content');if(panel)panel.replaceChildren();$('#schoolTree').hidden=false;$('#schoolExercise').hidden=false;$('#schoolFeedback').hidden=false;$('#accentToggle').hidden=false}if(janCurriculum){janSession=[];if(janPermanent)$('#janProgramDetails').open=false;if(janExam){janExam=null;janExamChrome(false)}}if(L.shop)shopUI();nokiSay(schoolDone?'Bien joué, compagnon !':'On repart à l’aventure !',1);schoolOpen=false;$('#schoolPanel').hidden=true;if(d44HUD)collectionInert(false);window.speechSynthesis?.cancel();clear();c.focus()}
+c.addEventListener('pointerdown',e=>{const b=c.getBoundingClientRect();const scale=Math.min(b.width/800,b.height/460);if(!scale)return;const x=(e.clientX-b.left-(b.width-800*scale)/2)/scale,y=(e.clientY-b.top-(b.height-460*scale)/2)/scale;if(Math.hypot(x-noki.screenX,y-noki.screenY)<36)openDirect52()});$('#noki').onclick=openDirect52;$('#schoolClose').onclick=menu44?closeSchool44:closeSchool;$('#schoolBackGrimoire').onclick=()=>{activeSection=null;schoolKind='verb';schoolPick()};$('#plumeLessonButton').onclick=()=>{if(schoolDone||!schoolCard||activeSection!==sections[0]||janExam)return;if(correction47&&schoolCard.verb&&study35.hasCard(schoolCard.id)){const id=schoolCard.id;if(!correction47PersistExposure([id],id)){$('#schoolFeedback').textContent='Grimoire non affiché : sauvegarde de la consultation impossible.';return}schoolMistake=true;if(correction47Eligible()){if(!correction47Attempt||correction47Attempt.id!==id)correction47Attempt={id,first:null,latest:null,count:0,revealed:false,masked:false};correction47Attempt.revealed=true;correction47Attempt.masked=false;diagnostic42CorrectionShown=true;}if(academy39)plume39Lesson(schoolCard);$('#plumeLesson').hidden=false;$('#schoolFeedback').textContent='Grimoire consulté : la forme peut être indiquée. Cet essai sera accompagné.';if(correction47Eligible())$('#schoolFeedback').append(correction47Button('correction47Mask','Masquer et réécrire de mémoire',correction47Mask));return}if(janPermanent&&!reward34Help('hint',false))return;schoolMistake=true;if(academy39)plume39Lesson(schoolCard);$('#plumeLesson').hidden=false;$('#schoolFeedback').textContent='Noki t’accompagne : cette tentative sera considérée comme aidée.'};if(correction47)$('#plumeLessonButton').textContent='Consulter le grimoire (réponse possible, essai accompagné)';$('#plumeGoMerchant').onclick=()=>{if(!sectionReady(sections[0])||has(0,'jump'))return;closeSchool();if(!L.shop)enterShop('merlin')};$('#schoolPlume').onclick=()=>{activeSection=sections[0];schoolKind='verb';if(academy39)janSetupOverview();else schoolPick()};$('#schoolVerb').onclick=()=>{activeSection=null;schoolKind='verb';schoolPick()};$('#schoolDict').onclick=()=>{activeSection=null;schoolKind='dict';schoolPick()};const remSelect=$('#remTopic');remSelect.add(new Option('Toutes les notions',''));for(const t of window.AcademyRemediation.groups)remSelect.add(new Option(t.name,t.id));remSelect.onchange=()=>{activeSection=null;schoolPick()};$('#schoolRem').onclick=()=>{activeSection=null;schoolKind='rem';schoolPick()};$('#schoolListen').onclick=schoolSpeak;$('#schoolNext').onclick=()=>{schoolPick();$('#schoolAnswer').focus()};
 function validateSchool(e){if(janPermanent)return validateSchool34(e);if(e)e.preventDefault();if(!schoolCard)return;if(schoolDone){schoolPick();$('#schoolAnswer').focus();return;}if(!$('#schoolAnswer').value.trim()){$('#schoolFeedback').textContent='Écris une réponse avant de valider.';return;}if(janPractice()&&janExam){validateJanExam();return}const result=janPractice()?jan15.classify(schoolCard.id,$('#schoolAnswer').value):null;let ok=result?result.ok:normalizeSchool($('#schoolAnswer').value)===normalizeSchool(schoolCard.a);const before=sections.filter(t=>unlockedPower(t.power)).map(t=>t.id);let janEventLost=false;if(result){const next=jan15.record({...janProgramArgs(),events:janEvents,cardId:schoolCard.id,day:janDay(),ok,assisted:schoolMistake,rule:result.rule,mode:'practice'});janEventLost=next.length===janEvents.length;janEvents=next;}let h=schoolHistory[schoolCard.id]||{ok:false,tries:0};const previous={...h};h.tries++;if(ok){if(!h.ok){rumble(100,.2,.4);team.money+=3;schoolEarned+=3;schoolWallet(true);$('#schoolFeedback').textContent='Bravo ! +3 pièces.'}else $('#schoolFeedback').textContent='Bravo, bonne réponse !';h.ok=true;if(!schoolMistake)h.independent=true;else $('#schoolFeedback').textContent+=' Réussite avec aide : la prochaine question pourra confirmer ton autonomie.';schoolDone=true;$('#schoolValidate').disabled=false;$('#schoolValidate').textContent='Suivant →';$('#schoolValidate').classList.add('nextExercise');$('#schoolAnswer').disabled=true;$('#schoolValidate').focus({preventScroll:true})}else{schoolMistake=true;$('#schoolValidate').textContent='Réessayer';const feedback=$('#schoolFeedback');feedback.replaceChildren();const info=schoolCard.topic?AcademyRemediation.explain(schoolCard):result?{rule:janRule(schoolCard,result.rule),application:''}:{rule:schoolCard.verb?'Identifie le temps, le mode et la personne demandés. Pour un temps composé, vérifie aussi l’auxiliaire et le participe passé.':'Écoute de nouveau, puis vérifie les lettres muettes, les accents et les accords si nécessaire.',application:''};for(const [title,body] of [['Noki : la règle',info.rule],['Dans cet exercice',info.application],['Correction',schoolCard.a],['À toi de jouer','Réécris la réponse en appliquant la règle.']]){if(!body)continue;const p=document.createElement('div'),b=document.createElement('strong');b.textContent=title+' : ';p.append(b,document.createTextNode(body));p.style.margin='5px 0';feedback.append(p)}}if(schoolCard.topic){h=window.AcademyRemediation.record(previous,ok,!schoolMistake);if(ok&&schoolCard.rule)$('#schoolFeedback').textContent+=' '+schoolCard.rule;}const now=Date.now();if(ok&&!schoolMistake){const seconds=Math.min(600,Math.max(1,(now-questionStarted)/1000));h.averageSeconds=previous.averageSeconds?Math.round(previous.averageSeconds*.7+seconds*.3):Math.round(seconds);Object.assign(h,AcademyRemediation.masterySchedule(previous,true,true,now))}else if(!ok){h.errors=(previous.errors||0)+1;Object.assign(h,AcademyRemediation.masterySchedule(previous,false,false,now))}if(result){h.jan15Practice=true;if(ok&&!schoolMistake)h.jan15Autonomous=true;if(janEventLost)$('#schoolFeedback').textContent+=' Bilan détaillé saturé : entraînement toujours possible, mais cette tentative n’est pas ajoutée au bilan.';}schoolHistory[schoolCard.id]=h;const newly=sections.filter(t=>!before.includes(t.id)&&unlockedPower(t.power));if(newly.length){$('#schoolFeedback').textContent+=' ✨ '+newly.map(t=>t.power==='jump'?'Les runes de la Plume brillent ! Merlin peut maintenant te confier le double saut.':('Débloqué : '+t.reward+' ! Consulte le marchand.')).join(' ');$('#schoolFeedback').classList.remove('unlockGlow');void $('#schoolFeedback').offsetWidth;$('#schoolFeedback').classList.add('unlockGlow');if(L.shop)shopUI()}schoolStats();const savedProgress=saveAcademy();try{if(savedProgress&&activeProfile==='legacy'&&!recoveryRequired&&!storageConflict){ensureProfileCurrent();const guard=AcademyProfiles.guardProfileStorage(localStorage,profileToken);guard.setItem(AcademyProfiles.legacySchoolKey,JSON.stringify(schoolHistory));profileToken=guard.snapshot()}}catch(e){if(isStorageConflict(e))markStorageConflict()}}
 
 
@@ -6308,10 +6614,11 @@ function validateSchool34(e){
   else if(reward.state.help==='explanation'&&(!academy42||!diagnostic42Journal.hasCard(id)||diagnostic42CorrectionShown))reward34FeedbackCorrection();
   else $('#schoolFeedback').textContent='Pas encore, mais tu peux y arriver. Relis la consigne puis essaie de nouveau. Tu peux demander un indice ou voir la correction : tes efforts seront valorisés.';
  }
+ if(micro52Active()&&!ok&&correction47Attempt?.count>=2){const note=document.createElement('p');note.textContent='Changeons de méthode : choisis un mini-défi concret ou laisse cette difficulté pour plus tard. Tu peux aussi réessayer sans nouvel indice.';$('#schoolFeedback').append(note);}
  if(eventLost)$('#schoolFeedback').textContent+=' Bilan détaillé saturé : tentative non ajoutée au journal.';
  const newly=sections.filter(t=>!before.includes(t.id)&&unlockedPower(t.power));
  if(newly.length){$('#schoolFeedback').textContent+=' ✦ '+newly.map(t=>t.power==='jump'?'Les runes de la Plume brillent ! Merlin peut maintenant te confier le double saut.':'Débloqué : '+t.reward+' ! Consulte le marchand.').join(' ');$('#schoolFeedback').classList.remove('unlockGlow');void $('#schoolFeedback').offsetWidth;$('#schoolFeedback').classList.add('unlockGlow');if(L.shop)shopUI()}
- schoolStats();
+ schoolStats();if(micro52Active()&&!ok&&correction47Attempt?.count>=2)($('#micro52Guide').disabled?$('#micro52Defer'):$('#micro52Guide')).focus({preventScroll:true});
 }
 if(janPermanent){
  const box=document.createElement('div');box.id='reward34Help';box.hidden=true;box.style.cssText='display:none;gap:6px;flex-wrap:wrap;margin:6px 0';
@@ -6709,12 +7016,28 @@ function janExamChrome(on){
  if(academy39)study35Chrome();
 }
 function janShowCard(card,exam=false){
+ if(micro52)micro52GuideStep=0;
  if(correction47){correction47ClearPractice();correction47ClearExam()}
  $('#plumeLesson').hidden=true;if(academy39)$('#plumeLesson').replaceChildren();schoolCard=card;schoolDone=false;schoolMistake=false;questionStarted=Date.now();if(janPermanent)$('#janStartPractice').hidden=!!card;
  $('#schoolValidate').disabled=!card;$('#schoolValidate').textContent=exam?'Valider et continuer':'Valider';$('#schoolValidate').classList.remove('nextExercise');
  $('#schoolAnswer').value='';caret=[0,0];$('#schoolAnswer').disabled=!card;$('#schoolFeedback').textContent='';$('#schoolListen').hidden=true;
- if(card){renderSchoolQuestion(card);if(!janSeen.includes(card.id)){janSeen.push(card.id);const saved=saveAcademy();if(exam&&!saved){janExam=null;schoolCard=null;$('#schoolAnswer').disabled=true;$('#schoolValidate').disabled=true;$('#schoolFeedback').textContent='Évaluation interrompue : sauvegarde indisponible.';schoolStats();janExamChrome(false);return}}}
- else $('#schoolQuestion').textContent='Toutes les formes disponibles ont été parcourues. Ferme l’atelier puis reprends plus tard.';
+ if(card&&micro52&&!exam&&!janExam&&!context42Queue&&study35Mode==='practice'&&card.id?.split('|')[1]==='infinitif présent'){
+  // Recognition is not autonomous conjugation. The cue is another genuine
+  // form, and both its exposure and the assisted target must be durable
+  // BEFORE presentation. The historical records and exams are untouched.
+  const cue=AcademySchool.cards.find(x=>x.id===card.verb+'|indicatif présent|2');
+  const ids=[...new Set([card.id,...(cue&&study35.hasCard(cue.id)?[cue.id]:[])])];
+  if(!correction47PersistExposure(ids,card.id,'hint')){
+   schoolCard=null;delete $('#schoolQuestion').dataset.cardId;$('#schoolQuestion').textContent='Défi guidé non affiché : sauvegarde indisponible.';
+   $('#schoolAnswer').value='';$('#schoolAnswer').disabled=true;$('#schoolValidate').disabled=true;$('#schoolFeedback').textContent='Aucune réponse attendue. Tu peux reprendre plus tard sans perte d’acquis.';schoolStats();janExamChrome(false);return;
+  }
+  schoolMistake=true;
+ }
+ if(card){renderSchoolQuestion(card);if(micro52&&!exam&&!janExam&&study35Mode==='practice'&&card.id?.split('|')[1]==='infinitif présent'){
+  const label=document.createElement('p');label.id='micro52Recognition';label.textContent='Reconnaissance guidée : retrouve l’infinitif à partir de la forme donnée. Ce défi ne compte pas comme réussite autonome pour la Plume.';$('#schoolQuestion').append(label);
+ }
+ if(!janSeen.includes(card.id)){janSeen.push(card.id);const saved=saveAcademy();if(exam&&!saved){janExam=null;schoolCard=null;$('#schoolAnswer').disabled=true;$('#schoolValidate').disabled=true;$('#schoolFeedback').textContent='Évaluation interrompue : sauvegarde indisponible.';schoolStats();janExamChrome(false);return}}}
+ else {if(micro52){delete $('#schoolQuestion').dataset.cardId;$('#schoolQuestion').textContent='Tu as parcouru les défis proposés pour cette séance. Fais une pause, choisis une autre activité ou reviens plus tard pour consolider.';}else $('#schoolQuestion').textContent='Toutes les formes disponibles ont été parcourues. Ferme l’atelier puis reprends plus tard.';}
  schoolStats();janExamChrome(exam);
  if(exam&&janExam)$('#jan15Plan').textContent=(janExam.kind==='recall-exam'?'Contrôle de restitution sans aide · ':'Évaluation blanche sans aide · ')+(janExam.index+1)+'/'+janExam.queue.length+'. Correction à la fin seulement.';
 }
@@ -6728,6 +7051,10 @@ function janPick(){
  if(academy35&&!janExam&&study35Mode!=='practice'&&study35Mode!=='memoryRecall'&&study35Mode!=='reviewRecall')study35Mode='practice';
  if(janExam){if(janExam.index<janExam.queue.length){janShowCard(janExam.queue[janExam.index],true);return}janExamFinish();return}
  janUpdatePlan();const day=janDay();
+ if(micro52&&study35Mode==='practice'){
+  const picked=micro52Policy.next({...janProgramArgs(),history:schoolHistory,events:janEvents,state:study35State,now:Date.now(),day,seen:janSession,previousId:schoolCard?.id,deferredIds:micro52Deferred,includeReserved:$('#jan15All').checked,plumeObjective:!has(0,'jump')&&!janGoalReady()});
+  micro52Stage=picked?.stage||'diagnostic';const card=picked?.card||null;if(card&&!janSession.includes(card.id))janSession.push(card.id);janShowCard(card);return;
+ }
  const poolDay=!janPermanent&&day==='2027-01-14'?'2027-01-13':day;
  const prior=schoolCard?.id,focus=schoolMistake?prior:null;
  let card=jan15.select({...janProgramArgs(),day:poolDay,history:schoolHistory,events:janEvents,seen:janSession,previousId:prior,focusId:focus,includeReserved:$('#jan15All').checked,now:Date.now()});
@@ -7049,6 +7376,14 @@ function study35Mount(){
 if(academy35)study35Mount();
 if(academy42)context42Mount();
 const workspace49Controller=academy42&&window.__ACADEMY_WORKSPACE49__===true?AcademyWorkspace49.mount({panel:$('#schoolPanel'),state:()=>({open:schoolOpen,context:$('#schoolPanel').classList.contains('context42-open'),contextActive:!!context42Queue,mode:study35Mode,jan:janPractice(),exam:!!janExam,hasCard:!!schoolCard,cardId:schoolCard?.id}),goMission:()=>study35Activate('mission'),goOther:()=>$('#schoolBackGrimoire').click()}):null;
+const progress52Enabled=academy42&&window.__ACADEMY_MICROCYCLE52__===true&&!!workspace49Controller;
+function openDirect52(){
+ if(!progress52Enabled){openSchool();return}
+ if(homeOpen||schoolOpen||profileOpen||runeOpen||mode!=='play'||P[0]?.dead)return;
+ activeSection=sections[0];schoolKind='verb';openSchool();
+ if(schoolOpen&&janPractice()&&!janExam&&!storageConflict&&!recoveryRequired){study35Activate('practice');$('#schoolClose').textContent='Reprendre l’aventure';}
+}
+const progress52=progress52Enabled?AcademyProgress52.mount({panel:$('#schoolPanel'),state:()=>({open:schoolOpen,jan:janPractice(),mode:study35Mode,exam:!!janExam,context:!!context42Queue||$('#schoolPanel').classList.contains('context42-open'),events:janEvents,oldTried:Object.keys(schoolHistory).filter(id=>schoolHistory[id]?.tries>0),owned:has(0,'jump'),ready:sectionReady(sections[0]),goal:janObjective(),money:team.money,canMerchant:schoolOpen&&!storageConflict&&!recoveryRequired&&!has(0,'jump')&&sectionReady(sections[0])&&(n===0||L.shop&&merchant==='merlin'&&saved?.n===0)&&!L.arena}),goMerchant:()=>$('#plumeGoMerchant').click()}):null;
 function workspace49Back(){return workspace49Controller?.back()===true;}
 load(restoreAcademy());resumeWorld();difficultySelect.value=difficulty;balance();c.focus();
 const home=document.createElement('div');home.id='academyHome';home.style.cssText='display:none;position:fixed;inset:0;z-index:105;background:linear-gradient(155deg,#102833,#172338 60%,#294b42);color:#fff;overflow:auto;padding:max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom));box-sizing:border-box';home.innerHTML='<section style="max-width:480px;margin:auto;text-align:center;display:grid;gap:10px"><div style="font-size:clamp(23px,5vw,36px);font-weight:bold;color:#f5d28e">DUO ADVENTURE<br>ACADEMY</div><div style="font-size:32px;color:#a8e8d1">✦</div><div id="homeProfile"></div><label for="homeDifficulty">Difficulté de l’aventure</label><select id="homeDifficulty" aria-label="Difficulté" style="font-size:16px;padding:8px"><option value="discovery">Découverte</option><option value="adventure">Aventure</option><option value="expert">Expert</option><option value="legend">Légendaire</option></select><p id="homeDifficultyHint" style="margin:0;color:#c5dbe4"></p><button id="homePlay" style="background:#306b58;color:white;padding:12px">▶ Jouer / Continuer</button><button id="homeProfiles">👤 Profils · Nouvelle aventure</button><button id="homeAudio">🔇 Musique désactivée</button><div id="padStatus" style="font-size:13px;color:#a8e8d1">Appuie sur les boutons des Joy-Con pour les détecter.</div><button id="homeRumble">Vibrations : activées</button><button id="homeRumbleTest">Tester les vibrations</button><button id="homeHelp">📖 Comment jouer</button><div id="homeHelpText" hidden style="text-align:left;background:#243b4b;padding:12px;border-radius:8px"></div><small>Parties enregistrées sur cet appareil · Aucun compte requis</small></section>';root.append(home);if(isolatedPreview){const badge=document.createElement('p');badge.style.cssText='padding:10px;border:1px solid #e8c978;border-radius:8px;color:#ffe4a0;margin:0';badge.textContent='Aperçu adulte expérimental · Forêt des ruines à sept salles. Crée un profil fictif ; ne transfère pas de sauvegarde réelle.';home.querySelector('section').prepend(badge);}
@@ -7337,7 +7672,7 @@ const inMenu=homeOpen||schoolOpen||profileOpen||runeOpen||L.shop;if(!edges.has('
 if(inMenu){const dir=['up','down','left','right'].find(k=>edges.has(k))||'',now=performance.now();let move='';if(dir&&(dir!==menuDir||now>=menuRepeat)){move=dir;menuRepeat=now+(dir!==menuDir?350:130)}menuDir=dir;if(prologue.isOpen()){if(fresh('menu')||fresh('back')){prologue.close();menuFocus=null}else padNavigate(move,fresh('interact'),false)}else if(nalPanelVisible()){if(fresh('menu')||fresh('back')){$('#nalDemoClose').click();menuFocus=null}else padNavigate(move,fresh('interact'),false)}else{if(collectionPanel.style.display==='grid'&&(fresh('tabPrev')||fresh('tabNext'))){cycleGrimoire(fresh('tabPrev')?-1:1);menuFocus=null}else padNavigate(move,fresh('interact'),fresh('back'));if(fresh('menu')&&homeOpen){if(menu44)backHome44();else closeHome()}}replacePadKeys([]);padHeld.clear();padEdges.clear();for(const k of edges)padEdges.add(k);return}menuDir='';menuFocus=null;
 if(fresh('menu')&&!schoolOpen&&!profileOpen&&!runeOpen){if(homeOpen)closeHome();else showHome(menu44?'pause':undefined)}
 if(!homeOpen&&!schoolOpen&&!profileOpen&&!runeOpen&&!switchingProfile){if(fresh('interact')){padInteractMode=!pair&&p?.mapping==='standard'?contextAction():'r';if(padInteractMode==='r')root.dispatchEvent(new KeyboardEvent('keydown',{key:'r',bubbles:true}))}if(edges.has('interact')&&padInteractMode==='s')keys.add('s');replacePadKeys(keys);
-if(fresh('school'))openSchool();if(fresh('inventory'))root.dispatchEvent(new KeyboardEvent('keydown',{key:'i',bubbles:true}));if(fresh('journal'))root.dispatchEvent(new KeyboardEvent('keydown',{key:'j',bubbles:true}));
+if(fresh('school'))openDirect52();if(fresh('inventory'))root.dispatchEvent(new KeyboardEvent('keydown',{key:'i',bubbles:true}));if(fresh('journal'))root.dispatchEvent(new KeyboardEvent('keydown',{key:'j',bubbles:true}));
 }else{replacePadKeys([])}
 padHeld.clear();for(const k of keys)padHeld.add(k);padEdges.clear();for(const k of edges)padEdges.add(k);
 }
