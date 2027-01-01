@@ -63,7 +63,9 @@ function build(school,jan15,study35){
    const goal=goalPending&&plumeVerbs.includes(r.verb)?(!goalVerbs.has(r.verb)?45:0)+(goalTenses.size<3&&!goalTenses.has(r.tense)?25:0)+(!goalIds.has(r.cardId)?8:0):0;
    return due+novel+mix+goal-diversity-(prior?.verb===r.verb?7:0)-(priorTense===r.tense?5:0);
   };
-  pool.sort((a,b)=>score(b)-score(a)||cmp(a.reviewDay||'',b.reviewDay||'')||cmp(a.cardId,b.cardId));
+  const familiar=r=>({'indicatif présent':0,'imparfait':1,'futur simple':2}[r.tense]??3);
+  pool.sort((a,b)=>score(b)-score(a)||cmp(a.reviewDay||'',b.reviewDay||'')||
+   (!session.length&&!a.due&&!b.due?familiar(a)-familiar(b):0)||cmp(a.cardId,b.cardId));
   const row=pool[0],phase=stage(row);
   return Object.freeze({card:cards.get(row.cardId),stage:phase,reason:row.due?'rappel-du':'decouverte'});
  }
