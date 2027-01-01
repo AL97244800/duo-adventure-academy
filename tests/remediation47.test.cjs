@@ -105,8 +105,8 @@ test('D48 : 392 guidages sur les 196 formes, deux méthodes et exemples distinct
  for(const c of priority){
   const first=api.hint(c.id,'ZZFICTIF123',1),second=api.hint(c.id,'ZZFICTIF123',2);
   assert.ok(first&&second,c.id);assert.equal(first.strategy,1);assert.equal(second.strategy,2);assert.equal(first.assisted,true);assert.equal(second.assisted,true);assert.equal(first.persistentDifficulty,null);assert.equal(second.persistentDifficulty,null);
-  assert.notEqual(first.how,second.how);assert.notEqual(first.title,second.title);assert.equal(first.miniTable.length,0);assert.equal(second.miniTable.length,2);
-  noLeak(first,c);noLeak(second,c);const seen=[verifiedExample(first.example,c),verifiedExample(second.example,c),...second.miniTable.map(e=>verifiedExample(e,c))];assert.equal(new Set(seen).size,4);assert.deepEqual(first.exposedCardIds,seen.slice(0,1));assert.deepEqual(second.exposedCardIds,seen.slice(1));
+  assert.notEqual(first.how,second.how);assert.notEqual(first.title,second.title);assert.equal(first.miniTable.length,0);assert.ok(second.miniTable.length<=2);
+  noLeak(first,c);noLeak(second,c);const seen=[verifiedExample(first.example,c),verifiedExample(second.example,c),...second.miniTable.map(e=>verifiedExample(e,c))];assert.equal(new Set(seen).size,seen.length);assert.deepEqual(first.exposedCardIds,seen.slice(0,1));assert.deepEqual(second.exposedCardIds,seen.slice(1));
   assert.ok(!JSON.stringify({first,second}).includes('ZZFICTIF123'));total+=2;
  }
  assert.equal(total,392);
@@ -142,7 +142,7 @@ test('D48 : méthodes non personnelles exactes et indices distincts pour le part
   for(const n of [1,2]){const h=api.hint(cardId,wrong,n);assert.match(h.rule,/à l’infinitif, sans sujet/);assert.doesNotMatch(h.how,/personne demandée|temps et au sujet|conjugue d’abord/i);}
  }
  const p=api.hint('tenir|passé composé|0',"j'ai tenir",2);assert.match(p.rule,/radical ten-/);
- const noAccent=api.hint('recevoir|indicatif présent|3','nous reçevons');assert.match(noAccent.rule,/sans cédille.*n’a pas de marque d’accent/);
+ const noAccent=api.hint('recevoir|indicatif présent|3','nous reçevons');assert.match(noAccent.rule,/sans cédille.*n’a pas de marque d’accent/);assert.match(noAccent.how,/retire-le/);assert.ok(!/\p{M}/u.test(noAccent.example.answer.normalize('NFD')));
  for(const [cardId,response] of [['tenir|participe passé|0','tenue'],['voir|participe présent|0','???'],['tenir|infinitif présent|0','???']]){
   for(const n of [1,2]){const h=api.hint(cardId,response,n);assert.doesNotMatch(h.how,/personne demandée|compare les sujets|retrouve sa place/i);noLeak(h,byId.get(cardId));}
  }
@@ -158,4 +158,15 @@ test('D48 : 2015 autres erreurs de forme plausibles sur toutes les 196 cibles, 4
   }
  }
  assert.equal(forms.size,196);assert.equal(cases,2015);
+});
+test('D48 : exemple du temps cible avant contraste vérifié, aucun remplissage hors du modèle non personnel',()=>{
+ const target='tenir|passé simple|0',first=api.hint(target,'je tiens',1),second=api.hint(target,'je tiens',2);
+ assert.equal(study.card(first.example.cardId).tense,'passé simple');assert.equal(study.card(first.example.cardId).verb,'tenir');assert.equal(second.example.cardId,'tenir|indicatif présent|0');assert.match(second.how,/temps de ta réponse.*temps demandé/);
+ assert.ok(second.miniTable.length&&second.miniTable.every(e=>study.card(e.cardId).tense==='passé simple'));
+ for(const cardId of ['tenir|infinitif passé|0','voir|infinitif passé|0','recevoir|infinitif passé|0','cueillir|infinitif passé|0']){
+  const wrong=byId.get(cardId).a.replace('avoir','être'),a=api.hint(cardId,wrong,1),b=api.hint(cardId,wrong,2);
+  assert.equal(study.card(a.example.cardId).tense,'infinitif passé');assert.equal(study.card(b.example.cardId).tense,'infinitif passé');
+  assert.equal(b.miniTable.length,1);assert.ok(b.miniTable.every(e=>study.card(e.cardId).tense==='infinitif passé'));
+ }
+ const accent=api.hint('recevoir|participe passé|0','recu',2);assert.equal(study.card(accent.example.cardId).verb,'recevoir');assert.ok(!accent.example.answer.includes('ç'));
 });

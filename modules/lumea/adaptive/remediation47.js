@@ -146,7 +146,7 @@
     where='La graphie semble différente : accent ou cédille.';
     why='Ces marques distinguent des formes et parfois des sons ; on ne peut pas les retirer comme une simple décoration.';
     rule=(row.verb==='recevoir'?'La cédille sur c conserve le son /s/ devant o ou u ; devant e, le c fait déjà /s/ sans cédille. ':'')+(!/\p{M}/u.test(row.answer.normalize('NFD'))?'La forme demandée n’a pas de marque d’accent ni de cédille.':/[îû]/u.test(row.answer)?'Dans la série du passé simple, nous et vous portent ici un accent circonflexe sur la voyelle i ou u.':row.tense==='passé simple'?'Dans cette série du passé simple, compare les marques des personnes nous et vous à celles des autres personnes.':'Vérifie les marques écrites dans le modèle de ce temps.');
-    how=strategy===1?'Relis la forme lettre par lettre : localise la voyelle ou le c qui demande une marque. Corrige seulement ce point si le reste est juste.':'Observe dans le tableau la même marque sur une autre forme : repère la lettre qui la reçoit et la raison, puis vérifie cette lettre dans ta propre réponse.';break;
+    how=!/\p{M}/u.test(row.answer.normalize('NFD'))?(strategy===1?'Repère le signe ajouté sur une lettre et retire-le ; conserve les autres lettres si elles sont correctes.':'Compare une forme sans marque et une forme qui en exige une dans le modèle. Vérifie que le signe est nécessaire à cet endroit avant de le conserver.'):(strategy===1?'Relis la forme lettre par lettre : localise la voyelle ou le c qui demande une marque. Corrige seulement ce point si le reste est juste.':'Observe dans le tableau la présence ou l’absence de marque sur une autre forme : repère la lettre concernée et la raison, puis vérifie cette lettre dans ta propre réponse.');break;
    case 'personne':
     where='La forme reconnue semble correspondre à une autre personne.';
     why='À l’intérieur du même temps, le sujet peut modifier la fin ou même le radical du verbe.';
@@ -172,10 +172,11 @@
   }
   function exampleRank(row,x,category){
    const sameV=x.verb===row.verb,sameT=x.tense===row.tense,sameP=x.person===row.person;
-   if(category==='temps')return sameV&&!sameT&&sameP?0:sameV&&sameT?1:sameT?2:3;
+   if(!sameV&&!sameT)return Infinity; // pas de modèle sans rapport
+   if(category==='temps')return sameV&&sameT?0:sameT?1:sameV&&sameP?2:3;
    if(['auxiliaire','participe-passe','accord','terminaison'].includes(category))return !sameV&&sameT&&sameP?0:!sameV&&sameT?1:sameV&&sameT?2:3;
-   if(category==='accent')return sameV&&/[çîû]/u.test(x.answer)&&sameT?0:sameV&&/[çîû]/u.test(x.answer)?1:sameT&&/[çîû]/u.test(x.answer)?2:3;
-   return sameV&&sameT?0:sameT&&!sameV?1:sameV?2:3;
+   if(category==='accent'){const marked=v=>/\p{M}/u.test(v.normalize('NFD')),sameMark=marked(x.answer)===marked(row.answer);return sameV&&sameT&&sameMark?0:sameV&&sameMark?1:sameT&&sameMark?2:3;}
+   return sameV&&sameT?0:sameT&&!sameV?1:2;
   }
   function hint(cardId,response,strategy=1){
    if(strategy!==1&&strategy!==2)return null;
@@ -189,12 +190,31 @@
     return {id:x.cardId,label:x.verb+' · '+x.tense+' · '+x.person,answer:x.answer,operation};
    };
    const avoidPart=observed.category==='participe-passe'||observed.category==='accord'?segment(row,'participle'):null;
-   const pool=priority.filter(x=>x.cardId!==cardId&&(!avoidPart||segment(x,'participle')!==avoidPart)).map(x=>({row:x,...candidate(x)})).filter(x=>!leaks(x.label+' '+x.answer+' '+x.operation));
+   const pool=priority.filter(x=>x.cardId!==cardId&&Number.isFinite(exampleRank(row,x,observed.category))&&(!avoidPart||segment(x,'participle')!==avoidPart)).map(x=>({row:x,...candidate(x)})).filter(x=>!leaks(x.label+' '+x.answer+' '+x.operation));
    pool.sort((a,b)=>exampleRank(row,a.row,observed.category)-exampleRank(row,b.row,observed.category)||a.id.localeCompare(b.id,'fr'));
-   if(pool.length<3)return null;
-   const selected=strategy===1?[pool[0]]:pool.slice(1,4);
+   const spelling=x=>body(normalize(x.answer)),seenBodies=new Set();
+   const unique=pool.filter(x=>{const b=spelling(x);if(seenBodies.has(b))return false;seenBodies.add(b);return true;});
+   if(unique.length<2)return null;
+   const first=unique[0],remaining=unique.slice(1);
+   // Temps : d'abord le modèle du temps demandé, ensuite l'autre temps
+   // réellement reconnu (si unique), avec comparaison au modèle demandé.
+   const recognized=observed.category==='temps'?pool.filter(x=>x.row.verb===row.verb&&x.row.person===row.person&&x.row.tense!==row.tense&&jan.classify(x.id,response).ok&&spelling(x)!==spelling(first)):[];
+   let contrast=recognized.length===1?recognized[0]:null;
+   // Accent : une seconde méthode de contraste fait apparaître la graphie
+   // différente (ex. c devant e vs ç devant o/u) si une forme existe.
+   if(!contrast&&observed.category==='accent'){
+    const marked=x=>/\p{M}/u.test(x.normalize('NFD'));
+    contrast=remaining.find(x=>x.row.verb===row.verb&&x.row.tense===row.tense&&marked(x.answer)!==marked(first.answer))||remaining.find(x=>x.row.verb===row.verb&&marked(x.answer)!==marked(first.answer))||null;
+   }
+   const second=contrast||remaining[0];
+   const sameModel=remaining.filter(x=>spelling(x)!==spelling(second)&&x.row.tense===row.tense);
+   // Jamais remplir le mini-tableau avec un temps sans rapport. Pour un
+   // mode non personnel seuls trois autres verbes peuvent être disponibles.
+   const selected=strategy===1?[first]:[second,...sameModel.slice(0,2)];
    const publicExample=x=>Object.freeze({cardId:x.id,label:x.label,answer:x.answer,operation:x.operation});
    let g=guidance(row,observed.category,strategy);
+   if(strategy===2&&recognized.length===1&&sameModel.length)g.how='Le premier exemple appartient au temps de ta réponse ; le mini-tableau illustre le temps demandé. Compare la construction et le radical, puis retrouve la forme de ta consigne.';
+
    // Apply a guard even to authored instructions. Existing corpus examples
    // occasionally repeat the target in a full phrase; never show those.
    if(Object.values(g).some(leaks)){
