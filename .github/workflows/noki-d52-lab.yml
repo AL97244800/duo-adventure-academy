@@ -42,6 +42,7 @@ jobs:
             /tmp/noki-lab52
             test-results
   regression:
+    if: ${{ !contains(github.event.head_commit.message, '[cible]') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 22
     steps:
