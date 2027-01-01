@@ -1,0 +1,19 @@
+name: D43 continuité — pilote transactionnel
+on:
+  push:
+    branches: [noki-d43-migration-pilot]
+permissions:
+  contents: read
+jobs:
+  pilot:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/continuity43.test.cjs
+      - run: npm install --ignore-scripts --no-audit --no-fund
+      - run: npx playwright install --with-deps chromium
+      - run: npx playwright test tests/continuity43.spec.cjs --workers=1
