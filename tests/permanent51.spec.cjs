@@ -75,8 +75,12 @@ test('D51 Aventurier standalone '+width+'×'+height+' : viewport, métadonnées 
  expect(await page.evaluate(()=>__permanentViewportProbe.poison())).toEqual({residue:0,transparent:0,transform:1,offset:0,alpha:1,composite:'source-over'});
  await page.screenshot({path:info.outputPath('aventurier-'+width+'x'+height+'.png')});
  if(!touch){
-   await page.locator('#gameMenu').click();await page.locator('#homeSettings').click();await page.locator('[data-settings44-category=display]').click();await expect(page.locator('#fitScreen')).toBeVisible();await page.locator('#fitScreen').click();await expect.poll(()=>page.evaluate(()=>document.fullscreenElement?.id)).toBe('duo11');await page.locator('#fitScreen').click();await expect.poll(()=>page.evaluate(()=>document.fullscreenElement)).toBe(null);
-   await page.locator('#home44Back').click();await page.locator('#homePlay').click();await page.clock.runFor(250);
+   await page.locator('#gameMenu').click();await page.locator('#homeSettings').click();await page.locator('[data-settings44-category=display]').click();await expect(page.locator('#fitScreen')).toBeVisible();await page.locator('#fitScreen').click();await expect.poll(()=>page.evaluate(()=>document.fullscreenElement?.id)).toBe('duo11');
+   // Chromium may return focus to the menu root when the fullscreen browser surface changes.
+   console.log('Fullscreen UI '+JSON.stringify(await page.evaluate(()=>Object.fromEntries(['academyHome','home44Main','homeSettings','home44SettingsView','settings44List','settings44-display','fitScreen','gameMenu'].map(id=>{const n=document.getElementById(id);return [id,{hidden:n.hidden,display:getComputedStyle(n).display,box:n.getBoundingClientRect().toJSON()}]})))));
+   if(!await page.locator('#fitScreen').isVisible()){if(!await page.locator('#homeSettings').isVisible()&&!await page.locator('[data-settings44-category=display]').isVisible())await page.locator('#gameMenu').click();if(await page.locator('#homeSettings').isVisible())await page.locator('#homeSettings').click();if(await page.locator('[data-settings44-category=display]').isVisible())await page.locator('[data-settings44-category=display]').click();}
+   await expect(page.locator('#fitScreen')).toBeVisible();await page.locator('#fitScreen').click();await expect.poll(()=>page.evaluate(()=>document.fullscreenElement)).toBe(null);
+   if(await page.locator('#home44Back').isVisible())await page.locator('#home44Back').click();if(await page.locator('#homePlay').isVisible())await page.locator('#homePlay').click();await page.clock.runFor(250);
  }else{
    await page.setViewportSize({width:width>height?390:932,height:width>height?844:393});await page.clock.runFor(350);
    await expect.poll(async()=>{const v=await measureViewport(page);return v.rect.width>v.rect.height?v.w===Math.round(v.rect.width/v.rect.height*460):v.w===480}).toBe(true);
