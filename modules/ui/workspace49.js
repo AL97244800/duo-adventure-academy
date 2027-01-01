@@ -44,6 +44,12 @@ function mount({panel,state,goMission,goOther}){
   if(previous!==identity)detailsOpen=false;
   const view=s.context?'context':detailsOpen&&!s.exam?'details':question?'question':'overview';
   const viewChanged=view!==previousView;
+  // In very narrow portrait or short landscape, optional accent controls are
+  // kept after the five essential task actions. Move the original nodes only.
+  const compactWidth=window.innerWidth<=370,compactLandscape=window.innerWidth>=550&&window.innerHeight<=519;
+  const accentHost=compactWidth||compactLandscape?right:left;
+  const accents=['accentToggle','accentKeys','accentHint'].map(q).filter(Boolean);
+  if(accents.some(n=>n.parentElement!==accentHost)){const active=document.activeElement,restoreFocus=accents.some(n=>n===active||n.contains(active));for(const n of accents){if(accentHost===left)left.insertBefore(n,q('schoolNext'));else right.append(n);}if(restoreFocus)focus(active);}
   expose(opened,view);panel.dataset.workspace49Result=String(s.mode==='examResult');const v=window.visualViewport;panel.dataset.workspace49Keyboard=String(!!v&&window.innerHeight-v.height>70);
   setHidden(backButton,s.exam||s.context&&s.contextActive||view==='overview'&&s.mode==='mission'&&!s.context);
   const backLabel=view==='details'?'← Retour à l’activité':'← Académie';if(backButton.textContent!==backLabel)backButton.textContent=backLabel;
