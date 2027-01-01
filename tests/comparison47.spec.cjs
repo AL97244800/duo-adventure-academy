@@ -13,7 +13,7 @@ for(const [width,height,touch] of [[1365,632,false],[768,1024,true],[390,844,tru
   expect(await panel.locator('.d47-sr-only p').first().textContent()).toBe('Ta réponse exacte : '+raw);
   expect(await panel.locator('.d47-sr-only p').last().textContent()).toBe('Forme attendue : '+expected);
   await expect(panel.locator('.d47-pair[data-kind=accent]')).toHaveCount(1);await expect(panel.locator('.d47-pair[data-kind=substitution]')).toHaveCount(0);await expect(panel.locator('.d47-pair[data-kind=missing],.d47-pair[data-kind=extra]')).toHaveCount(0);
-  await expect(panel.locator('.d47-summary')).toContainText('accent');await expect(panel.locator('.d47-segments')).toContainText('Auxiliaire');await expect(panel.locator('.d47-segments')).toContainText('Participe passé');await expect(panel).toContainText('Piste d’explication — Accents et graphie');
+  await expect(panel.locator('.d47-summary')).toContainText('accent');await expect(panel.locator('.d47-changes li')).toHaveText('Saisie n°12 : « c » → attendu n°8 : « ç » (accent ou signe).');await expect(panel.locator('.d47-segments')).toContainText('Auxiliaire');await expect(panel.locator('.d47-segments')).toContainText('Participe passé');await expect(panel).toContainText('Piste d’explication — Accents et graphie');
   const metrics=await page.locator('.d47-cell').evaluateAll(nodes=>nodes.map(el=>{const s=getComputedStyle(el),r=el.getBoundingClientRect();return {size:parseFloat(s.fontSize),font:s.fontFamily,left:r.left,right:r.right}}));
   expect(metrics.length).toBeGreaterThan(0);expect(new Set(metrics.map(m=>m.font)).size).toBe(1);expect(metrics.every(m=>m.size>=18&&m.left>=0&&m.right<=width+1)).toBe(true);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);expect(await panel.evaluate(el=>el.scrollWidth<=el.clientWidth+1)).toBe(true);
@@ -26,6 +26,9 @@ test('D47 : texte malveillant littéral, réponse acceptée et repli long sans s
  await page.evaluate(x=>AcademyComparison47.render(document.getElementById('comparison47Panel'),{response:x,expected:'je tiens',accepted:false}),x);
  expect(await page.locator('.d47-sr-only p').first().textContent()).toBe('Ta réponse exacte : '+x);
  await expect(page.locator('#comparison47Panel img')).toHaveCount(0);expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
+ expect(await page.locator('.d47-changes li').count()).toBeLessThanOrEqual(9);await expect(page.locator('.d47-changes li').last()).toContainText('autre(s) écart(s)');
+ await page.evaluate(()=>AcademyComparison47.render(document.getElementById('comparison47Panel'),{response:'tiens',expected:'je tiens',accepted:false}));await expect(page.locator('.d47-changes li').first()).toHaveText('Attendu n°1 : « j » manquant dans ta réponse.');
+ await page.evaluate(()=>AcademyComparison47.render(document.getElementById('comparison47Panel'),{response:'je tiiens',expected:'je tiens',accepted:false}));await expect(page.locator('.d47-changes li')).toContainText('« i » en trop.');
  await page.evaluate(()=>AcademyComparison47.render(document.getElementById('comparison47Panel'),{response:'je puis',expected:'je peux',accepted:true}));await expect(page.locator('#comparison47Panel')).toBeEmpty();
  await page.evaluate(()=>AcademyComparison47.render(document.getElementById('comparison47Panel'),{response:'x'.repeat(600),expected:'je tiens',accepted:false}));
  await expect(page.locator('.d47-pairs')).toHaveCount(0);await expect(page.locator('.d47-lines')).toBeVisible();expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
