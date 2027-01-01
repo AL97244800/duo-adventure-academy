@@ -1,0 +1,19 @@
+name: D43 maquette Testeur
+on:
+  push:
+    branches: [noki-d43-tester-ui]
+permissions:
+  contents: read
+jobs:
+  tester:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/tester43.test.cjs
+      - run: npm install --ignore-scripts --no-audit --no-fund
+      - run: npx playwright install --with-deps chromium
+      - run: npx playwright test tests/tester43-ui.spec.cjs
