@@ -1,0 +1,16 @@
+name: D51 audit indépendant métadonnées
+on:
+  push:
+    branches: [noki-d51-meta-review]
+permissions:
+  contents: read
+jobs:
+  review:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/d51-meta-independent.test.cjs
