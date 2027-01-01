@@ -1,0 +1,37 @@
+name: D51 independent viewport and letterbox audit
+on:
+  push:
+    branches: [noki-d51-audit]
+permissions:
+  contents: read
+jobs:
+  visual:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chrome, webkit]
+    env:
+      D51_BROWSER: ${{ matrix.browser }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - run: |
+          git worktree add --detach "$RUNNER_TEMP/daa-d42" 8365118cfe1533f3479a3d126252bb36269031b8
+          echo "D51_D42_SOURCE=$RUNNER_TEMP/daa-d42" >> "$GITHUB_ENV"
+      - run: npm install --ignore-scripts --no-audit --no-fund
+      - run: |
+          if [ "$D51_BROWSER" = chrome ]; then
+            command -v google-chrome && google-chrome --version
+          else
+            npx playwright install --with-deps "$D51_BROWSER"
+          fi
+      - run: npx playwright test tests/d51-viewport-audit.spec.cjs --workers=1 --reporter=list
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: d51-viewport-${{ matrix.browser }}
+          path: test-results
+          retention-days: 7
