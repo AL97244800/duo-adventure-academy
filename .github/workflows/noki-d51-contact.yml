@@ -8,18 +8,23 @@ jobs:
   visual:
     runs-on: ubuntu-24.04
     timeout-minutes: 12
-    env:
-      D51_BASE_SOURCE: ${{ runner.temp }}/daa-d50
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - run: git worktree add --detach "$D51_BASE_SOURCE" 51b9b62f18b6c3ced1aec359d92b1ba905255d10
+      - run: |
+          git worktree add --detach "$RUNNER_TEMP/daa-d50" 51b9b62f18b6c3ced1aec359d92b1ba905255d10
+          echo "D51_BASE_SOURCE=$RUNNER_TEMP/daa-d50" >> "$GITHUB_ENV"
       - run: npm install --ignore-scripts --no-audit --no-fund
       - run: npx playwright test tests/d51-contact.spec.cjs --workers=1 --reporter=list
       - run: |
-          python3 -c 'from PIL import Image' || python3 -m pip install Pillow
-          python3 tools/d51-contact.py
+          if python3 -c 'from PIL import Image'; then
+            python3 tools/d51-contact.py
+          else
+            python3 -m venv "$RUNNER_TEMP/d51pdf"
+            "$RUNNER_TEMP/d51pdf/bin/pip" install Pillow
+            "$RUNNER_TEMP/d51pdf/bin/python" tools/d51-contact.py
+          fi
       - uses: actions/upload-artifact@v4
         if: always()
         with:
