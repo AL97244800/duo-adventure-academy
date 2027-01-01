@@ -1,0 +1,17 @@
+name: D47-D48 remediation pilot
+on:
+  push:
+    branches: [noki-d47-remediation]
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: git rev-parse HEAD
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test tests/remediation47.test.cjs tests/conjugaison-diagnostic37.test.cjs tests/diagnostic-state42.test.cjs tests/study-memory35.test.cjs tests/school-reward-policy.test.cjs tests/conjugaison-grimoire35.test.cjs tests/conjugaison-reference-38.test.cjs
