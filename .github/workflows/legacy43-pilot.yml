@@ -1,0 +1,20 @@
+name: D43 legacy D42 adopter pilot
+on:
+  push:
+    branches: [noki-d43-legacy42-adapter]
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: git rev-parse HEAD
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --ignore-scripts --no-audit --no-fund --no-package-lock
+      - run: node --test tests/legacy43.test.cjs tests/continuity43.test.cjs tests/jan-transfer.test.cjs
+      - run: npx playwright install --with-deps chromium
+      - run: npx playwright test tests/legacy43.spec.cjs tests/continuity43.spec.cjs --workers=1
