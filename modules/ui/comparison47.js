@@ -106,13 +106,33 @@
   const provided=segments.filter(s=>s.kind!=='whole'&&s.text.trim());
   return provided.length>=2||provided.some(s=>s.kind==='participle')?provided:[];
  }
+ // Une synthèse textuelle localise les écarts même sans couleurs, sans
+ // support du pointeur et sans accès à la grille visuelle masquée à la lecture.
+ function changeDescriptions(columns,limit=8){
+  let rp=1,ep=1,total=0;const out=[];
+  const span=s=>s===null?0:SPACE.test(s)?Array.from(s).length:1;
+  const name=s=>SPACE.test(s)?(span(s)===1?'un espace':span(s)+' espaces'):'« '+s+' »';
+  for(const c of columns){
+   if(Object.hasOwn(emptyCounts(),c.kind)){
+    total++;
+    if(out.length<limit){
+     if(c.kind==='missing')out.push('Attendu n°'+ep+' : '+name(c.expected)+' manquant dans ta réponse.');
+     else if(c.kind==='extra')out.push('Saisie n°'+rp+' : '+name(c.response)+' en trop.');
+     else out.push('Saisie n°'+rp+' : '+name(c.response)+' → attendu n°'+ep+' : '+name(c.expected)+(c.kind==='accent'?' (accent ou signe).':'.'));
+    }
+   }
+   rp+=span(c.response);ep+=span(c.expected);
+  }
+  if(total>out.length)out.push((total-out.length)+' autre(s) écart(s) dans la grille.');
+  return out;
+ }
  const STYLE=
  '.d47-comparison{box-sizing:border-box;min-width:0;max-width:100%;margin:10px 0;padding:10px;border:1px solid #6f9e96;border-radius:10px;background:#172e37;color:#f7f5e9;line-height:1.35;overflow-wrap:anywhere;touch-action:pan-y}'+
  '.d47-comparison *{box-sizing:border-box;min-width:0;max-width:100%}.d47-comparison h3,.d47-comparison h4{margin:0 0 6px;color:#ffe8b5}.d47-comparison p{margin:5px 0}'+
  '.d47-caption{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;font-weight:650;color:#dbe9df}.d47-pairs{display:flex;flex-wrap:wrap;align-items:start;gap:6px 0;margin:6px 0;padding:5px;border:1px solid #47666a;border-radius:6px;background:#10252c;max-width:100%}'+
  '.d47-pair{flex:0 0 auto;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(30px,auto) minmax(30px,auto);align-items:stretch;max-width:100%}.d47-cell,.d47-raw{font-family:ui-monospace,SFMono-Regular,Consolas,Menlo,monospace!important;font-size:clamp(18px,2.6vw,24px)!important;line-height:1.35;white-space:break-spaces;overflow-wrap:anywhere;unicode-bidi:isolate;color:#f7f5e9;font-weight:400}.d47-cell{display:block;min-width:.9ch;padding:1px 1px 2px;text-align:center;border-bottom:2px solid transparent}'+
  '.d47-expected{background:#10252c;border-top:1px solid #31515a}.d47-pair[data-kind=substitution] .d47-cell{background:#423234;border-bottom:3px solid #ffc1af;color:#fff1e9}.d47-pair[data-kind=accent] .d47-cell{background:#423b19;border-bottom:4px double #ffe29a;color:#fff0c1}.d47-pair[data-kind=missing] .d47-cell{background:#2c4235;border-bottom:3px dotted #b8efbb;color:#f0fff2}.d47-pair[data-kind=extra] .d47-cell{background:#473326;border-bottom:3px dashed #ffd0a6;color:#ffefdd}.d47-gap{color:#d8dacd!important;font-weight:350!important}.d47-quiet-gap{visibility:hidden}'+
- '.d47-summary,.d47-legend,.d47-note{font-size:13px;color:#dbe9df}.d47-summary{font-weight:650}.d47-lines{display:grid;gap:6px}.d47-raw{display:block;padding:7px;background:#10252c;border:1px solid #47666a;border-radius:6px}.d47-raw-label{display:block;color:#dbe9df;font:650 13px system-ui}.d47-segments{display:flex;flex-wrap:wrap;gap:4px 8px;margin:6px 0}.d47-segment{display:grid;gap:2px;max-width:100%;border:1px solid #6f9e96;border-radius:5px;padding:4px 7px}.d47-segment small{font-size:12px;color:#dbe9df}.d47-segment b{font-size:18px;color:#fff0c1;font-weight:650;overflow-wrap:anywhere;white-space:break-spaces}'+
+ '.d47-changes{font-size:13px;line-height:1.35;color:#e0eae4;padding-left:20px;margin:5px 0;overflow-wrap:anywhere}.d47-changes li{margin:2px 0}.d47-summary,.d47-legend,.d47-note{font-size:13px;color:#dbe9df}.d47-summary{font-weight:650}.d47-lines{display:grid;gap:6px}.d47-raw{display:block;padding:7px;background:#10252c;border:1px solid #47666a;border-radius:6px}.d47-raw-label{display:block;color:#dbe9df;font:650 13px system-ui}.d47-segments{display:flex;flex-wrap:wrap;gap:4px 8px;margin:6px 0}.d47-segment{display:grid;gap:2px;max-width:100%;border:1px solid #6f9e96;border-radius:5px;padding:4px 7px}.d47-segment small{font-size:12px;color:#dbe9df}.d47-segment b{font-size:18px;color:#fff0c1;font-weight:650;overflow-wrap:anywhere;white-space:break-spaces}'+
  '.d47-sr-only{position:absolute!important;width:1px;height:1px;padding:0!important;margin:-1px!important;overflow:hidden!important;clip-path:inset(50%);white-space:nowrap!important;border:0!important}';
  function clear(target){if(target&&typeof target.replaceChildren==='function')target.replaceChildren()}
  function render(target,input={}){
@@ -142,7 +162,7 @@
    if(counts.accent)items.push(counts.accent+' accent(s) / signe(s) différent(s)');
    if(counts.missing)items.push(counts.missing+' caractère(s) manquant(s)');
    if(counts.extra)items.push(counts.extra+' caractère(s) en trop');
-   if(items.length)box.append(el('p','d47-summary',items.join(' · ')));
+   if(items.length){box.append(el('p','d47-summary',items.join(' · ')));const changes=el('ul','d47-changes');changes.setAttribute('aria-label','Emplacement des écarts');for(const line of changeDescriptions(result.columns))changes.append(el('li','',line));box.append(changes)}
    if(counts.missing||counts.extra)box.append(el('p','d47-legend','∅ = caractère absent, repère de comparaison (non saisi).'));
    if(items.length)box.append(el('p','d47-note','Les marques indiquent les écarts avec cette forme présentée. Elles ne constituent pas à elles seules un diagnostic.'));
   }
