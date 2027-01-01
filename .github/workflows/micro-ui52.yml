@@ -1,0 +1,18 @@
+name: D52 microcycle UI targeted
+on:
+  push:
+    branches: [noki-d52-micro-ui]
+permissions:
+  contents: read
+jobs:
+  UI:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --ignore-scripts --no-audit --no-fund
+      - run: npx playwright install --with-deps chromium
+      - run: npx playwright test tests/micro-ui52.spec.cjs --workers=1 --reporter=list
