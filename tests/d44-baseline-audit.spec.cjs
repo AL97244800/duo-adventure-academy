@@ -8,12 +8,12 @@ async function open(page){
   page.on('pageerror',e=>errors.push(String(e)));
   await page.route('**/*',r=>{const u=new URL(r.request().url());if(u.origin!=='http://127.0.0.1:8080'){outside.push(u.hostname);return r.abort()}if(u.pathname===path)return r.fulfill({contentType:'text/html; charset=utf-8',body:preview});return r.continue()});
   page.on('dialog',d=>d.dismiss());
-  await page.goto(path);await expect(page.locator('#academyHome')).toBeVisible();
+  await page.goto('http://127.0.0.1:8080'+path);await expect(page.locator('#academyHome')).toBeVisible();
   return {errors,outside};
 }
 for(const [width,height,touch] of [[1365,632,false],[1366,768,false],[390,844,true],[844,390,true],[568,320,true],[768,1024,true]])test('baseline visual '+width+'×'+height,async({browser})=>{
   const ctx=await browser.newContext({viewport:{width,height},hasTouch:touch,isMobile:touch,deviceScaleFactor:1});
-  const page=await ctx.newPage();await page.goto('http://127.0.0.1:8080/');const {errors,outside}=await open(page);
+  const page=await ctx.newPage();const {errors,outside}=await open(page);
   const a=await page.evaluate(()=>{
     const root=document.querySelector('#academyHome'),select=s=>root.querySelector(s),bounds=e=>{const r=e.getBoundingClientRect();return [Math.round(r.x),Math.round(r.y),Math.round(r.width),Math.round(r.height)]};
     const controls=[...root.querySelectorAll('button,select,input')].filter(e=>e.getClientRects().length&&getComputedStyle(e).visibility!=='hidden');
