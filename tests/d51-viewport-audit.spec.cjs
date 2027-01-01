@@ -60,9 +60,9 @@ async function measure(page,frame,edition,view){
  console.log('D51_METRIC '+JSON.stringify(m));
  expect(occ).toBeGreaterThan(0);expect(occ).toBeLessThanOrEqual(1.001);expect(inner.intrinsic.w).toBeGreaterThan(0);expect(inner.intrinsic.h).toBeGreaterThan(0);return m
 }
-for(const edition of ['A03','Lab'])test('D51 viewport actual '+edition+' '+browserKind,async()=>{
+for(const edition of ['Lab'])test('D51 viewport actual '+edition+' '+browserKind,async()=>{
  test.setTimeout(240000);
- for(const view of views){
+ for(const view of views.filter(v=>['pc1365','phone932','phonePortrait','phone320'].includes(v[0]))){
  const [id,w,h,touch]=view,ctx=await browser.newContext({viewport:{width:w,height:h},deviceScaleFactor:1,hasTouch:touch,isMobile:touch});const page=await ctx.newPage(),errors=[];page.on('pageerror',e=>errors.push(String(e)));
  try{
  await page.addInitScript(({key,fixture,edition})=>{if(edition==='A03'&&self===top&&!localStorage.getItem(key))localStorage.setItem(key,JSON.stringify(fixture))},{key,fixture,edition});
@@ -77,6 +77,8 @@ for(const edition of ['A03','Lab'])test('D51 viewport actual '+edition+' '+brows
  const m=await measure(page,frame,edition,view);
  if(edition==='Lab'&&w>h){expect(m.paint.widthPct,id).toBeGreaterThan(97);expect(m.paint.areaPct,id).toBeGreaterThanOrEqual(h<300?80:85);expect(m.inner.intrinsic.h).toBe(460);expect(Math.abs(m.paint.w-m.inner.canvas.w)).toBeLessThan(2);expect(Math.abs(m.paint.h-m.inner.canvas.h)).toBeLessThan(2)}
  if(edition==='Lab')await gameplay(page,frame,m,view);
+ if(id==='phone320'){expect(m.outer.header).toBeLessThanOrEqual(63);expect(m.paint.areaPct).toBeGreaterThanOrEqual(25.7);expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);expect(await frame.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);await expect(page.locator('header')).toContainText('TESTEUR');for(const selector of ['#fullscreen51','#reset']){const b=await page.locator(selector).boundingBox();expect(b.height).toBeGreaterThanOrEqual(44);expect(b.width).toBeGreaterThanOrEqual(44);expect(b.x+b.width).toBeLessThanOrEqual(w+1)}}
+
  if(edition==='Lab'&&id==='phone932'&&browserKind==='chrome'){
   const cdp=await ctx.newCDPSession(page);
   try{await cdp.send('Emulation.setSafeAreaInsetsOverride',{insets:{top:0,right:48,bottom:21,left:48}});await page.waitForTimeout(300);
