@@ -39,14 +39,25 @@ function mount({panel,model,persist,canOpen,exit}){
 #recevoir52View details summary{min-height:44px;display:flex;align-items:center;cursor:pointer}
 #recevoir52View .recevoir52-status{color:#c6f4cf;font-weight:700}
 @media(max-height:420px) and (orientation:landscape){#schoolPanel #recevoir52View{gap:4px;padding:6px;max-height:100%;grid-template-columns:minmax(0,1fr)}#recevoir52View .recevoir52-header{padding:0}#recevoir52View .recevoir52-card{gap:4px;padding:6px;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center}#recevoir52View .recevoir52-card h3,#recevoir52View .recevoir52-card form,#recevoir52View .recevoir52-card .recevoir52-choices{grid-column:1/-1}#recevoir52View .recevoir52-block{min-height:50px}#recevoir52View .recevoir52-block strong{font-size:30px}#recevoir52View .recevoir52-person{font-size:22px}#recevoir52View .recevoir52-choices{grid-template-columns:repeat(6,minmax(0,1fr))}#recevoir52View .recevoir52-footer{gap:3px}#recevoir52View .recevoir52-title{font-size:16px}#recevoir52View .recevoir52-card p{font-size:14px}}
-#duo11 #schoolPanel[data-recevoir52="true"]>#recevoir52View{width:min(720px,100%);max-width:100%;max-height:100%;display:grid;align-content:start;grid-template-columns:minmax(0,1fr);margin:0;overflow:auto}\n#duo11 #schoolPanel[data-recevoir52="true"] #recevoir52View form{display:grid;grid-template-columns:minmax(0,1fr);gap:7px}\n#duo11 #schoolPanel[data-recevoir52="true"] #recevoir52View input{width:100%;max-width:none;min-width:0;height:48px;margin:0}\n@media(max-width:370px){#duo11 #schoolPanel[data-recevoir52="true"]>#recevoir52View{padding:6px;gap:4px}#recevoir52View .recevoir52-card{padding:6px;gap:4px}#recevoir52View .recevoir52-block{min-height:56px;padding:4px}#recevoir52View .recevoir52-person{font-size:23px}#recevoir52View h3{font-size:20px}#recevoir52View .recevoir52-card p{font-size:14px;line-height:1.2}#recevoir52View .recevoir52-card .recevoir52-note{font-size:12px;line-height:1.2}#recevoir52View .recevoir52-footer{gap:3px}}\n#recevoir52View :focus-visible{outline:3px solid #ffdc83;outline-offset:2px}
+#duo11 #schoolPanel[data-recevoir52="true"]>#recevoir52View{width:min(720px,100%);max-width:100%;max-height:100%;display:grid;align-content:start;grid-template-columns:minmax(0,1fr);margin:0;overflow:auto}\n#duo11 #schoolPanel[data-recevoir52="true"] #recevoir52View form{display:grid;grid-template-columns:minmax(0,1fr);gap:7px}\n#duo11 #schoolPanel[data-recevoir52="true"] #recevoir52View input{width:100%;max-width:none;min-width:0;height:48px;margin:0}\n@media(max-width:370px){#duo11 #schoolPanel[data-recevoir52="true"]>#recevoir52View{padding:6px;gap:4px}#recevoir52View .recevoir52-card{padding:6px;gap:4px}#recevoir52View .recevoir52-block{min-height:56px;padding:4px}#recevoir52View .recevoir52-person{font-size:23px}#recevoir52View h3{font-size:20px}#recevoir52View .recevoir52-card p{font-size:14px;line-height:1.2}#recevoir52View .recevoir52-card .recevoir52-note{font-size:12px;line-height:1.2}#recevoir52View .recevoir52-footer{gap:3px}}\n/* The sticky header can cover the first cue when WebKit scrolls to the
+ * focused field in a short visual viewport. Keep it in normal flow here. */
+#duo11 #schoolPanel[data-recevoir52="true"]>#recevoir52View[data-phase="written"][data-short="true"]{gap:4px;padding:5px;align-content:start}
+#recevoir52View[data-phase="written"][data-short="true"] .recevoir52-header{position:static;padding:0;gap:4px}
+#recevoir52View[data-phase="written"][data-short="true"] .recevoir52-title{font-size:15px}
+#recevoir52View[data-phase="written"][data-short="true"] .recevoir52-count{font-size:11px;margin:0}
+#recevoir52View[data-phase="written"][data-short="true"] .recevoir52-card{gap:4px;padding:6px}
+#recevoir52View[data-phase="written"][data-short="true"] .recevoir52-card h3{font-size:19px}
+#recevoir52View[data-phase="written"][data-short="true"] .recevoir52-card p{font-size:14px;line-height:1.2}
+#recevoir52View[data-phase="written"][data-short="true"] .recevoir52-card .recevoir52-note{font-size:12px}
+#recevoir52View[data-phase="written"][data-short="true"] .recevoir52-footer>small{display:none}
+#recevoir52View :focus-visible{outline:3px solid #ffdc83;outline-offset:2px}
 `;document.head.append(style);
  let active=false,session=null,phase='',current=null,variant=0,attempt=0;
  const newSession=()=>({index:0,correctIds:new Set(),written:0,skipped:0,resuming:false});
  function valid(){return active&&canOpen()}
  function mark(data){if(!valid()||!data||data.cardId!==current.id)return false;const ids=[...new Set([current.id,...(Array.isArray(data.exposedCardIds)?data.exposedCardIds:[])])];return persist(ids,current.id);}
  function frame(stage,title){
-  phase=stage;view.dataset.phase=stage;view.replaceChildren();
+  phase=stage;view.dataset.phase=stage;syncShort();view.replaceChildren();
   const header=element('div','recevoir52-header'),heading=element('div','recevoir52-title','Forge · recevoir'),count=element('small','recevoir52-count',(current?'Sujet : '+current.pronoun+' · futur · ':'')+title);heading.append(count);if(session.correctIds.size)heading.append(element('small','recevoir52-count',session.correctIds.size+' forme'+(session.correctIds.size===1?' retrouvée':'s retrouvées')+' après apprentissage'));
   header.append(heading,button('recevoir52Exit','Retour au jeu',()=>{dismiss();exit()},'recevoir52-secondary'));view.append(header);
   const card=element('div','recevoir52-card'),footer=element('div','recevoir52-footer');view.append(card,footer);
@@ -115,7 +126,8 @@ function mount({panel,model,persist,canOpen,exit}){
  function open(cardId){if(!canOpen()||active)return false;if(!session)session=newSession();else session.resuming=true;const wanted=model.cards.findIndex(c=>c.id===cardId);if(wanted>=0)session.index=wanted;active=true;panel.dataset.recevoir52='true';view.hidden=false;lesson();return true}
  function dismiss(){if(!active)return;active=false;delete panel.dataset.recevoir52;view.hidden=true;view.replaceChildren();phase='';current=null}
  view.addEventListener('keydown',e=>{if(active&&e.key==='Escape'){e.preventDefault();e.stopPropagation();dismiss();exit()}});
- const reposition=()=>{if(active&&document.activeElement?.id==='recevoir52Answer')requestAnimationFrame(()=>{if(active){const field=view.querySelector('#recevoir52Answer');if(field)field.scrollIntoView({block:'center',inline:'nearest',behavior:'auto'})}});};
+ function syncShort(){view.dataset.short=String(Math.min(innerHeight,window.visualViewport?.height||innerHeight)<=430)}
+ const reposition=()=>{if(!active)return;syncShort();if(document.activeElement?.id==='recevoir52Answer')requestAnimationFrame(()=>{if(active){const field=view.querySelector('#recevoir52Answer'),form=field?.closest('form');if(!field||!form)return;const r=form.getBoundingClientRect(),scroll=view.getBoundingClientRect(),v=window.visualViewport,top=Math.max(scroll.top,v?.offsetTop||0),bottom=Math.min(scroll.bottom,(v?.offsetTop||0)+(v?.height||innerHeight));if(r.top<top||r.bottom>bottom)form.scrollIntoView({block:'nearest',inline:'nearest',behavior:'auto'});}});};
  window.visualViewport?.addEventListener('resize',reposition);view.addEventListener('focusin',reposition);
  return Object.freeze({open,dismiss,isActive:()=>active});
 }

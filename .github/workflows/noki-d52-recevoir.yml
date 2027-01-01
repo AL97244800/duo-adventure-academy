@@ -1,7 +1,7 @@
 name: D52 recevoir futur Lab référence
 on:
   push:
-    branches: [noki-d52-recevoir-lab]
+    branches: [noki-d52-recevoir-final]
 permissions:
   contents: read
 jobs:
