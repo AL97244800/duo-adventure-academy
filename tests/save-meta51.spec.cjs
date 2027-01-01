@@ -80,3 +80,9 @@ test('D51 nouvelle partie réelle via formulaire malgré ancienne métadonnée i
  await page.locator('#homePlay').click();const saved=await page.evaluate(k=>JSON.parse(localStorage.getItem(k)),newKey);
  expect(saved.saveMeta51).toMatchObject({profileId:id,sourceKind:'play',origin:'new',playTimeComplete:true});expect(saved.saveMeta51.sequence).toBeGreaterThanOrEqual(1);expect(saved.saveMeta51.createdAt<=saved.saveMeta51.lastSavedAt).toBe(true);expect(saved.saveMeta51.createdAt).not.toBeNull();expect(await raw(page)).toBe(JSON.stringify(seed));await check(page,proof);
 });
+test('D51 fermeture normale de page : observer le véritable pagehide avant de relire le stockage',async({page})=>{
+ const proof=await boot(page);await page.locator('#homePlay').click();await page.clock.runFor(400);const before=await read(page),ctx=page.context();
+ await check(page,proof);const closed=page.waitForEvent('close');await page.close({runBeforeUnload:true});await closed;
+ const state=await ctx.storageState(),entry=state.origins.flatMap(origin=>origin.localStorage).find(x=>x.name===key);expect(entry).toBeTruthy();
+ const after=JSON.parse(entry.value);expect(after.saveMeta51.adventureId).toBe(before.saveMeta51.adventureId);expect(after.saveMeta51.sequence).toBeGreaterThan(before.saveMeta51.sequence);expect(after.saveMeta51.lastSavedAt>=before.saveMeta51.lastSavedAt).toBe(true);expect(after.saveMeta51.observedPlayMs).toBeGreaterThanOrEqual(before.saveMeta51.observedPlayMs);expect(after.history).toEqual(before.history);
+});
