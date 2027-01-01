@@ -25,6 +25,7 @@ test('D43 actual live game produces source, strict read-only adoption and immuta
   const reads=[];let writes=0;const reader={getItem:k=>{reads.push(k);return localStorage.getItem(k)},setItem:()=>{writes++;throw Error('ÉCRITURE INTERDITE')},removeItem:()=>{writes++;throw Error('ÉCRITURE INTERDITE')}};
   let denied=false;try{api.list(reader,false)}catch{denied=true}const preReads=reads.length;
   const list=api.list(reader,true);const choose=dest=>api.stage({storage:reader,consent:true,sourceId:'legacy',indexRaw:list.indexRaw,destinationId:dest});
+  let invalidGeometry=0;for(const mutate of [v=>v.world.revision=999,v=>v.world.graphRev=999,v=>v.world.roomId='FAUSSE_ZONE']){const v=JSON.parse(before[key]);mutate(v);try{api.validate(JSON.stringify(v))}catch{invalidGeometry++;}}
   const first=choose(id),second=choose(id);
   const db=await new Promise((ok,ko)=>{const q=indexedDB.open(AcademyLegacy43.DB_NAME,1);q.onupgradeneeded=()=>q.result.createObjectStore('continuity');q.onsuccess=()=>ok(q.result);q.onerror=()=>ko(q.error)});
   const race=await Promise.allSettled([api.adopt(db,first),api.adopt(db,second)]);
@@ -32,13 +33,15 @@ test('D43 actual live game produces source, strict read-only adoption and immuta
   const after=await read(),current=AcademyContinuity43.decode(after[0],id,api.validate),archive=AcademyContinuity43.decode(after[1],id,api.validate);
   const third=choose('33333333-3333-4333-8333-333333333333');localStorage.setItem(P+'academy-motion-v1','standard');let stale=false;try{await api.adopt(db,third)}catch{stale=true}localStorage.setItem(P+'academy-motion-v1',before[P+'academy-motion-v1']);
   const thirdAbsent=await new Promise((ok,ko)=>{const t=db.transaction('continuity','readonly'),s=t.objectStore('continuity'),p=s.get(AcademyContinuity43.key(third.id)),a=s.get(AcademyContinuity43.backupKey(third.id,1));t.oncomplete=()=>ok(p.result===undefined&&a.result===undefined);t.onabort=()=>ko(t.error)});
-  db.close();return {denied,preReads,reads,writes,before,afterSource:bytes(),payload,first,stale,thirdAbsent,race:race.map(x=>x.status),result:race.find(x=>x.status==='fulfilled').value,
+  const fourth=choose('44444444-4444-4444-8444-444444444444');let interrupted=false;const originalAdd=IDBObjectStore.prototype.add;IDBObjectStore.prototype.add=function(value,k){if(k===AcademyContinuity43.key(fourth.id))throw new DOMException('Quota simulé après préparation archive','QuotaExceededError');return originalAdd.call(this,value,k)};try{await api.adopt(db,fourth)}catch{interrupted=true}finally{IDBObjectStore.prototype.add=originalAdd};
+  const fourthAbsent=await new Promise((ok,ko)=>{const t=db.transaction('continuity','readonly'),s=t.objectStore('continuity'),p=s.get(AcademyContinuity43.key(fourth.id)),a=s.get(AcademyContinuity43.backupKey(fourth.id,1));t.oncomplete=()=>ok(p.result===undefined&&a.result===undefined);t.onabort=()=>ko(t.error)});
+  db.close();return {denied,preReads,reads,writes,before,afterSource:bytes(),payload,first,stale,thirdAbsent,invalidGeometry,interrupted,fourthAbsent,race:race.map(x=>x.status),result:race.find(x=>x.status==='fulfilled').value,
     migratedPayload:current.payload,samePayload:current.payload===before[key]&&archive.payload===before[key],samePreferences:current.preferences===archive.preferences,current:current.schema,archive:archive.schema,preferences:JSON.parse(current.preferences)};
  },{key,P,id,depSource:makeDeps.toString()});
  expect(proof.denied).toBe(true);expect(proof.preReads).toBe(0);expect(proof.writes).toBe(0);
  expect(proof.reads.every(k=>k.startsWith(P)&&!k.includes('nal-'))).toBe(true);expect(proof.afterSource).toEqual(proof.before);
  expect(proof.payload.world).not.toBeNull();expect(proof.payload.money).toBe(59);expect(proof.payload.owned).toContain('jump');expect(proof.payload.jan15State.events.at(-1).outcome).toBe('assisted');expect(proof.payload.diagnostic42State.forms['tenir|infinitif passé|0'].auxiliaire.days).toBe(1);expect(proof.payload.context42State.seen.length).toBeGreaterThan(0);
- expect(proof.first.worldAvailable).toBe(true);expect(proof.race.sort()).toEqual(['fulfilled','rejected']);expect(proof.result).toMatchObject({sourceUnchanged:true,activate:false,status:'adopted-local-snapshot'});expect(proof.stale).toBe(true);expect(proof.thirdAbsent).toBe(true);
+ expect(proof.first.worldAvailable).toBe(true);expect(proof.race.sort()).toEqual(['fulfilled','rejected']);expect(proof.result).toMatchObject({sourceUnchanged:true,activate:false,status:'adopted-local-snapshot'});expect(proof.stale).toBe(true);expect(proof.thirdAbsent).toBe(true);expect(proof.invalidGeometry).toBe(3);expect(proof.interrupted).toBe(true);expect(proof.fourthAbsent).toBe(true);
  expect(proof.samePayload).toBe(true);expect(proof.samePreferences).toBe(true);expect([proof.current,proof.archive]).toEqual([2,1]);
  expect(proof.preferences.values[P+'academy-motion-v1']).toBeUndefined();expect(proof.preferences.values['academy-motion-v1']).toBe('reduce');expect(JSON.parse(proof.preferences.values['academy-touch-preferences-v1:legacy'])).toEqual(touch);
  // Test a reconstructed fictive target profile in a completely separate
