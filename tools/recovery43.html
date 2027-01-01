@@ -435,7 +435,7 @@ function scan(storage,profiles,saves,helpers={}){
     const selected=a||b;let legacy=null;
     if(p.id==='legacy'){try{const raw=get('academy-school02');if(raw!==null){legacy=json(raw);if(!object(legacy))warnings.push(edition.label+' : ancien historique non lisible.')}}catch(e){warnings.push(edition.label+' : ancien historique non lisible.')}}
     // No data mutation, no recovery action, no transfer from scanner.
-    entries.push({name:p.name,avatar:p.avatar??null,active:activeDefault&&p.id==='legacy'&&!!a?true:activeRaw===null?null:activeRaw===p.id,activeDefault:activeDefault&&p.id==='legacy'&&!!a,source:edition.label,experimental:edition.prefix!=='',path:a&&selected.compatibility==='save-original'&&!(edition.prefix==='academy-preview:metro31-s3-slice3:play:'&&selected.v.level>1)&&(p.indexed||p.id==='legacy')?edition.path:null,indexed:p.indexed||p.id==='legacy',storage:a?'principale':'secours',backupAvailable:!!b,compatibility:selected.compatibility,...describe(selected.v,legacy,saves,edition,helpers)});
+    entries.push({name:p.name,avatar:p.avatar??null,active:activeDefault&&p.id==='legacy'&&!!a?true:activeRaw===null?null:activeRaw===p.id,activeDefault:activeDefault&&p.id==='legacy'&&!!a,source:edition.label,experimental:edition.prefix!=='',path:a&&indexOkay&&selected.compatibility==='save-original'&&!(edition.prefix==='academy-preview:metro31-s3-slice3:play:'&&selected.v.level>1)&&(p.indexed||p.id==='legacy')?edition.path:null,indexed:p.indexed||p.id==='legacy',storage:a?'principale':'secours',backupAvailable:!!b,compatibility:selected.compatibility,...describe(selected.v,legacy,saves,edition,helpers)});
    }catch(e){warnings.push(edition.label+' / '+p.name+' : lecture impossible. Aucune modification.')}
   }
  }
