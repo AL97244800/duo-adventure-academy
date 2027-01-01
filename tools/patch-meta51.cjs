@@ -41,7 +41,7 @@ function bootMeta51(v){
   const chosen=AcademySaveMeta51.validate(v?.saveMeta51,meta51Binding),primary=AcademySaveMeta51.fromRaw(profileToken?.primaryRaw,meta51Binding);if(v&&Object.hasOwn(v,'saveMeta51')&&!chosen)throw Error('Métadonnées antérieures invalides ; originale conservée.');const previousFromBackup=!!chosen&&(!primary||AcademySaveMeta51.snapshotId(primary)!==AcademySaveMeta51.snapshotId(chosen));
   meta51Session=AcademySaveMeta51.createSession({binding:meta51Binding,previous:v?.saveMeta51,previousFromBackup,newAdventure:fresh,wallNow:()=>Date.now(),monoNow:()=>performance.now(),randomUUID:meta51UUID});
   const m=meta51Session.current();if(m)$('#saveStatus').title=meta51Date(m);else if(v)$('#saveStatus').title='Dernière sauvegarde : date antérieure inconnue';
- }catch(e){meta51Session=null;/* Never prevent restoration of old progress. */}
+ }catch(e){meta51Session=null;recoveryRequired=true;$('#saveStatus').textContent='⚠ Métadonnées de sauvegarde indisponibles : original conservé.';/* Restore old progress, but do not invite unsaved play. */}
 }
 function meta51Date(m){return 'Dernière sauvegarde : '+(AcademySaveMeta51.formatDate(m?.lastSavedAt??null)||'date inconnue')+' (heure de l’appareil)'}
 function meta51ProfileInfo(id){

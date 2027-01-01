@@ -24,8 +24,8 @@ test('D51 runtime réel : nouveau profil, date locale, durée active, pause/masq
  test.setTimeout(90000);const proof=await boot(page);await page.locator('#homePlay').click();const first=await read(page);
  expect(first.saveMeta51).toMatchObject({schema:1,profileId:'legacy',sourceKind:'play',edition:ns,writer:'daa-d51-v1',origin:'new',playTimeComplete:true,saveKind:'automatic'});expect(first.saveMeta51.createdAt).toBe(first.saveMeta51.lastSavedAt);expect(first.saveMeta51.lastSessionStartedAt).not.toBeNull();expect(first.saveMeta51.observedPlayMs).toBeLessThan(500);
  await page.clock.runFor(2500);await pause(page);const active=await manual(page);expect(active.saveMeta51.observedPlayMs).toBeGreaterThan(500);expect(active.saveMeta51.observedPlayMs).toBeLessThan(3500);
- const oldRaw=await raw(page);await page.clock.runFor(5000);const paused=await manual(page);expect(paused.saveMeta51.observedPlayMs).toBe(active.saveMeta51.observedPlayMs);expect(paused.saveMeta51.sequence).toBe(active.saveMeta51.sequence+1);expect(paused.saveMeta51.lastSavedAt>active.saveMeta51.lastSavedAt).toBe(true);
- expect(await page.evaluate(k=>localStorage.getItem(k),backup)).toBe(oldRaw);expect(paused.saveMeta51.backup.savedAt).toBe(active.saveMeta51.lastSavedAt);expect(paused.saveMeta51.backup.copiedAt).toBe(paused.saveMeta51.lastSavedAt);expect(paused.saveMeta51.saveKind).toBe('manual');
+ await page.clock.runFor(5000);await page.clock.pauseAt(new Date(await page.evaluate(()=>Date.now()+1000)));const oldRaw=await raw(page),preManual=JSON.parse(oldRaw);expect(preManual.saveMeta51.sequence).toBeGreaterThan(active.saveMeta51.sequence);expect(preManual.saveMeta51.observedPlayMs).toBe(active.saveMeta51.observedPlayMs);const paused=await manual(page);expect(paused.saveMeta51.observedPlayMs).toBe(active.saveMeta51.observedPlayMs);expect(paused.saveMeta51.sequence).toBe(preManual.saveMeta51.sequence+1);expect(paused.saveMeta51.lastSavedAt>=preManual.saveMeta51.lastSavedAt).toBe(true);
+ expect(await page.evaluate(k=>localStorage.getItem(k),backup)).toBe(oldRaw);expect(paused.saveMeta51.backup.savedAt).toBe(preManual.saveMeta51.lastSavedAt);expect(paused.saveMeta51.backup.copiedAt).toBe(paused.saveMeta51.lastSavedAt);expect(paused.saveMeta51.saveKind).toBe('manual');
  await page.locator('#home44PauseView details summary').last().click();await expect(page.locator('#saveMeta51Details')).toContainText('Première sauvegarde de l’aventure');await expect(page.locator('#saveMeta51Details')).toContainText('1 janv. 2027');
  await closePause(page);await page.clock.runFor(300);
  // Synthetic hidden event, actual runtime visibility handler. Frames still
@@ -39,7 +39,7 @@ test('D51 runtime réel : nouveau profil, date locale, durée active, pause/masq
  await page.clock.runFor(3000);await page.locator('#schoolAnswer').fill(answer);await page.locator('#schoolValidate').click();await expect(page.locator('#schoolFeedback')).toContainText('Bravo');const school=await read(page);
  expect(school.saveMeta51.observedPlayMs-afterHidden.saveMeta51.observedPlayMs).toBeLessThan(600);expect(school.jan15State.events.at(-1).day).toBe('2027-01-01');expect(school.jan15State.events.at(-1).outcome).toBe('autonomous');
  await page.locator('#schoolClose').click();await page.locator('#gameMenu').click();await page.reload();
- await expect(page.locator('#home44Save')).toContainText('Dernière sauvegarde');await expect(page.locator('#home44Save')).not.toContainText('date antérieure inconnue');
+ await expect(page.locator('#home44Save')).toContainText('Dernière sauvegarde');await expect(page.locator('#home44Save')).not.toContainText('date antérieure inconnue');await expect(page.locator('#home44Save')).toContainText('heure de l’appareil');
  await page.locator('#homePlay').click();const reopened=await read(page);expect(reopened.saveMeta51.adventureId).toBe(first.saveMeta51.adventureId);expect(reopened.saveMeta51.sessionId).not.toBe(first.saveMeta51.sessionId);expect(reopened.saveMeta51.createdAt).toBe(first.saveMeta51.createdAt);expect(reopened.saveMeta51.observedPlayMs).toBeGreaterThanOrEqual(school.saveMeta51.observedPlayMs);expect(reopened.jan15State.events).toEqual(school.jan15State.events);
  const state=await page.context().storageState();await check(page,proof);await page.close();
  // New browser context with the byte-preserved persistent storage snapshot,
@@ -60,7 +60,7 @@ test('D51 ancienne aventure réelle : historique et date antérieure inconnus, c
  await page.evaluate(()=>window.__d51FailPrimary=false);const success=await manual(page);expect(success.saveMeta51.sequence).toBe(before.saveMeta51.sequence+1);expect(success.saveMeta51.lastSavedAt>before.saveMeta51.lastSavedAt).toBe(true);expect(success.saveMeta51.observedPlayMs).toBe(before.saveMeta51.observedPlayMs);expect(success.history).toEqual(before.history);expect(success.saveMeta51.backup.snapshotId).toBe(before.saveMeta51.adventureId+':'+before.saveMeta51.sequence);await check(page,proof);
 });
 test('D51 métadonnées étrangères présentées comme ancien enregistrement : données protégées sans réécriture',async({page})=>{
- const seed={...fakeOld,saveMeta51:{schema:99}},proof=await boot(page,{seed});await page.locator('#homePlay').click();await expect(page.locator('#saveStatus')).toContainText('Sauvegarde impossible');expect(await raw(page)).toBe(JSON.stringify(seed));expect(await page.evaluate(k=>localStorage.getItem(k),backup)).toBeNull();await check(page,proof);
+ const seed={...fakeOld,saveMeta51:{schema:99}},proof=await boot(page,{seed});await expect(page.locator('#homePlay')).toBeDisabled();await expect(page.locator('#home44Save')).toContainText('protégée');expect(await raw(page)).toBe(JSON.stringify(seed));expect(await page.evaluate(k=>localStorage.getItem(k),backup)).toBeNull();await check(page,proof);
 });
 test('D51 cadre Laboratoire opaque : vraie sauvegarde fictive RAM identifiée test, pas de lecture ou écriture de source',async({page})=>{
  const host=lab.renderHost(),rawGame=lab.renderGame();const anchor='window.__ACADEMY_WORKSPACE49__=true;',tail='function saveAcademy(intent){';
@@ -71,4 +71,12 @@ test('D51 cadre Laboratoire opaque : vraie sauvegarde fictive RAM identifiée te
  await page.goto('/d51lab/index.html');const frame=page.frameLocator('iframe');await frame.locator('#homePlay').click();
  const child=page.frames().find(f=>f.url().endsWith('/jeu-test.html'));const result=await child.evaluate(()=>({meta:window.__fixtureMeta51(),origin:self.origin,blocked:(()=>{try{window.localStorage;return false}catch{return true}})()}));
  expect(result.origin).toBe('null');expect(result.blocked).toBe(true);expect(result.meta.sourceKind).toBe('test');expect(result.meta.origin).toBe('new');expect(await page.evaluate(k=>localStorage.getItem(k),sentinel)).toBe('HISTORIQUE FICTIF');expect(errors).toEqual([]);
+});
+test('D51 nouvelle partie réelle via formulaire malgré ancienne métadonnée incompatible : nouvel UUID et original intact',async({page})=>{
+ const seed={...fakeOld,saveMeta51:{schema:99}},proof=await boot(page,{seed});await expect(page.locator('#homePlay')).toBeDisabled();await expect(page.locator('#homeNewGame')).toBeEnabled();
+ await page.locator('#homeNewGame').click();await page.locator('#profileName').fill('Aventurier fictif D51');await page.locator('#profileCreate [type=submit]').click();
+ await expect(page.locator('#homeProfile')).toContainText('Aventurier fictif D51');await expect(page.locator('#homePlay')).toBeEnabled();
+ const id=await page.evaluate(k=>localStorage.getItem(k),prefix+'academy-active-v1');expect(id).toMatch(/^[a-f0-9-]{36}$/);const newKey=key+'-'+id;
+ await page.locator('#homePlay').click();const saved=await page.evaluate(k=>JSON.parse(localStorage.getItem(k)),newKey);
+ expect(saved.saveMeta51).toMatchObject({profileId:id,sourceKind:'play',origin:'new',playTimeComplete:true});expect(saved.saveMeta51.sequence).toBeGreaterThanOrEqual(1);expect(saved.saveMeta51.createdAt<=saved.saveMeta51.lastSavedAt).toBe(true);expect(saved.saveMeta51.createdAt).not.toBeNull();expect(await raw(page)).toBe(JSON.stringify(seed));await check(page,proof);
 });
