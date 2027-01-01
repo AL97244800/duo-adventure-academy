@@ -511,3 +511,6 @@ La directive 32 (Conjugaison du 15 janvier) reste prioritaire en cas de retour b
 - D33–D34, 31/12/2026 soir : programme configurable permanent, 28 verbes/1297 formes vérifiées, valorisation différenciée des corrections avec plafond de 3 pièces/10 points par forme, conservation du journal et acquis, copie locale volontaire D32. Édition isolée à valider avant publication ; D32 et Metroidvania 01 restent indépendants.
 
 - D35 01/01 : priorité découverte et mémorisation active des formes vérifiées, académie locale volontaire, avant évaluation. Branche dédiée, validation et aperçu indépendant, Défis01 inchangé.
+
+### Directives D35–42 — consolidation
+Voir [plan directeur D42](PLAN_DIRECTEUR_PEDAGOGIQUE_42.md), [matrice](MATRICE_PEDAGOGIQUE_36.md) et [correctifs Académie02](ACADEMIE_39_VALIDATION.md). D36–38 pilotes internes, D39 priorité utile et isolée. 0 €, aucune donnée réelle.

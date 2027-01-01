@@ -260,3 +260,6 @@ Anthony demande des défis de conjugaison permanents, configurables, et une valo
 
 ### 1er janvier 2027 00h38 — directive 35
 Anthony veut un véritable enseignement préalable (exemple « je tins ») plutôt qu'une succession de défis. Développer une première académie isolée sur base D33/D34, tables vérifiées, explications, mémorisation masquée, révisions et bilan. Pas d'interruption de Défis01 ni de perte d'acquis ; copie locale volontaire après vérification. Voir docs/ACADEMIE_35.md. Test adulte avant utilisation matérielle par l'enfant ; aucun vrai travail ni donnée scolaire dans dépôt/tests. Budget 0 €.
+
+### Directives D35–42 — consolidation
+Voir [plan directeur D42](PLAN_DIRECTEUR_PEDAGOGIQUE_42.md), [matrice](MATRICE_PEDAGOGIQUE_36.md) et [correctifs Académie02](ACADEMIE_39_VALIDATION.md). D36–38 pilotes internes, D39 priorité utile et isolée. 0 €, aucune donnée réelle.

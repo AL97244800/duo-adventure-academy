@@ -85,7 +85,7 @@ test('D35 : deux lecteurs séparés, exacts, readonly, aucune lecture à créati
  const make=(namespace,devMode)=>vm.runInNewContext(storageCode(namespace)+'\n({storage:localStorage,d32:typeof readD32Source===\'undefined\'?null:readD32Source,d33:typeof readD33Source===\'undefined\'?null:readD33Source})',{window:{localStorage:data},devMode});
  const normal=make('conjugaison-defis-academie-01',false);
  assert.equal(data.reads.length,0);assert.equal(data.writes.length,0);
- for(const ns of ['conjugaison-defis-01','conjugaison-defis-02','conjugaison-defis-academie-02','alpha','conjugaison-15-jan-01'])assert.equal(make(ns,false).d33,null);
+ for(const ns of ['conjugaison-defis-01','conjugaison-defis-02','conjugaison-defis-academie-03','alpha','conjugaison-15-jan-01'])assert.equal(make(ns,false).d33,null);
  const dev=make('conjugaison-defis-academie-01',true);assert.equal(dev.d32,null);assert.equal(dev.d33,null);
  for(const source of [normal.d32,normal.d33])for(const bad of ['academy-nal-fiction-v1',defis+key,'academy-game04/../x','academy-active-v1\n','academy-game04-'+sourceId.toUpperCase().replace(/1/g,'A'),null,{}])assert.throws(()=>source(bad),/interdite/);
  assert.equal(data.reads.length,0);assert.equal(normal.d32(key),'D32');assert.equal(normal.d33(key),'D33');
@@ -133,4 +133,57 @@ test('D35 : legacy D33 avec récompenses et historique antérieur, priorité au 
  assert.deepEqual(copy.history[otherId],{ok:true,tries:1});
  assert.deepEqual(copy.history[d33CardId],d33Row);assert.deepEqual(copy.jan15State,d33Save().jan15State);
  assert.deepEqual(snapshot(source),before);assert.deepEqual(source.writes,[]);
+});
+
+const jan35=require('../modules/lumea/adaptive/jan15.js').buildAcademy(AcademySchool);
+const study35=require('../modules/lumea/adaptive/study-memory.js').build(AcademySchool);
+const ts=Date.parse('2027-01-02T10:00:00Z');
+const study=study35.recall({state:study35.observe({cardIds:[d33CardId],now:ts,day:'2027-01-02'}),cardId:d33CardId,now:ts+10000,day:'2027-01-02',correct:true});
+const d35Save=()=>({...d33Save(),jan15State:{...d33Save().jan15State,events:[...d33Save().jan15State.events,{...d33Event,mode:'memorize'},{...d33Event,day:'2027-01-03',mode:'recall-exam',outcome:'autonomous'}]},study35State:study});
+test('D39 : ouverture uniquement Académie 02 jeu, trois lecteurs distincts, lecture limitée aux clés autorisées',()=>{
+ const old='academy-preview:conjugaison-15-jan-01:play:',defis='academy-preview:conjugaison-defis-01:play:',academy='academy-preview:conjugaison-defis-academie-01:play:',dest='academy-preview:conjugaison-defis-academie-02:play:';
+ const data=memory([[old+key,'D32'],[defis+key,'D33'],[academy+key,'D35'],['academy-game04','stable']]);
+ const make=(namespace,devMode)=>vm.runInNewContext(storageCode(namespace)+'\n({storage:localStorage,d32:typeof readD32Source===\'undefined\'?null:readD32Source,d33:typeof readD33Source===\'undefined\'?null:readD33Source,d35:typeof readD35Source===\'undefined\'?null:readD35Source})',{window:{localStorage:data},devMode});
+ const normal=make('conjugaison-defis-academie-02',false);
+ for(const ns of ['conjugaison-defis-01','conjugaison-defis-academie-01','conjugaison-defis-academie-03','alpha','conjugaison-15-jan-01'])assert.equal(make(ns,false).d35,null);
+ const dev=make('conjugaison-defis-academie-02',true);assert.equal(dev.d32,null);assert.equal(dev.d33,null);assert.equal(dev.d35,null);
+ for(const source of [normal.d32,normal.d33,normal.d35])for(const bad of ['academy-nal-fiction-v1',academy+key,'academy-game04/../x','academy-active-v1\n','academy-game04-'+sourceId.replace(/1/g,'A'),null,{}])assert.throws(()=>source(bad),/interdite/);
+ assert.equal(data.reads.length,0);assert.equal(data.writes.length,0);assert.equal(normal.d32(key),'D32');assert.equal(normal.d33(key),'D33');assert.equal(normal.d35(key),'D35');
+ normal.storage.setItem(key,'D39');assert.equal(data.map.get(old+key),'D32');assert.equal(data.map.get(defis+key),'D33');assert.equal(data.map.get(academy+key),'D35');assert.equal(data.map.get(dest+key),'D39');assert.equal(data.map.get('academy-game04'),'stable');
+ assert.deepEqual(data.writes,[dest+key]);assert.equal(normal.d35.setItem,undefined);
+});
+test('D39 : copie D35 complète et exacte, modes mémorisation/évaluation de rappel, récompenses D34 et état de mémorisation',()=>{
+ const {source,target,call}=fixture(sourceId,d35Save()),before=snapshot(source),oldTarget=snapshot(target);
+ const list=transfer.list(k=>source.getItem(k),profiles,35);assert.deepEqual(list,{indexRaw:index,profiles:[legacy,p]});assert.ok(source.reads.every(k=>k===profiles.indexKey));source.reads.length=0;
+ const r=call({sourceVersion:35,jan35,study35});assert.equal(r.profile.name,'Copie Académie 01');
+ assert.deepEqual(JSON.parse(target.map.get(profiles.profileKey(candidate))),d35Save());
+ assert.deepEqual(snapshot(source),before);assert.deepEqual(source.writes,[]);
+ assert.deepEqual(target.writes,[profiles.profileKey(candidate),profiles.indexKey]);assert.equal(target.map.get(profiles.activeKey),'legacy');
+ for(const [k,v] of oldTarget)if(k!==profiles.indexKey)assert.equal(target.map.get(k),v);
+});
+test('D39 : copies D32 et D33 non ouvertes dans D35 préservées, ordre des champs étude indifférent, historique héritage intact',()=>{
+ const reordered={...d35Save(),study35State:{cards:{[d33CardId]:Object.fromEntries(Object.entries(study.cards[d33CardId]).reverse())},version:1}};
+ for(const save of [goodSave(),d33Save(),d35Save(),reordered]){
+  const {source,target,call}=fixture('legacy',save),before=snapshot(source);
+  call({sourceVersion:35,jan35,study35});const copy=JSON.parse(target.map.get(profiles.profileKey(candidate)));
+  assert.deepEqual(copy,{...save,history:{[otherId]:{ok:true,tries:1},...save.history}});
+  assert.deepEqual(snapshot(source),before);assert.deepEqual(source.writes,[]);
+ }
+});
+test('D39 : refus atomique avant écriture pour toute perte d’étude, journal ou programme malformé',()=>{
+ const bad=[
+  {...d35Save(),study35State:null},
+  {...d35Save(),study35State:{...study,raw:'interdit'}},
+  {...d35Save(),study35State:{...study,cards:{...study.cards,unknown:study.cards[d33CardId]}}},
+  {...d35Save(),study35State:{...study,cards:{[d33CardId]:{...study.cards[d33CardId],memoryCorrect:100}}}},
+  {...d35Save(),study35State:{...study,cards:{[d33CardId]:{...study.cards[d33CardId],rawAnswer:'interdit'}}}},
+  {...d35Save(),study35State:{...study,cards:{[d33CardId]:{...study.cards[d33CardId],observedDay:'2027-02-31'}}}},
+  {...d35Save(),jan15State:{...d35Save().jan15State,seen:[cardId]}},
+  {...d35Save(),jan15State:{...d35Save().jan15State,events:[{...d33Event,mode:'memorize',outcome:'autonomous'}]}},
+  {...d35Save(),jan15State:{...d35Save().jan15State,events:[{...d33Event,mode:'recall-exam',outcome:'assisted'}]}},
+  {...d35Save(),jan15State:{...d35Save().jan15State,program:{...program,deadline:'2027-02-31'}}},
+  {...d35Save(),history:{[d33CardId]:{...d33Row,coins34Earned:3}}},
+ ];const missing=d35Save();delete missing.study35State;bad.push(missing);
+ for(const save of bad){const {source,target,call}=fixture(sourceId,save),before=snapshot(source),oldTarget=snapshot(target);assert.throws(()=>call({sourceVersion:35,jan35,study35}));assert.deepEqual(snapshot(target),oldTarget);assert.deepEqual(snapshot(source),before);assert.deepEqual(source.writes,[])}
+ const f=fixture(sourceId,d35Save()),before=snapshot(f.target);assert.throws(()=>f.call({sourceVersion:35,jan35}));assert.throws(()=>f.call({sourceVersion:35,study35}));assert.deepEqual(snapshot(f.target),before);assert.deepEqual(f.source.writes,[]);
 });

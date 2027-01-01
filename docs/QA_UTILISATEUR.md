@@ -308,3 +308,13 @@ Voir CONJUGAISON_DEFIS_33_34.md. Aucun P0/P1 connu en périmètre fictif et test
 | QA-165 | Copie locale explicite D33/D32, sauvegardes et isolation, tests PC/mobile simulés | P : copie D33 dans profil neuf, aucun accès avant consentement ou écriture source, pas de synchronisation ni matériel physique testé |
 
 Aucune revendication de maîtrise réelle. Voir ACADEMIE_35.md, GRIMOIRE_CONJUGAISON_35.md, CONJUGAISON_35_COPIE_D33.md.
+
+## D36–42 — critères internes (non PED-T officiels)
+| ID | Critère | État |
+|---|---|---|
+| QA-166 | Référence grammaticale véritablement indépendante et mutation test | P : 1297/1297 formes canoniques officielles, 2/2 tests, variantes/règles et expertise humaine au-delà du corpus à poursuivre |
+| QA-167 | Contrôles renouvelables, contexte, usage des temps, diagnostic | P : pilotes 392 formulations, 24 items temps, classification prudente, navigateur fictif ; aucune activation de jeu |
+| QA-168 | Bonus espacés, preuves synthétiques, NAL unifié | P : modules purs et simulations, aucune activation pièces ni migration de journal ; transaction et expertise économique/didactique requises |
+| QA-169 | Ergonomie D39 six entrées, leçon et objectif d'acquisition cohérents, programme libre | P : tests Chromium 4/4 D39 et historiques, planner facultatif, pas preuve matériel réel |
+| QA-170 | Parent préparer contrôle et copie locale volontaire sans perte d'acquis | P : entrée locale, copie intégrée D35→D39, six clés source identiques ; NAL réel toujours bloqué |
+Voir ACADEMIE_39_VALIDATION.md et PLAN_DIRECTEUR_PEDAGOGIQUE_42.md. PED-T01…12 attendus exactement, ne pas inventer correspondance.

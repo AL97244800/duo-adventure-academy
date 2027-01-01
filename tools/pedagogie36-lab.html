@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Laboratoire pédagogique 36 — profil fictif</title>
+<style>
+[hidden]{display:none!important}*{box-sizing:border-box}body{margin:0;background:#112c2c;color:#f8eed5;font:1rem/1.5 system-ui,sans-serif}main{max-width:760px;margin:auto;padding:16px}section{border:1px solid #ba9d6f;border-radius:12px;padding:1rem;margin:1rem 0;background:#193b3a}h1,h2{line-height:1.2;color:#fbd88c}h1{font-size:clamp(1.5rem,5vw,2.4rem)}h2{font-size:1.25rem}button,input,select{min-height:44px;font:inherit;border:1px solid #d4bf93;border-radius:6px;padding:.5rem;max-width:100%}input,select{background:#fffaf0;color:#142a27}button{background:#e5c27c;color:#112c2c;cursor:pointer}button:disabled{opacity:.55;cursor:default}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #fff;outline-offset:3px}.actions{display:flex;flex-wrap:wrap;gap:.5rem}.question{font-size:1.1rem;font-weight:bold;overflow-wrap:anywhere}label{display:block;margin:.5rem 0}input{width:100%}output{font-weight:bold;display:block;margin:.5rem 0}li{overflow-wrap:anywhere;margin:.45rem 0}.notice{border-left:4px solid #fbd88c;padding-left:.8rem}small{font-size:.875rem}
+</style></head>
+<body><main>
+<h1>Laboratoire pédagogique 36</h1>
+<p class="notice">Démonstration interne, profil fictif et horloge simulée. Données conservées uniquement en mémoire de cette page, effacées au rechargement. Ni compte, ni sauvegarde, ni monnaie du jeu. Aucun résultat n'établit une maîtrise scolaire.</p>
+<section id="eval">
+<h2>1. Contrôle avec formulations variées</h2>
+<p>Les mêmes formes verbales sont proposées dans des phrases différentes. Le temps est précisé : c'est un transfert proche, pas une preuve de transfert en rédaction libre.</p>
+<div id="eval-actions" class="actions">
+<button type="button" id="novel">Trois nouvelles formulations</button>
+<button type="button" id="repeat">Trois formulations déjà rencontrées</button>
+</div>
+<p id="eval-status" role="status" aria-live="polite"></p>
+<form id="eval-form" hidden>
+<p id="eval-number"></p><p id="eval-question" class="question"></p><p id="eval-instruction"></p>
+<label for="eval-answer">Réponse (uniquement le blanc)</label><input id="eval-answer" autocomplete="off" autocapitalize="off" spellcheck="false" required aria-describedby="eval-question eval-instruction">
+<label for="confidence">Confiance (facultative, sans effet sur la note)</label>
+<select id="confidence"><option value="">Non renseignée</option><option>Peu sûr</option><option>Assez sûr</option><option>Très sûr</option></select>
+<div class="actions"><button type="submit">Valider la réponse</button><button type="button" id="abandon">Abandonner le contrôle</button></div>
+</form>
+<div id="eval-result" hidden><output id="score"></output><ol id="corrections"></ol></div>
+</section>
+<section id="economy">
+<h2>2. Bonus fictif de révision espacée</h2>
+<p>Pour ce profil fictif, une forme est supposée déjà étudiée (tenir, passé simple, première personne) : le premier ancrage ne vaut aucun bonus. Après 24 h puis 72 h supplémentaires, deux formulations distinctes peuvent donner une pièce fictive chacune. Plafond : deux bonus pour cette forme. Aucune sanction ni modification du score scolaire.</p>
+<output id="sim-day"></output>
+<div id="economy-actions" class="actions">
+<button id="base" type="button">Forme de départ</button><button id="review" type="button">Nouvelle formulation</button><button id="again" type="button">Rejouer le dernier exercice</button><button id="probe" type="button">Formulation en évaluation</button>
+<button id="plus1" type="button">Simuler +24 h</button><button id="plus3" type="button">Simuler +72 h</button>
+</div>
+<p id="economy-status" role="status"></p>
+<form id="economy-form" hidden><p id="economy-question" class="question"></p><p id="economy-instruction"></p><label for="economy-answer">Réponse</label><input id="economy-answer" autocomplete="off" autocapitalize="off" spellcheck="false" required aria-describedby="economy-question economy-instruction"><button type="submit">Valider</button></form>
+<output id="wallet" aria-live="polite">Bonus de révision fictifs : 0 pièce(s)</output><p>Attribution ordinaire du barème historique : <span id="base-coins">0</span> pièce(s) fictive(s). Distincte des bonus de révision et sans effet dans le jeu.</p>
+<ol id="ledger" aria-label="Journal simulé"></ol>
+</section>
+</main>
+<script src="../modules/lumea/school.js"></script>
+<script src="../modules/lumea/adaptive/jan15.js"></script>
+<script src="../modules/lumea/adaptive/reward-policy.js"></script>
+<script src="../modules/lumea/adaptive/study-memory.js"></script>
+<script src="../modules/lumea/adaptive/transfer-questions36.js"></script>
+<script src="../modules/lumea/adaptive/review-rewards36.js"></script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const academy=AcademyJan15.buildAcademy(AcademySchool);
+const transfer=AcademyTransfer36.build(AcademySchool,AcademyJan15);
+const study=AcademyStudy35.build(AcademySchool);
+const rewards=AcademyReviewRewards36.build({school:AcademySchool,study,hasVariant:(cardId,id)=>transfer.get(id)?.cardId===cardId});
+let seen=[], assessment=null, activity=null, lastActivity=null;
+const reveal=q=>[q.cue,q.tense,q.person,q.sentence].filter(Boolean).join(' — ');
+function presentEval(){
+ const q=assessment.questions[assessment.results.length];
+ seen=transfer.markSeen(seen,q.variantId);
+ $('eval-question').textContent=reveal(q);$('eval-question').dataset.variantId=q.variantId;
+ $('eval-instruction').textContent=q.instruction;
+ $('eval-number').textContent=(assessment.results.length+1)+' / '+assessment.questions.length;
+ $('eval-answer').value='';$('confidence').value='';$('eval-answer').focus();
+}
+function launch(mode){
+ if(assessment||activity)return;
+ const plan=transfer.plan({seen,count:3,mode});
+ $('eval-result').hidden=true;$('corrections').replaceChildren();$('score').textContent='';
+ if(!plan.questions.length){$('eval-status').textContent='Aucune formulation disponible pour ce choix.';return;}
+ assessment={questions:plan.questions,results:[],mode};
+ $('eval-status').textContent=mode==='novel'?'Nouvelles formulations dans cet atelier.':'Formulations déjà rencontrées dans cet atelier.';
+ $('eval-actions').hidden=true;$('eval-form').hidden=false;$('economy').hidden=true;
+ presentEval();
+}
+function closeEval(){
+ assessment=null;$('eval-actions').hidden=false;$('eval-form').hidden=true;$('eval-question').textContent='';delete $('eval-question').dataset.variantId;$('eval-instruction').textContent='';$('eval-answer').value='';$('economy').hidden=false;$('novel').focus();
+}
+$('novel').onclick=()=>launch('novel');$('repeat').onclick=()=>launch('repeat');
+$('abandon').onclick=()=>{closeEval();$('eval-status').textContent='Contrôle abandonné. Les formulations affichées restent rencontrées dans cette session.';};
+$('eval-form').onsubmit=e=>{
+ e.preventDefault();if(!assessment||!$('eval-answer').value.trim())return;
+ const q=assessment.questions[assessment.results.length],result=transfer.classify(q.variantId,$('eval-answer').value);
+ assessment.results.push({id:q.variantId,ok:result.ok,confidence:$('confidence').value});
+ if(assessment.results.length<assessment.questions.length){presentEval();return;}
+ const score=assessment.results.filter(r=>r.ok).length;
+ $('score').textContent='Réponses autonomes correctes : '+score+' / '+assessment.results.length+'. '+(assessment.mode==='novel'?'Nouvelles formulations.':'Formulations déjà rencontrées.')+' Aucun gain ludique.';
+ for(const r of assessment.results){const li=document.createElement('li');li.textContent=(r.ok?'Correcte':'À revoir')+' : '+reveal(transfer.get(r.id))+' → '+transfer.correction(r.id)+(r.confidence?' — Confiance : '+r.confidence:'');$('corrections').append(li);}
+ $('eval-result').hidden=false;$('eval-status').textContent='Contrôle terminé : corrections disponibles. Ce résultat ne démontre ni rétention ni maîtrise.';closeEval();
+};
+const cardId='tenir|passé simple|0',baseId=rewards.baseId(cardId),variants=transfer.questions.filter(q=>q.cardId===cardId);
+let now=new Date(2027,0,1,12).getTime(),events=[],history={},state=rewards.start({events,now}),baseCoins=0;
+const day=()=>{const d=new Date(now);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
+const studyState=study.clean(null);
+let baseSeen=false;
+function renderDay(){ $('sim-day').textContent='Date fictive : '+day(); }
+function lockEconomy(locked){ $('economy-actions').querySelectorAll('button').forEach(b=>b.disabled=locked); $('eval').hidden=locked;}
+function launchEconomy(id,mode){
+ if(activity||assessment)return;
+ const q=id===baseId?null:transfer.get(id);if(!q&&id!==baseId)return;
+ const fresh=q?!seen.includes(id):!baseSeen;
+ if(q)seen=transfer.markSeen(seen,id);else baseSeen=true;
+ activity={id,q,mode,fresh,cardId:q?.cardId||cardId};
+ $('economy-question').textContent=q?reveal(q):'Tenir — passé simple — 1re personne du singulier';
+ $('economy-question').dataset.variantId=id;
+ $('economy-instruction').textContent=q?q.instruction:'Écris la forme complète avec le pronom.';
+ // Remove earlier correction/results from display before a new response.
+ $('economy-status').textContent='';$('ledger').hidden=true;$('economy-answer').value='';$('economy-form').hidden=false;lockEconomy(true);$('economy-answer').focus();
+}
+$('base').onclick=()=>launchEconomy(baseId,'practice');
+$('review').onclick=()=>{const q=variants.find(q=>!seen.includes(q.variantId));if(q)launchEconomy(q.variantId,'review');else $('economy-status').textContent='Aucune autre formulation disponible pour cette forme.';};
+$('again').onclick=()=>{if(lastActivity)launchEconomy(lastActivity.id,lastActivity.mode);else $('economy-status').textContent='Aucune question à rejouer.';};
+$('probe').onclick=()=>{const q=transfer.questions.find(q=>q.cardId==='recevoir|passé simple|0'&&!seen.includes(q.variantId));if(q)launchEconomy(q.variantId,'exam');else $('economy-status').textContent='Aucune autre formulation de contrôle disponible.';};
+$('plus1').onclick=()=>{now+=86400000;renderDay();};
+$('plus3').onclick=()=>{now+=3*86400000;renderDay();};
+const reasons={'anchor-established':'Ancrage initial','spaced-review':'Révision espacée validée','not-a-fresh-review':'Pas de nouvelle formulation','too-early':'Délai insuffisant','not-independent-practice':'Pas un entraînement autonome éligible','form-cap':'Plafond atteint','setback':'Nouvel essai nécessaire','not-confirmed-by-D34':'Autonomie non confirmée'};
+$('economy-form').onsubmit=e=>{
+ e.preventDefault();if(!activity||!$('economy-answer').value.trim())return;
+ const a=activity,res=a.q?transfer.classify(a.id,$('economy-answer').value):academy.classify(a.cardId,$('economy-answer').value);
+ const mode=a.mode==='exam'?'exam':'practice',h=history[a.cardId]||{};
+ if(mode==='practice'){
+   const d34=AcademySchoolRewards.answer({history:h,day:day(),correct:res.ok,assisted:false});
+   history[a.cardId]={...h,reward34:d34.state,ok:h.ok||res.ok,independent:h.independent||d34.autonomous,jan15Autonomous:h.jan15Autonomous||d34.autonomous};baseCoins+=d34.coins;
+ }
+ const next=academy.record({events,cardId:a.cardId,day:day(),ok:res.ok,assisted:false,rule:res.rule,mode});
+ let result={bonusCoins:0,reason:'Événement non enregistré'};
+ if(next.length===events.length+1){events=next;result=rewards.evaluate({state,events,eventIndex:events.length-1,now,variantId:a.id,activity:mode==='exam'?'other':a.mode,firstAttempt:a.fresh,helpUsed:false,fresh:a.fresh,history,studyState});state=result.state;}
+ const li=document.createElement('li');li.textContent=day()+' : '+(res.ok?'Réponse correcte':'À revoir')+' — +'+result.bonusCoins+' bonus. '+(reasons[result.reason]||result.reason);$('ledger').append(li);
+ $('wallet').textContent='Bonus de révision fictifs : '+state.credits.length+' pièce(s)';$('base-coins').textContent=baseCoins;
+ $('economy-status').textContent=res.ok?'Réponse correcte.':'Réponse attendue : '+(a.q?transfer.correction(a.id):AcademySchool.cards.find(c=>c.id===a.cardId).a);
+ lastActivity=a;activity=null;$('economy-form').hidden=true;$('economy-answer').value='';$('economy-question').textContent='';delete $('economy-question').dataset.variantId;$('economy-instruction').textContent='';$('ledger').hidden=false;lockEconomy(false);$('review').focus();
+};
+renderDay();
+</script></body></html>

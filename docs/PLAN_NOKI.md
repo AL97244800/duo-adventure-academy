@@ -83,3 +83,6 @@ Dissocier le programme volontaire du calendrier scolaire et de l'objectif Plume 
 
 ### Directive 35 — académie explicite avant évaluation
 Priorité 1er janvier : grimoire, découverte/explications Merlin et mémorisation active des quatre verbes du 15 janvier sur la base de D33–D34, activités libres, révision indicative, suivi parent. Ne pas faire dépendre la livraison de Metroidvania. Voir [ACADEMIE_35.md](ACADEMIE_35.md). L'ancienne édition Défis01 reste utilisable et ses données intactes, 0 €.
+
+### Directives D35–42 — consolidation
+Voir [plan directeur D42](PLAN_DIRECTEUR_PEDAGOGIQUE_42.md), [matrice](MATRICE_PEDAGOGIQUE_36.md) et [correctifs Académie02](ACADEMIE_39_VALIDATION.md). D36–38 pilotes internes, D39 priorité utile et isolée. 0 €, aucune donnée réelle.

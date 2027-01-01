@@ -1,0 +1,20 @@
+const {webkit}=require('playwright');const {expect}=require('@playwright/test');const assert=require('node:assert/strict');
+const origin=process.env.ACADEMY_URL||'http://127.0.0.1:8127',ns='conjugaison-defis-academie-02',key='academy-preview:'+ns+':play:academy-game04',old='academy-preview:conjugaison-defis-academie-01:play:academy-game04';
+(async()=>{const browser=await webkit.launch({executablePath:process.env.ACADEMY_WEBKIT_EXECUTABLE});try{for(const viewport of [{width:390,height:844},{width:844,height:390}]){const context=await browser.newContext({viewport,hasTouch:true,deviceScaleFactor:1,reducedMotion:'reduce'});try{
+ const page=await context.newPage(),errors=[],outside=[];page.on('pageerror',e=>errors.push(e.message));await page.route('**/*',r=>new URL(r.request().url()).origin===origin?r.continue():(outside.push(r.request().url()),r.abort()));
+ const save={schema:2,world:null,level:0,money:23,ore:{},art:{},forged:[],owned:['jump'],weapon:null,climb:false,credited:[],rewards:[],history:{},jan15State:{events:[],seen:[],program:{verbs:['aller'],tenses:['passé composé'],deadline:'2027-01-15',objective:'balanced'}}};
+ await page.addInitScript(({old,key,save})=>{if(!localStorage.getItem(old))localStorage.setItem(old,'D35 fictif');if(!localStorage.getItem(key))localStorage.setItem(key,JSON.stringify(save))},{old,key,save});
+ await page.clock.install({time:new Date('2027-01-05T12:00:00Z')});await page.goto(origin+'/?autoplay=1');await page.waitForTimeout(100);
+ const frame=await page.locator('#duo11 > canvas').boundingBox();await page.locator('#noki').tap();await expect(page.locator('#study35Activities nav button')).toHaveCount(6);
+ for(const b of await page.locator('#study35Activities nav button').all()){const r=await b.boundingBox();assert.ok(r.height>=44&&r.x>=0&&r.x+r.width<=viewport.width+1)}
+ await expect(page.locator('#masteryPercent')).toHaveText('0 %');await expect(page.locator('#masteryStatus')).toContainText('Pouvoir acquis');const before=await page.evaluate(k=>JSON.parse(localStorage.getItem(k)),key);
+ await page.locator('[data-minutes="5"]').tap();await expect(page.locator('[data-minutes="5"]')).toHaveAttribute('aria-pressed','true');assert.deepEqual(await page.evaluate(k=>JSON.parse(localStorage.getItem(k)),key),before);
+ await page.locator('[data-study35=practice]').tap();await expect(page.locator('#schoolQuestion')).toContainText('aller');const card=await page.evaluate(()=>AcademySchool.cards.find(x=>x.id===document.querySelector('#schoolQuestion').dataset.cardId));assert.ok(card);
+ await page.locator('#plumeLessonButton').tap();await expect(page.locator('#plumeLesson')).toContainText('aller — passé composé');await expect(page.locator('#plumeLesson')).toContainText('être au présent');await expect(page.locator('#plumeLesson')).toContainText('s’accorde avec le sujet');
+ await page.locator('#schoolAnswer').scrollIntoViewIfNeeded();const input=await page.locator('#schoolAnswer').boundingBox(),validate=await page.locator('#schoolValidate').boundingBox();assert.ok(input.height>=44&&validate.height>=44);
+ await page.locator('#schoolAnswer').fill(card.a);await page.locator('#schoolValidate').tap();const after=await page.evaluate(k=>JSON.parse(localStorage.getItem(k)),key);assert.equal(after.jan15State.events.at(-1).outcome,'assisted');assert.deepEqual(after.owned,['jump']);
+ await page.locator('#schoolClose').tap();assert.deepEqual(await page.locator('#duo11 > canvas').boundingBox(),frame);
+ await page.locator('#gameMenu').tap();await page.locator('#nalParentButton').tap();await expect(page.locator('#janParentDirect')).toContainText('Préparer un contrôle');await page.locator('#janParentDirect').tap();await expect(page.locator('#jan15BilanContent')).toBeVisible();await page.locator('#schoolClose').tap();
+ assert.equal(await page.evaluate(k=>localStorage.getItem(k),old),'D35 fictif');assert.deepEqual(errors,[]);assert.deepEqual(outside,[]);console.log('PASS D39 mobile WPE Linux simulé',viewport,{input,validate,canvasStable:true})
+ }finally{await context.close()}}
+}finally{await browser.close()}})().catch(e=>{console.error(e);process.exit(1)});

@@ -20,13 +20,15 @@ function storageCode(namespace){
  // Narrow, one-way D32 migration exception only in the dedicated D33 play
  // build. No call on boot; the explicitly requested profile-copy UI invokes it.
  // No API accepts a prefix, a storage instance, or a mutation operation.
- if(namespace!=='conjugaison-defis-01'&&namespace!=='conjugaison-defis-academie-01')return isolated;
+ if(!['conjugaison-defis-01','conjugaison-defis-academie-01','conjugaison-defis-academie-02'].includes(namespace))return isolated;
  const permitted=/^(?:academy-(?:profiles-v1|active-v1|school02)|academy-game04(?:-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})?(?:-backup)?)$/i;
  const d32=`\nconst readD32Source=devMode?null:(key)=>{if(typeof key!=='string'||!(${permitted}).test(key)||key!==key.toLowerCase())throw Error('Clé de copie D32 interdite.');return window.localStorage.getItem('academy-preview:conjugaison-15-jan-01:play:'+key)};`;
  // D35 offers two distinct read-only readers; the parent must choose one
  // before scanning. Neither call path accepts arbitrary namespace/prefix.
  const d33=`\nconst readD33Source=devMode?null:(key)=>{if(typeof key!=='string'||!(${permitted}).test(key)||key!==key.toLowerCase())throw Error('Clé de copie D33 interdite.');return window.localStorage.getItem('academy-preview:conjugaison-defis-01:play:'+key)};`;
- return isolated+d32+(namespace==='conjugaison-defis-academie-01'?d33:'');
+ // D39 : lecture de l'Académie 01 uniquement dans l'Académie 02.
+ const d35=`\nconst readD35Source=devMode?null:(key)=>{if(typeof key!=='string'||!(${permitted}).test(key)||key!==key.toLowerCase())throw Error('Clé de copie D35 interdite.');return window.localStorage.getItem('academy-preview:conjugaison-defis-academie-01:play:'+key)};`;
+ return isolated+d32+(namespace.startsWith('conjugaison-defis-academie-')?d33:'')+(namespace==='conjugaison-defis-academie-02'?d35:'');
 
 }
 function codeOnly(text){return text.replace(/^\s*\/\/.*$/gm,'')}
