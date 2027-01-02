@@ -1,0 +1,26 @@
+name: D43 A02 archive provenance audit
+on:
+  push:
+    branches: [noki-d43-a02-independent]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          git rev-parse HEAD
+          git fetch --depth=1 origin 2d8d9b87a27b99f9704b7cd848fea70430a379df
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --ignore-scripts --no-audit --no-fund --no-package-lock
+      - run: npx playwright install --with-deps chromium
+      - run: npx playwright test tests/permanent-a02-independent.spec.cjs --workers=1 --reporter=list
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: a02-provenance-audit
+          path: test-results
