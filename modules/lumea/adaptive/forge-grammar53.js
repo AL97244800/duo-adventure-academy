@@ -187,7 +187,7 @@ function build(school,jan,study){
    case 'plus-que-parfait':prompt=(later?['Avant que la pluie commence','Quand la grille s’ouvrit','Lorsque Noki revint']:['Avant cette étape','Quand la nuit tomba','Lorsque Merlin arriva'])[n]+', … '+obj+'.';break;
    case 'infinitif passé':prompt='Après … '+obj+', le héros '+(later?['ouvre son carnet','reprend la route','regagne le village']:['repart vers le refuge','fait une halte','retrouve Noki'])[n]+'.';break;
    case 'participe présent':prompt='Le héros, … '+obj+', '+(later?['prépare son voyage','retrouve le groupe','observe la vallée']:['poursuit sa quête','regarde autour de lui','se dirige vers la tour'])[n]+'.';break;
-   case 'participe passé':prompt='Le héros '+(['aller','naître'].includes(c.verb)?'est':'a')+' … '+obj+'.';break;
+   case 'participe passé':prompt=(later?['Le gardien','Le messager','Le guide'][n]:'Le héros')+' '+(['aller','naître'].includes(c.verb)?'est':'a')+' … '+obj+'.';break;
    case 'impératif présent':prompt=(later?['Le gardien','Noki','Une guide']:['Merlin','Un guide','Le veilleur'])[n]+' donne une consigne : « … '+obj+' ! »';break;
   }
   if(!prompt)return null;
