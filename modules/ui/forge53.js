@@ -87,9 +87,11 @@ function mount({panel,model,persist,canOpen,exit,observe,sessionKey=()=>null}){
 #recevoir52View .recevoir52-subject{background:#dce7c7;color:#21392e}
 #recevoir52View .recevoir52-word{font-size:clamp(23px,5.3vw,40px);gap:0;max-width:100%}
 #recevoir52View .recevoir52-token-word{display:inline-flex;flex-wrap:wrap;justify-content:center;align-items:stretch;max-width:100%}
+#recevoir52View .recevoir52-token-run{display:inline-flex;align-items:stretch;white-space:nowrap;max-width:100%}
 #recevoir52View .recevoir52-token-word .recevoir52-token{padding:3px 4px;line-height:1.15;display:inline-block;min-width:0;word-break:normal;overflow-wrap:anywhere}
 #recevoir52View .recevoir52-token-word .recevoir52-token.recevoir52-joined-right{border-radius:8px 0 0 8px;padding-right:0}
 #recevoir52View .recevoir52-token-word .recevoir52-token.recevoir52-joined-left{border-radius:0 8px 8px 0;padding-left:0}
+#recevoir52View .recevoir52-token-word .recevoir52-token.recevoir52-joined-left.recevoir52-joined-right{border-radius:0;padding-left:0;padding-right:0}
 #recevoir52View .recevoir52-token-word .recevoir52-token.recevoir52-solo{border-radius:8px}
 #recevoir52View .recevoir52-token-word .recevoir52-space{display:inline-block;white-space:pre;width:.3em}
 #recevoir52View .recevoir52-word-key{flex-wrap:wrap;gap:4px}
@@ -144,14 +146,15 @@ function mount({panel,model,persist,canOpen,exit,observe,sessionKey=()=>null}){
   if(!partial&&typeof data.answer==='string')full.setAttribute('aria-label',data.answer);
   else full.setAttribute('aria-label','Construction à compléter');
   const kinds=new Map();
-  for(let i=0;i<parts.length;i++){
-   const seg=parts[i];if(seg.kind==='space'){tokens.append(element('span','recevoir52-space',seg.text));continue}
+  let run=null;const visible=parts.filter(seg=>typeof seg.text==='string'&&seg.text.length>0);
+  for(let i=0;i<visible.length;i++){
+   const seg=visible[i];if(seg.kind==='space'){tokens.append(element('span','recevoir52-space',seg.text));run=null;continue}
    const kind=safeKind(seg.kind),unknown=partial&&seg.text==='?';
-   const prev=parts[i-1]?.kind,next=parts[i+1]?.kind;
-   const joinRight=(kind==='radical'&&next==='ending')||(kind==='subject'&&next==='radical');
-   const joinLeft=(kind==='ending'&&prev==='radical')||(kind==='radical'&&prev==='subject');
-   const cls='recevoir52-token '+(unknown?'recevoir52-empty':'recevoir52-'+kind)+' '+(joinRight?'recevoir52-joined-right':joinLeft?'recevoir52-joined-left':'recevoir52-solo');
-   const piece=element('span',cls,seg.text||'∅');tokens.append(piece);
+   const prev=visible[i-1],next=visible[i+1];
+   const joinRight=!!next&&next.kind!=='space',joinLeft=!!prev&&prev.kind!=='space';
+   const cls='recevoir52-token '+(unknown?'recevoir52-empty':'recevoir52-'+kind)+' '+(joinRight?'recevoir52-joined-right ':'')+(joinLeft?'recevoir52-joined-left ':'')+(!joinRight&&!joinLeft?'recevoir52-solo':'');
+   if(!run){run=element('span','recevoir52-token-run');tokens.append(run)}
+   const piece=element('span',cls,seg.text);run.append(piece);
    if(kind!=='subject'&&!kinds.has(kind))kinds.set(kind,briefLabel(seg));
   }
   full.append(tokens);area.append(full);
