@@ -1,0 +1,13 @@
+name: D53 grammaire commune Forge
+on:
+  push:
+    branches:
+      - noki-d53-grammar
+jobs:
+  grammar:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: node --version
+      - run: node --test tests/forge-grammar53.test.cjs tests/conjugaison-reference-38.test.cjs tests/conjugaison-grimoire35.test.cjs tests/jan15.test.cjs tests/conjugaison-catalogue33.test.cjs
