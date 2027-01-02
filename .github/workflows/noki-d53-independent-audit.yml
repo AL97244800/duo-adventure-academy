@@ -1,0 +1,29 @@
+name: D53 audit indépendant
+on:
+  push:
+    branches: [noki-d53-independent-final]
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          git rev-parse HEAD
+          git show --stat --oneline HEAD
+          node --test tests/audit-forge-grammar53.test.cjs
+          node tools/build-lab53-forge.cjs /tmp/noki-audit53
+          git hash-object /tmp/noki-audit53/jeu-test.html /tmp/noki-audit53/index.html
+      - run: npm install --ignore-scripts --no-audit --no-fund
+      - run: npx playwright install --with-deps chromium webkit
+      - run: npx playwright test tests/audit-forge-runtime53.spec.cjs --workers=2 --output=test-results/forge-audit53
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: forge53-audit-chromium-webkit
+          path: test-results/forge-audit53
