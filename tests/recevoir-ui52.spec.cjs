@@ -89,4 +89,4 @@ async function keyboardProof(browser,info){
  }
 }
 test('Clavier réduit simulé Chromium, question et validation simultanées',async({browser},info)=>keyboardProof(browser,info));
-test.describe('WebKit Linux',()=>{test.use({browserName:'webkit'});test('Grille puis clavier réduit simulé WebKit, aucun modèle final',async({browser},info)=>keyboardProof(browser,info));});
+test('Grille puis clavier réduit simulé WebKit Linux, aucun modèle final',async({},info)=>{test.setTimeout(60000);const browser=await require('@playwright/test').webkit.launch();try{await keyboardProof(browser,info)}finally{await browser.close()}});
