@@ -537,3 +537,7 @@ Contrôles écrits et chronologie [267/267 +2/2 indépendants](D52_PREUVES_CONVE
 
 ### 2 janvier — nouvelle grille Forge du futur
 Suite au retour d’Anthony : [six cases interactives au centre, mot coloré, disparition des aides](FORGE_D52_GRILLE.md). 42/42 + 5/5 indépendants ; simulation clavier mobile Chromium/WebKit, 29/29 empreintes HTTP dont 28 anciennes pages intactes. Laboratoire uniquement. Autres temps : futurs segments grammaticalement vérifiés, pas de généralisation avant avis et rappel humain. 0 €.
+
+
+### Directive 53 — Forge des savoirs (2 janvier, 14h15)
+[Convergence du moteur commun](FORGE_D53_INTEGRATION.md), [grammaire](FORGE_D53_GRAMMAIRE.md) et [interface](FORGE_D53_INTERFACE.md). Anthony approuve la généralisation D52 ; priorité 196 formes sur 48 tableaux, puis 1297 sur 323 tableaux réellement présents (13 groupes absents du calendrier, ne pas inventer). 62/62 +9/9 indépendants, 26/26 pure grammaire et 7/7 fixture. Apprendre · Forge, accès ciblé depuis exercices; stockage Study35 de restitution assistée, aucune nouvelle preuve autonome/Plume/pièce. Modèles simples/composés/irréguliers/non personnels ; 7782 formulations distinctes, usages différés contextualisés encore non câblés. Publication uniquement Laboratoire, 29/29 URL exactes et A03 intacte. Reste récompenses atomiques, révisions différées contextualisées et validation humaine/physique. 0 €.
