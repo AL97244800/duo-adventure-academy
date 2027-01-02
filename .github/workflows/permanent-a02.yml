@@ -1,0 +1,35 @@
+name: D43 continuité Académie02 pilote interne
+on:
+  push:
+    branches: [noki-d43-a02-continuity]
+permissions:
+  contents: read
+jobs:
+  continuity:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          git rev-parse HEAD
+          git fetch --depth=1 origin 2d8d9b87a27b99f9704b7cd848fea70430a379df
+          git fetch --depth=1 origin d164eb0de37d383a4158099d07a53482b7aa841c
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --ignore-scripts --no-audit --no-fund --no-package-lock
+      - name: Build exact standalone
+        run: |
+          node tools/build-aventurier52.cjs /tmp/noki-aventurier-a02
+          sha256sum /tmp/noki-aventurier-a02/*.html
+          git hash-object /tmp/noki-aventurier-a02/index.html /tmp/noki-aventurier-a02/jeu.html
+      - run: npm test && node --test tests/save-meta51.test.cjs tests/microcycle52.test.cjs tests/micro-content52.test.cjs tests/progress52.test.cjs
+      - run: npx playwright install --with-deps chromium
+      - run: npx playwright test tests/permanent-a02.spec.cjs tests/permanent52.spec.cjs tests/permanent51.spec.cjs --workers=1 --reporter=list
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: aventurier-a02-internal
+          path: |
+            /tmp/noki-aventurier-a02
+            test-results

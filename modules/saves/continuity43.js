@@ -1,7 +1,9 @@
 /* D43: internal permanent-save envelope pilot, not wired to runtime. */
 (function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.AcademyContinuity43=api})(globalThis,()=>{'use strict';
 const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
-const SOURCE='conjugaison-defis-academie-03', CURRENT=2, MAX=4000000;
+const SOURCE='conjugaison-defis-academie-03',SOURCE_A02='conjugaison-defis-academie-02', CURRENT=2, MAX=4000000;
+const supportedSource=source=>source===SOURCE||source===SOURCE_A02;
+const formatForSource=source=>source===SOURCE?'d42-compatible':source===SOURCE_A02?'d39-compatible':null;
 const fail=msg=>{throw Error(msg)};
 const object=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
 const exact=(x,keys)=>object(x)&&Object.keys(x).length===keys.length&&keys.every(k=>Object.hasOwn(x,k));
@@ -10,21 +12,21 @@ function parse(raw){if(!rawOk(raw))fail('Document local absent ou trop volumineu
 function idCheck(id){if(typeof id!=='string'||!UUID.test(id))fail('Identifiant permanent invalide.');return id;}
 const key=id=>'adventure:'+idCheck(id);
 const backupKey=(id,rev)=>key(id)+':archive:'+rev;
-function validateSave(raw,validate){
+function validateSave(raw,validate,source){
  const save=parse(raw);
  if(!object(save)||save.schema!==2||!['difficulty','world','money','ore','art','forged','owned','weapon','climb','credited','rewards','level','history','jan15State'].every(k=>Object.hasOwn(save,k)))fail('Sauvegarde incompatible ; originale conservée.');
  // An era-specific validator must fail closed, including D42 evidence and geometry.
  // It must accept byte-preserving serialization (not normalize music/settings/history).
- if(typeof validate!=='function'||validate(raw)!==true)fail('Validation de compatibilité non démontrée.');
+ if(typeof validate!=='function'||validate(raw,source)!==true)fail('Validation de compatibilité non démontrée.');
  return raw;
 }
 function decode(raw,id,validate){
  const r=parse(raw);idCheck(id);
- if(!object(r)||!Number.isSafeInteger(r.revision)||r.revision<1||r.id!==id||r.kind!=='aventurier'||r.source!==SOURCE)fail('Enveloppe non Aventurier ou provenance non reconnue.');
+ if(!object(r)||!Number.isSafeInteger(r.revision)||r.revision<1||r.id!==id||r.kind!=='aventurier'||!supportedSource(r.source))fail('Enveloppe non Aventurier ou provenance non reconnue.');
  const fields=['schema','id','kind','source','revision','payload','preferences'];
  if(r.schema===1){if(!exact(r,fields))fail('Enveloppe v1 inconnue.');}
- else if(r.schema===2){if(!exact(r,[...fields,'format'])||r.format!=='d42-compatible')fail('Enveloppe v2 inconnue.');}else fail('Version de sauvegarde non prise en charge.');
- validateSave(r.payload,validate);
+ else if(r.schema===2){if(!exact(r,[...fields,'format'])||r.format!==formatForSource(r.source))fail('Enveloppe v2 inconnue.');}else fail('Version de sauvegarde non prise en charge.');
+ validateSave(r.payload,validate,r.source);
  // Preferences are optional local JSON; retained byte-for-byte, never interpreted here.
  if(r.preferences!==null){const p=parse(r.preferences);if(!object(p))fail('Préférences illisibles.');}
  return r;
@@ -33,9 +35,9 @@ function decode(raw,id,validate){
 // trusted allowlisted legacy reader, explicitly selected by the parent.
 function prepare({id,sourceKind,sourceEdition,sourceKey,payload,preferences=null,validate}){
  idCheck(id);
- if(sourceKind!=='legacy-play'||sourceEdition!==SOURCE||typeof sourceKey!=='string'||!/^academy-game04(?:-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})?$/.test(sourceKey))fail('Source non autorisée ; laboratoire refusé.');
- validateSave(payload,validate);
- const raw=JSON.stringify({schema:1,id,kind:'aventurier',source:SOURCE,revision:1,payload,preferences});
+ if(sourceKind!=='legacy-play'||!supportedSource(sourceEdition)||typeof sourceKey!=='string'||!/^academy-game04(?:-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})?$/.test(sourceKey))fail('Source non autorisée ; laboratoire refusé.');
+ validateSave(payload,validate,sourceEdition);
+ const raw=JSON.stringify({schema:1,id,kind:'aventurier',source:sourceEdition,revision:1,payload,preferences});
  decode(raw,id,validate);return raw;
 }
 function operation({id,expectedRaw,validate,tx}){
@@ -50,7 +52,7 @@ function operation({id,expectedRaw,validate,tx}){
   // Stage an immutable, complete archive before publishing the replacement.
   // Both edits commit atomically or neither commits.
   t.add(archive,raw);
-  const next=JSON.stringify({...current,schema:2,revision:current.revision+1,format:'d42-compatible'});
+  const next=JSON.stringify({...current,schema:2,revision:current.revision+1,format:formatForSource(current.source)});
   decode(next,id,validate);
   t.put(k,next);
   return {status:'migrated',raw:next,archive};
@@ -82,5 +84,5 @@ function indexedTransaction(db,id,expectedRaw){
   }catch(e){reason=e;aborted=true;try{tr?.abort()}catch{}reject(e);}
  });
 }
-return Object.freeze({prepare,decode,operation,rollbackCompatible,indexedTransaction,key,backupKey,SOURCE,CURRENT});
+return Object.freeze({prepare,decode,operation,rollbackCompatible,indexedTransaction,key,backupKey,SOURCE,SOURCE_A02,supportedSource,formatForSource,CURRENT});
 });

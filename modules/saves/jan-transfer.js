@@ -145,6 +145,17 @@
   }
   return v;
  }
+ // D39 is the exact Académie02 source contract. New D42 states must be
+ // absent in that source and are created empty only in the installed copy.
+ // The original raw payload remains byte-identical in both IDB envelopes.
+ function upgradeD39Payload(raw,deps={}){
+  const {saves,jan35,study35,context42,diagnostic42}=deps;
+  const v=checkedSave(raw,saves,null,39,null,jan35,study35);
+  if(!own(v.jan15State,'program')||!own(v,'study35State')||!context42||typeof context42.clean!=='function'||!diagnostic42||typeof diagnostic42.clean!=='function')fail('État pédagogique Académie 02 incomplet : aucune copie.');
+  const next=JSON.stringify({...v,context42State:context42.clean(null),diagnostic42State:diagnostic42.clean(null)});
+  validateD42Payload(next,deps);
+  return next;
+ }
  function validateD42LegacyHistory(raw){const h=parse(raw,'Historique Académie 03');if(!historyOk(h,42))fail('Ancien historique Académie 03 invalide.');return h;}
- return Object.freeze({list,copy,validateD42Payload,validateD42LegacyHistory});
+ return Object.freeze({list,copy,validateD42Payload,validateD42LegacyHistory,upgradeD39Payload});
 });

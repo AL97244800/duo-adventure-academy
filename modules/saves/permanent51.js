@@ -1,4 +1,4 @@
-/* D51 / D43 candidate: permanent play catalogue. Initial A03 adoption remains
+/* D51 / D43 candidate: permanent play catalogue. Initial A03 / A02 adoption remains
  * an Immutable IndexedDB transaction (Legacy43). Runtime writes are synchronous
  * to preserve existing reward/exposure rollback: one local key per commit under
  * an exclusive Web Lock. Never reads or writes original or laboratory scopes.
@@ -21,7 +21,7 @@ function touchId(k){const m=/^academy-touch-preferences-v1:([0-9a-f-]{36})$/.exe
 function fictionKey(k){const m=/^academy-nal-(?:vault-)?fiction-v1:([0-9a-f-]{36})$/.exec(k);return !!m&&UUID.test(m[1]);}
 const permitted=k=>typeof k==='string'&&(k===INDEX||k===ACTIVE||devices.includes(k)||gameId(k)!==null||touchId(k)!==null);
 function build({legacy,continuity,touch,validateMetadata=null,displayMetadata=null}={}){
- if(!legacy||typeof legacy.validate!=='function'||!continuity||!touch)fail('Modules de continuité indisponibles.');
+ if(!legacy||typeof legacy.validate!=='function'||typeof legacy.installPayload!=='function'||!continuity||!touch)fail('Modules de continuité indisponibles.');
  const verified=new WeakMap();
  function validateGame(raw,id){
   const v=json(raw,maxPart);
@@ -50,8 +50,8 @@ function build({legacy,continuity,touch,validateMetadata=null,displayMetadata=nu
   if(!own(c.records,ACTIVE)||!rows.some(p=>p.id===c.records[ACTIVE]))fail('Profil permanent actif absent ou incohérent.');
   const sources=new Set();
   for(const [id,a] of Object.entries(c.adoptions)){
-   if(!UUID.test(id)||!exact(a,['source','sourceId','archive'])||a.source!==continuity.SOURCE||!SOURCE_ID.test(a.sourceId)||a.archive!==continuity.backupKey(id,1)||sources.has(a.sourceId))fail('Provenance permanente invalide.');
-   sources.add(a.sourceId);
+   if(!UUID.test(id)||!exact(a,['source','sourceId','archive'])||!continuity.supportedSource(a.source)||!SOURCE_ID.test(a.sourceId)||a.archive!==continuity.backupKey(id,1)||sources.has(a.source+'|'+a.sourceId))fail('Provenance permanente invalide.');
+   sources.add(a.source+'|'+a.sourceId);
   }
   return c;
  }
@@ -62,7 +62,7 @@ function build({legacy,continuity,touch,validateMetadata=null,displayMetadata=nu
     tr.onabort=()=>reject(tr.error||Error('Archive illisible.'));
     tr.oncomplete=()=>{try{
      const current=continuity.decode(p.result,id,legacy.validate),original=continuity.decode(a.result,id,legacy.validate);
-     if(current.schema!==2||current.revision!==2||original.schema!==1||original.revision!==1||current.payload!==original.payload||current.preferences!==original.preferences)fail('Archive historique non intacte.');
+     if(current.schema!==2||current.revision!==2||original.schema!==1||original.revision!==1||current.source!==original.source||current.payload!==original.payload||current.preferences!==original.preferences)fail('Archive historique non intacte.');
      const prefs=json(current.preferences,8000);
      if(!exact(prefs,['version','profile','values'])||prefs.version!==1||!profile(prefs.profile,true)||!exact(prefs.values,[...devices,'academy-touch-preferences-v1:'+prefs.profile.id]))fail('Préférences archivées inconnues.');
      for(const [k,v] of Object.entries(prefs.values))if(v!==null)validateRecord(k.startsWith('academy-touch-preferences-v1:')?'academy-touch-preferences-v1:'+id:k,v);
@@ -115,16 +115,18 @@ function build({legacy,continuity,touch,validateMetadata=null,displayMetadata=nu
   function summary(){current();const rows=own(catalog.records,INDEX)?json(catalog.records[INDEX],60000):[];return {profiles:rows.map(p=>{const key=gameKey(p.id),hasSave=own(catalog.records,key);let metadata=null;if(hasSave&&typeof displayMetadata==='function'){const v=json(catalog.records[key],maxPart);metadata=displayMetadata(v.saveMeta51,{profileId:p.id,sourceKind:'play',edition:'aventurier51'});}return {...p,hasSave,active:catalog.records[ACTIVE]===p.id,metadata};}),adoptions:Object.entries(catalog.adoptions).map(([id,a])=>({id,...a}))};}
   function install(selection){
    current();const proof=verified.get(selection);if(!proof)fail('Archive locale vérifiée requise ; fichier ou test refusé.');
-   const id=selection.id,old=Object.entries(catalog.adoptions).find(([,a])=>a.sourceId===proof.prefs.profile.id);
+   const id=selection.id,old=Object.entries(catalog.adoptions).find(([,a])=>a.source===proof.current.source&&a.sourceId===proof.prefs.profile.id);
    if(old){if(old[0]!==id)fail('Une copie permanente de cette partie existe déjà ; aucune fusion.');const exists=summary().profiles.some(p=>p.id===id&&p.hasSave);return {id,status:exists?'already-installed':'retained-archive',active:exists&&catalog.records[ACTIVE]===id};}
    return atomic(()=>{
     const rows=own(draft.records,INDEX)?json(draft.records[INDEX],60000):[];
     if(rows.length>=maxProfiles||rows.some(p=>p.id===id)||own(draft.records,gameKey(id))||own(draft.records,gameKey(id)+'-backup'))fail('Identifiant permanent déjà utilisé ; aucun écrasement.');
     const p={...proof.prefs.profile,id};
     change(INDEX,JSON.stringify([...rows,p]));
-    change(gameKey(id),proof.current.payload);
-    // Initial safety copy; original v1 archive stays immutable in IndexedDB.
-    change(gameKey(id)+'-backup',proof.original.payload);
+    const payload=legacy.installPayload(proof.current.payload,proof.current.source);
+    change(gameKey(id),payload);
+    // Initial safety copy uses the same validated runtime shape. Both original
+    // raw historical payloads remain immutable and byte-identical in IDB.
+    change(gameKey(id)+'-backup',payload);
     for(const [k,v] of Object.entries(proof.prefs.values))if(v!==null){const destination=k.startsWith('academy-touch-preferences-v1:')?'academy-touch-preferences-v1:'+id:k;if(!own(draft.records,destination))change(destination,v);}
     if(!own(draft.records,ACTIVE))change(ACTIVE,id);
     draft.adoptions[id]={source:proof.current.source,sourceId:proof.prefs.profile.id,archive:continuity.backupKey(id,1)};dirty=true;
