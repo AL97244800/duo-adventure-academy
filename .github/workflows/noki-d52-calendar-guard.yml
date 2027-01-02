@@ -1,0 +1,22 @@
+name: D52 garde chronologique du journal (pilote interne)
+on:
+  push:
+    branches: [noki-d52-calendar-guard]
+permissions:
+  contents: read
+jobs:
+  guard:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: git rev-parse HEAD && git hash-object index.html modules/lumea/adaptive/jan15.js
+      - run: npm test
+      - run: node --test tests/jan15-clock-guard.test.cjs
+      - run: npm install --ignore-scripts --no-audit --no-fund --no-package-lock
+      - run: node tools/build-lab52-recevoir.cjs /tmp/noki-guard-lab && sha256sum /tmp/noki-guard-lab/*.html
+      - run: npx playwright install --with-deps chromium
+      - run: npx playwright test tests/jan15-clock-guard.spec.cjs tests/d52-lab-integration.spec.cjs tests/progress52.spec.cjs tests/micro-recognition52.spec.cjs --workers=1 --reporter=list
