@@ -804,7 +804,7 @@ function recevoir52Target(){
 function recevoir52Open(){if(!recevoir52Controller)return false;if(forge53Enabled){if(!forge53Usable())return false;if(!recevoir52Target()){study35Activate('forge');return true;}}return recevoir52Controller.open(recevoir52Target()?schoolCard.id:null);}
 function forge53Menu(){
  const panel=$('#study35Content');panel.replaceChildren();study35Line(panel,'Forge des savoirs','h3');study35Line(panel,'Choisis une notion à découvrir ou à retravailler. Les rappels programmés restent dans Réviser.');
- if(!forge53Usable()){study35Line(panel,'La Forge est indisponible : vérifie la sauvegarde et le programme.');return}
+ if(!forge53Usable()){study35Line(panel,'La Forge est indisponible : vérifie la sauvegarde, le programme et la date de l’appareil.');return}
  const groups=forge53Model.groups.filter(g=>janProgram.verbs.includes(g.verb)&&janProgram.tenses.includes(g.tense));
  if(!groups.length){study35Line(panel,'Aucune Forge disponible pour ce programme. Les autres activités restent accessibles.');return}
  const verb=study35Select('Verbe','forge53Verb',[...new Set(groups.map(g=>g.verb))],panel,groups[0].verb);
@@ -821,6 +821,7 @@ function forge53Menu(){
  function sync(){const g=forge53Model.group(verb.value,tense.value);go.disabled=!g||!groups.some(x=>x.verb===g.verb&&x.tense===g.tense)||!g.cards.length;note.textContent=go.disabled?'Cette catégorie n’est pas disponible.':g.cards.length+' forme(s) dans cette catégorie.'}
  verb.onchange=()=>{tense.replaceChildren(...groups.filter(g=>g.verb===verb.value).map(g=>new Option(g.tense,g.tense)));sync()};
  tense.onchange=sync;panel.append(go);sync();
+ const extra=document.createElement('details'),caption=document.createElement('summary');caption.textContent='Grimoire · tableaux complets';extra.append(caption,study35Button('forge53Tables','Consulter le grimoire',()=>study35Activate('discover')));panel.append(extra);
 }
 function forge53VerifySaved(){
  // Same existing guarded payload; no second journal or storage key.
@@ -3194,7 +3195,7 @@ function mission39Render(){
 function study35Chrome(){
  if(!academy35)return;const nav=$('#study35Activities'),content=$('#study35Content');if(!nav||!content)return;
  const active=schoolOpen&&janPractice(),blocked=!!janExam,question=!active||blocked||['practice','memoryRecall','reviewRecall','examResult'].includes(study35Mode);
- nav.hidden=!active||blocked;
+ nav.hidden=!active||blocked||forge53Enabled&&study35Mode==='forge';
  content.hidden=!active||blocked||question||study35Mode==='menu';
  $('#schoolExercise').hidden=active&&!question;$('#schoolFeedback').hidden=active&&!question;
  $('#accentToggle').hidden=active&&!question;
@@ -3202,7 +3203,7 @@ function study35Chrome(){
  if(!active||question&&!blocked)$('#schoolTree').hidden=false;
  if(academy39&&active&&blocked){$('#jan15Plan').hidden=false;$('#plumeStory').hidden=true;}
  if(academy39&&active&&!blocked){$('#schoolTree').hidden=true;const program=study35Mode==='program';$('#janProgramDetails').hidden=!program;if(!program)$('#janProgramDetails').open=false;$('#jan15AllLabel').hidden=!question;$('#jan15ExamStart').hidden=true;$('#jan15Plan').hidden=!['program','examResult'].includes(study35Mode);$('#janRewardNotice').hidden=!question;$('#janStartPractice').hidden=true;$('#janProgramSaved').hidden=!program;$('#jan15Bilan').hidden=!program;$('#plumeStory').hidden=!question&&study35Mode!=='mission';$('#masteryProgress').hidden=!question&&study35Mode!=='mission';$('#plumeGoMerchant').hidden=(!question&&study35Mode!=='mission')||has(0,'jump')||!sectionReady(sections[0])||!(n===0||L.shop&&merchant==='merlin'&&saved?.n===0);}
- const selected=study35Mode==='memoryRecall'?'memorize':study35Mode==='reviewRecall'?'review':study35Mode==='examResult'?'exam':study35Mode;
+ const selected=forge53Enabled&&study35Mode==='discover'?'forge':study35Mode==='memoryRecall'?'memorize':study35Mode==='reviewRecall'?'review':study35Mode==='examResult'?'exam':study35Mode;
  for(const b of nav.querySelectorAll('[data-study35]'))b.setAttribute('aria-pressed',String(b.dataset.study35===selected));
 }
 function study35Answer(row,target){
@@ -3407,7 +3408,7 @@ function study35Mount(){
  study35Line(nav,'Académie de conjugaison · choisis ton activité','strong');
  const controls=document.createElement('nav');controls.setAttribute('aria-label','Activités pédagogiques');
  for(const [mode,label] of (academy39?[['mission','Ma mission du jour'],['discover','Apprendre'],['memorize','Mémoriser'],['review','Réviser'],['exam','Me mettre à l’épreuve'],['program','Mon programme']]:[['discover','📖 Découvrir et comprendre'],['memorize','✦ Mémoriser'],['practice','⚔ S’entraîner'],['review','↻ Réviser'],['exam','✓ S’évaluer']])){
-  const b=study35Button('',label,()=>study35Activate(mode));b.dataset.study35=mode;b.setAttribute('aria-pressed','false');controls.append(b)}
+  const primaryForge=forge53Enabled&&mode==='discover',b=study35Button(primaryForge?'recevoir52FromAcademy':'',primaryForge?'Apprendre · Forge':label,()=>study35Activate(primaryForge?'forge':mode));b.dataset.study35=primaryForge?'forge':mode;b.setAttribute('aria-pressed','false');controls.append(b)}
  nav.append(controls);if(academy39){const direct=study35Button('study39DirectPractice','S’entraîner directement',()=>study35Activate('practice'));direct.dataset.study35='practice';direct.setAttribute('aria-pressed','false');nav.append(direct)}const panel=document.createElement('div');panel.id='study35Content';panel.hidden=true;
  $('#schoolPanel section > .row').after(nav,panel);
 }
@@ -3433,7 +3434,7 @@ if(recevoir52){
   recevoir52Controller=AcademyRecevoirUI52.mount({panel:$('#schoolPanel'),model,canOpen:()=>schoolOpen&&janPractice()&&!janExam&&!context42Queue,
    persist:(ids,target)=>{if(!correction47PersistExposure(ids,target,'hint'))return false;if(ids.includes(schoolCard?.id))schoolMistake=true;return true;},exit:()=>closeSchool()});
  }
- const overview=$('#study35Activities');if(overview&&recevoir52Controller){const b=micro52Button('recevoir52FromAcademy',forge53Enabled?'Forge des savoirs':'Forge · recevoir au futur',forge53Enabled?()=>study35Activate('forge'):recevoir52Open);if(forge53Enabled)b.dataset.study35='forge';overview.append(b)}
+ const overview=$('#study35Activities');if(overview&&recevoir52Controller&&!forge53Enabled)overview.append(micro52Button('recevoir52FromAcademy','Forge · recevoir au futur',recevoir52Open))
 }
 function workspace49Back(){return workspace49Controller?.back()===true;}
 load(restoreAcademy());resumeWorld();difficultySelect.value=difficulty;balance();c.focus();
