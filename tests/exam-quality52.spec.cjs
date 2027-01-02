@@ -5,7 +5,7 @@ function gameFor(enabled){
  const ramMarker="const localStorage=Object.freeze({getItem:k=>labRAM.has(String(k))?labRAM.get(String(k)):null,setItem:(k,v)=>{k=String(k);v=String(v);";
  if(html.split(marker).length!==2||html.split(ramMarker).length!==2)throw Error('Ancre audit inf manquante');
  html=html.replace(ramMarker,()=>ramMarker+"if(window.__examTestQuota&&k.startsWith('academy-game04')&&!k.endsWith('-backup'))throw new DOMException('Quota fictif','QuotaExceededError');");
- return html.replace(marker,()=>`window.__examTest={read:()=>JSON.parse(JSON.stringify({raw:localStorage.getItem(profileSaveKey()),events:janEvents,seen:janSeen,study:study35State,context:context42State,money:team.money,owned:[...accounts[0].owned],goal:janObjective(),card:schoolCard?.id,queue:janExam?.queue.map(c=>c.id)||[],cues:janExam?.cues||{},rows:study35.summarize({state:study35State,events:janEvents,history:schoolHistory,program:janProgram,now:Date.now(),day:janDay()}).rows})),answer:id=>AcademySchool.cards.find(x=>x.id===id).a,quota:v=>window.__examTestQuota=v};`+marker);
+ return html.replace(marker,()=>`window.__examTest={read:()=>JSON.parse(JSON.stringify({raw:localStorage.getItem(profileSaveKey()),events:janEvents,seen:janSeen,study:study35State,context:context42State,money:team.money,owned:[...accounts[0].owned],goal:janObjective(),card:schoolCard?.id,queue:janExam?.queue.map(c=>c.id)||[],cues:janExam?.cues||{},rows:study35.summarize({state:study35State,events:janEvents,history:schoolHistory,program:janProgram,now:Date.now(),day:janDay()}).rows})),answer:id=>AcademySchool.cards.find(x=>x.id===id).a,quota:v=>window.__examTestQuota=v,show:id=>janShowCard(AcademySchool.cards.find(x=>x.id===id))};`+marker);
 }
 async function setup(browser,enabled,viewport={width:1365,height:632}){
  const cx=await browser.newContext({viewport,hasTouch:viewport.width<500,isMobile:viewport.width<500}),page=await cx.newPage(),errors=[],network=[];
@@ -17,11 +17,11 @@ async function setup(browser,enabled,viewport={width:1365,height:632}){
 const read=f=>f.locator('#duo11').evaluate(()=>window.__examTest.read());
 const answer=(f,id)=>f.locator('#duo11').evaluate((_,id)=>window.__examTest.answer(id),id);
 const prove=async p=>{expect(p.errors).toEqual([]);expect(p.network.filter(x=>!x.endsWith('/favicon.ico'))).toEqual([]);expect(await p.page.evaluate(()=>localStorage.getItem('academy-game04'))).toBe('SENTINELLE EXAM FICTIVE');await p.cx.close()};
-async function setContextSingleton(f,includePresent=false){
+async function setContextSingleton(f,includePresent=false,verb='recevoir',includedTense='indicatif présent'){
  if(await f.locator('#workspace49Back').isVisible())await f.locator('#workspace49Back').click();await f.locator('[data-study35="program"]').click();
- for(const [id,value] of [['janProgramVerbs','recevoir'],['janProgramTenses','infinitif présent']]){
+ for(const [id,value] of [['janProgramVerbs',verb],['janProgramTenses','infinitif présent']]){
   const group=f.locator('#'+id);const fold=group.locator('xpath=..');if(await fold.getAttribute('open')===null)await fold.locator('summary').click();
-  for(const input of await group.locator('input').all()){const inputValue=await input.getAttribute('value'),want=inputValue===value||includePresent&&id==='janProgramTenses'&&inputValue==='indicatif présent';if(await input.isChecked()!==want)await input.setChecked(want)}
+  for(const input of await group.locator('input').all()){const inputValue=await input.getAttribute('value'),want=inputValue===value||includePresent&&id==='janProgramTenses'&&inputValue===includedTense;if(await input.isChecked()!==want)await input.setChecked(want)}
  }
  await f.locator('#janProgramSave').click();await f.locator('[data-study35="exam"]').click();
 }
@@ -54,4 +54,27 @@ test('contextual source reservation quota does not reveal the cue or mutate sess
  const p=await setup(browser,true,{width:390,height:844}),f=p.f;await setContextSingleton(f);const before=await read(f);await f.locator('#duo11').evaluate(()=>window.__examTest.quota(true));await f.locator('#context42Start').click();
  await expect(f.locator('#context42Panel')).toBeHidden();await expect(f.locator('#study35Content')).toContainText('Contrôle indisponible : sauvegarde impossible.');
  const after=await read(f);expect(after.context).toEqual(before.context);expect(after.study).toEqual(before.study);expect(after.raw).toBe(before.raw);expect(after.events).toEqual(before.events);expect(after.seen).toEqual(before.seen);await prove(p)
+});
+
+const cueId='cueillir|indicatif présent|2',aliasId='cueillir|impératif présent|0',otherId='cueillir|futur simple|0';
+function checkAliasExposure(state){
+ const source=state.study.cards[cueId],alias=state.study.cards[aliasId];expect(source.observedAt).toBeGreaterThan(0);expect(alias.observedAt).toBe(source.observedAt);expect(alias.observedDay).toBe(source.observedDay);expect(state.seen).toContain(aliasId);expect(JSON.parse(state.raw).study35State.cards[aliasId]).toEqual(alias);expect(state.study.cards[otherId]).toBeUndefined();expect(state.seen).not.toContain(otherId);
+}
+async function answerAlias(f,before){await f.locator('#duo11').evaluate((_,id)=>window.__examTest.show(id),aliasId);await expect(f.locator('#schoolQuestion')).toHaveAttribute('data-card-id',aliasId);await f.locator('#schoolAnswer').fill('cueille');await f.locator('#schoolValidate').click();await expect(f.locator('#schoolFeedback')).toContainText('Réussite accompagnée');const after=await read(f);expect(after.events.at(-1)).toMatchObject({cardId:aliasId,outcome:'assisted'});expect(after.money).toBeLessThanOrEqual(before.money+1);expect(after.goal).toEqual(before.goal);}
+test('contextual cue also exposes lexical imperative across sessions, not independent Plume',async({browser})=>{
+ const p=await setup(browser,true),f=p.f;await setContextSingleton(f,true,'cueillir','impératif présent');const before=await read(f);await f.locator('#context42Start').click();await expect(f.locator('#context42Panel')).toContainText('il cueille');checkAliasExposure(await read(f));
+ await f.locator('#context42Abort').click();await f.locator('#context42Back').click();if(await f.locator('#workspace49Back').isVisible())await f.locator('#workspace49Back').click();await f.locator('#study39DirectPractice').click();
+ await answerAlias(f,before);await prove(p);
+});
+test('ordinary recognition reserves the lexical alias even outside the selected programme',async({browser})=>{
+ const p=await setup(browser,true),f=p.f;await setContextSingleton(f,false,'cueillir');const before=await read(f);await f.locator('#study35UnseenExam').click();await expect(f.locator('#schoolQuestion')).toContainText('il cueille');checkAliasExposure(await read(f));
+ await f.locator('#schoolAnswer').fill('cueillir');await f.locator('#schoolValidate').click();await expect(f.locator('#schoolQuestion')).toContainText('1/1 réponses justes');const after=await read(f);expect(after.events).toHaveLength(before.events.length+1);expect(after.money).toBe(before.money);expect(after.goal).toEqual(before.goal);await prove(p);
+});
+test('guided recognition practice exposes visible imperative too, not the whole family',async({browser})=>{
+ const p=await setup(browser,true),f=p.f;await setContextSingleton(f,true,'cueillir','impératif présent');const before=await read(f);if(await f.locator('#workspace49Back').isVisible())await f.locator('#workspace49Back').click();await f.locator('#study39DirectPractice').click();
+ await f.locator('#duo11').evaluate((_,id)=>window.__examTest.show(id),'cueillir|infinitif présent|0');await expect(f.locator('#schoolQuestion')).toContainText('il cueille');checkAliasExposure(await read(f));await answerAlias(f,before);await prove(p);
+});
+test('contextual lexical cue save refusal reveals neither form and changes no state',async({browser})=>{
+ const p=await setup(browser,true),f=p.f;await setContextSingleton(f,true,'cueillir','impératif présent');const before=await read(f);await f.locator('#duo11').evaluate(()=>window.__examTest.quota(true));await f.locator('#context42Start').click();await expect(f.locator('#context42Panel')).toBeHidden();await expect(f.locator('#study35Content')).toContainText('Contrôle indisponible : sauvegarde impossible.');
+ const after=await read(f);expect(after.raw).toBe(before.raw);expect(after.study).toEqual(before.study);expect(after.seen).toEqual(before.seen);expect(after.events).toEqual(before.events);expect(after.goal).toEqual(before.goal);await prove(p);
 });

@@ -2241,21 +2241,28 @@ function plume39Lesson(card){
 function schoolStats(){schoolWallet();renderTree();if(janPermanent)reward34Chrome();const t=activeSection,box=$('#masteryProgress'),plume=sections[0];$('#schoolPlume').hidden=janCurriculum?t===plume:!(n===0||L.shop&&saved?.n===0)||has(0,'jump')||t===plume||sectionReady(plume);box.hidden=!t;$('#masteryTrack').setAttribute('aria-label',academy39?'Objectif d’entraînement requis (achat séparé, pas un score de maîtrise)':janPractice()?'Objectif d’entraînement pour la Plume':'Progression de maîtrise');$('#schoolCategories').hidden=!!t;$('#schoolBackGrimoire').hidden=!t;$('#plumeStory').hidden=t!==plume;$('#plumeLessonButton').hidden=t!==plume||!schoolCard||schoolDone;$('#plumeGoMerchant').hidden=t!==plume||has(0,'jump')||!sectionReady(plume)||!(n===0||L.shop&&merchant==='merlin'&&saved?.n===0);$('#schoolIntro').hidden=!!t;if(janCurriculum){$('#jan15Extras').hidden=t!==plume;if(janPermanent&&t!==plume)$('#janProgramDetails').open=false;if(t===plume&&$('#jan15Bilan').open&&!janExam)janSummary($('#jan15BilanContent'));}if(t===plume){const passed=sectionCards(plume).filter(c=>schoolHistory[c.id]?.independent);$('#plumeDiversity').textContent=janCurriculum?('Objectif Plume : '+Math.min(janObjective().count,8)+'/8 formes autonomes différentes · '+janObjective().verbs+'/4 verbes · '+janObjective().tenses+' catégories (3 minimum)'):'Formes autonomes : être '+passed.filter(c=>c.verb==='être').length+' · avoir '+passed.filter(c=>c.verb==='avoir').length;$('#plumeStoryText').textContent=has(0,'jump')?(janCurriculum?'Ta Plume est acquise ! Continue ici ton entraînement sans aucun risque de la perdre.':'La Plume t’accompagne ! Saute puis appuie de nouveau sur Saut en plein vol.'):sectionReady(plume)?'Les runes du grimoire se sont éclairées : Merlin peut maintenant te confier la Plume (20 pièces). Le second saut ouvrira la route de la falaise.':janCurriculum?(academy39?'La falaise bloque la route. Ton programme personnel reste libre ; la quête de la Plume demande séparément 8 formes autonomes sur cueillir, tenir, voir et recevoir, dans au moins 3 catégories.':janPermanent?'La falaise bloque la route. Pour la Plume : travaille cueillir, tenir, voir et recevoir, dans au moins trois catégories. Le programme peut être choisi ci-dessous.':'La falaise bloque la route. Travaille cueillir, tenir, voir et recevoir aux différents modes et temps pour éveiller la Plume.'):'La falaise bloque la route. Être et avoir au présent sont les mots-clefs du grimoire : entraîne-toi pour éveiller le double saut.';}if(t){const total=sectionTotal(t),done=sectionCount(t),ready=sectionReady(t),owned=accounts[0].owned.has(t.power),percent=academy39?acquisition39Percent(t,done,total,ready):Math.min(100,Math.floor(done/total*100));$('#masteryTitle').textContent=academy39?'Entraînement requis → '+t.reward:t.name+' → '+t.reward;$('#masteryPoints').textContent=done+'/'+total+(janPractice()?' formes autonomes (objectif Plume)':janPermanent?' points d’objectif d’acquisition':' points de maîtrise');$('#masteryPercent').textContent=percent+' %';$('#masteryFill').style.width=percent+'%';$('#masteryTrack').setAttribute('aria-valuenow',String(percent));$('#masteryStatus').textContent=academy39?acquisition39Status(t):owned?'✓ Pouvoir acquis':ready?(t.power==='jump'?'✓ Objectif d’entraînement atteint : la Plume est disponible chez Merlin (20 pièces). À consolider lors de prochaines révisions.':'✓ Objectif d’entraînement atteint : pouvoir disponible chez le marchand'):percent===100?(janPractice()?(janPermanent?'Huit formes atteintes : complète les quatre verbes de la Plume et trois catégories minimum.':'Huit formes atteintes : complète les quatre verbes et trois catégories minimum.'):'Points atteints : complète les formes ou notions encore nécessaires.'):'';}$('#remTopic').hidden=schoolKind!=='rem';$('#schoolStats').textContent=Object.values(schoolHistory).filter(x=>x.ok).length+' notions réussies · '+(janPermanent?'jusqu’à 3 pièces par forme, selon les essais':' +3 pièces à la première réussite')+(activeSection?' · '+sectionCount(activeSection)+'/'+sectionTotal(activeSection)+(janPractice()?' formes autonomes (objectif Plume)':janPermanent?' points d’objectif d’acquisition':' points de maîtrise')+(sectionReady(activeSection)?(academy39?' ✓ Objectif d’entraînement atteint':' ✓ Pouvoir débloqué'):''):'');if(academy35)study35Chrome();if(micro52)micro52Sync()}
 function examQuality52Recognition(card){return card?.id?.split('|')[1]==='infinitif présent'}
 function examQuality52Cue(verb,person){return AcademySchool.cards.find(x=>x.id===verb+'|indicatif présent|'+person)}
+const examQuality52Tokens=text=>text.normalize('NFC').toLowerCase().match(/[\p{L}\p{M}]+/gu)||[];
+function examQuality52Reveals(cue,answer){const a=examQuality52Tokens(cue.a),b=examQuality52Tokens(answer.a);return b.length>0&&a.some((_,i)=>b.every((v,j)=>v===a[i+j]))}
+function examQuality52RevealedIds(cue){
+ // Persist exactly the visible conjugated form and any complete canonical
+ // answers inside it (e.g. « il cueille » also reveals imperative « cueille »).
+ // Never tag a whole verb/tense/family merely by association.
+ if(!cue||!study35.hasCard(cue.id))return [];
+ return AcademySchool.cards.filter(c=>c.verb&&study35.hasCard(c.id)&&examQuality52Reveals(cue,c)).map(c=>c.id);
+}
 function examQuality52Plan(queue){
  // The infinitive is the answer in a recognition task, and the lemma appears
  // in ordinary conjugation prompts. Present recognition first. Do not test a
  // known display cue subsequently: choose an unused person, or omit one item.
  if(!examQuality52)return {queue,cues:{}};
  const recognition=queue.filter(examQuality52Recognition),rest=queue.filter(c=>!examQuality52Recognition(c)),cues={};
- const tokens=text=>text.normalize('NFC').toLowerCase().match(/[\p{L}\p{M}]+/gu)||[];
- const reveals=(cue,answer)=>{const a=tokens(cue.a),b=tokens(answer.a);return b.length>0&&a.some((_,i)=>b.every((v,j)=>v===a[i+j]))};
- for(const c of recognition){const candidates=[2,3,0,1,4,5].map(i=>examQuality52Cue(c.verb,i)).filter(Boolean).map(cue=>({cue,conflicts:rest.filter(r=>reveals(cue,r))}));candidates.sort((a,b)=>a.conflicts.length-b.conflicts.length);const best=candidates[0];if(!best)throw Error('Indice de reconnaissance absent');cues[c.id]=best.cue;for(const item of best.conflicts){const i=rest.indexOf(item);if(i>=0)rest.splice(i,1)}}
+ for(const c of recognition){const candidates=[2,3,0,1,4,5].map(i=>examQuality52Cue(c.verb,i)).filter(Boolean).map(cue=>({cue,conflicts:rest.filter(r=>examQuality52Reveals(cue,r))}));candidates.sort((a,b)=>a.conflicts.length-b.conflicts.length);const best=candidates[0];if(!best)throw Error('Indice de reconnaissance absent');cues[c.id]=best.cue;for(const item of best.conflicts){const i=rest.indexOf(item);if(i>=0)rest.splice(i,1)}}
  return {queue:[...recognition,...rest],cues};
 }
 function examQuality52Observe(cue,extra=[]){
- if(!cue||!study35.hasCard(cue.id))return false;
- const now=Date.now(),day=janDay(),state=study35.observe({state:study35State,cardIds:[cue.id],now,day}),seen=jan15.cleanSeen([...janSeen,cue.id,...extra]);
- if(state.cards[cue.id]?.observedAt!==now||state.cards[cue.id]?.observedDay!==day||![cue.id,...extra].every(id=>seen.includes(id)))return false;
+ const ids=examQuality52RevealedIds(cue);if(!cue||!ids.includes(cue.id))return false;
+ const now=Date.now(),day=janDay(),state=study35.observe({state:study35State,cardIds:ids,now,day}),seen=jan15.cleanSeen([...janSeen,...ids,...extra]);
+ if(ids.some(id=>state.cards[id]?.observedAt!==now||state.cards[id]?.observedDay!==day)||![...ids,...extra].every(id=>seen.includes(id)))return false;
  study35State=state;janSeen=seen;return true;
 }
 function examQuality52Reserve(card){
@@ -2996,7 +3003,7 @@ function janShowCard(card,exam=false){
   // form, and both its exposure and the assisted target must be durable
   // BEFORE presentation. The historical records and exams are untouched.
   const cue=AcademySchool.cards.find(x=>x.id===card.verb+'|indicatif présent|2');
-  const ids=[...new Set([card.id,...(cue&&study35.hasCard(cue.id)?[cue.id]:[])])];
+  const ids=[...new Set([card.id,...(cue&&study35.hasCard(cue.id)?(examQuality52?examQuality52RevealedIds(cue):[cue.id]):[])])];
   if(!correction47PersistExposure(ids,card.id,'hint')){
    schoolCard=null;delete $('#schoolQuestion').dataset.cardId;$('#schoolQuestion').textContent='Défi guidé non affiché : sauvegarde indisponible.';
    $('#schoolAnswer').value='';$('#schoolAnswer').disabled=true;$('#schoolValidate').disabled=true;$('#schoolFeedback').textContent='Aucune réponse attendue. Tu peux reprendre plus tard sans perte d’acquis.';schoolStats();janExamChrome(false);return;
