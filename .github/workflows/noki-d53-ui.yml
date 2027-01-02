@@ -1,0 +1,23 @@
+name: D53 Forge interface commune – familles et saisie
+on:
+  push:
+    branches: [noki-d53-ui]
+permissions:
+  contents: read
+jobs:
+  interface:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --ignore-scripts --no-audit --no-fund
+      - run: npx playwright install --with-deps chromium webkit
+      - run: npx playwright test tests/forge-ui53-fixture.spec.cjs --workers=1 --output=test-results/forge53-ui
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: forge53-ui-fixture
+          path: test-results/forge53-ui
