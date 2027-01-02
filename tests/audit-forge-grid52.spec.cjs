@@ -36,7 +36,7 @@ async function checkGrid(f,active){
  }
  const appearances=await g.locator('button').evaluateAll(bs=>bs.map(b=>{const c=getComputedStyle(b);return [c.borderColor,c.borderWidth,c.boxShadow,c.outlineColor,c.outlineWidth,c.backgroundColor,c.fontWeight].join('|')}));expect(appearances[active]).not.toBe(appearances[(active+1)%6]);
  const w=f.locator('#recevoir52Word');await expect(w).toBeVisible();await expect(w).toHaveAttribute('aria-label',full(active));
- expect((await w.innerText()).replace(/\s+/gu,' ').trim()).toContain('recevr'+endings[active]);
+ expect(await w.textContent()).toBe(full(active));const seam=await w.evaluate(e=>{const a=e.querySelector('.recevoir52-radical strong').getBoundingClientRect(),b=e.querySelector('.recevoir52-ending strong').getBoundingClientRect();return {gap:b.left-a.right,dy:Math.abs(a.top-b.top)}});expect(Math.abs(seam.gap)).toBeLessThan(1.1);expect(seam.dy).toBeLessThan(1.1);
  const state=await read(f);for(let i=0;i<6;i++){expect(state.seen).toContain(id(i));expect(state.study.cards[id(i)]?.observedAt).toBeGreaterThan(0);}
 }
 async function checkEvidence(p,before){const after=await read(p.f);expect(after.events).toEqual(before.events);expect(after.money).toBe(before.money);expect(after.owned).toEqual(before.owned);for(let i=0;i<6;i++)expect(after.history[id(i)]?.jan15Autonomous).not.toBe(true);expect(p.errors).toEqual([]);expect(p.network).toEqual([]);expect(await p.p.evaluate(()=>[localStorage.getItem('academy-game04'),localStorage.getItem('academy-preview:conjugaison-defis-academie-03:play:academy-game04')])).toEqual(['SENTINELLE-AUDIT-GRILLE','SENTINELLE-ACADEMIE03']);}
