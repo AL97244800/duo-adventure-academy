@@ -1,0 +1,28 @@
+name: D52 audit indépendant grille
+on:
+  push:
+    branches: [noki-d52-forge-grid-audit]
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --ignore-scripts --no-audit --no-fund
+      - run: |
+          git rev-parse HEAD
+          git show --stat --oneline HEAD
+          node tools/build-lab52-recevoir.cjs /tmp/noki-grid-audit
+          git hash-object /tmp/noki-grid-audit/jeu-test.html /tmp/noki-grid-audit/index.html
+      - run: npx playwright install --with-deps chromium webkit
+      - run: npx playwright test tests/audit-forge-grid52.spec.cjs --workers=2 --output=test-results/grid-audit
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: grille-audit-chromium-webkit
+          path: test-results/grid-audit
