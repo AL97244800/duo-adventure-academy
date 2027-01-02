@@ -1,0 +1,33 @@
+const {test,expect}=require('@playwright/test');
+const read=page=>page.evaluate(()=>{window.dispatchEvent(new Event('pagehide'));return JSON.parse(localStorage.getItem('academy-game04'))});
+test('Carnet des racines : neuf, historique, découvertes exactes et indices post-succès',async({page})=>{
+ const errors=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.goto('/?autoplay=1');await expect(page.locator('#saveStatus')).toContainText('Sauvegardé');
+ const journal=page.locator('#questText');
+ await page.locator('#journal').click();await expect(journal).toContainText('Facultatif · Carnet des racines');
+ for(const name of ['Stèle des trois runes','Coffre des ailes','Relique céleste','Écho des racines','Balises des messagers'])await expect(journal).toContainText('◇ '+name);
+ await page.locator('#journalClose').click();
+ const at=async(room,point,rewards)=>{
+   const s=await read(page);s.owned=['jump'];s.rewards=rewards;
+   Object.assign(s.world.hero,{x:point[0]-13,y:point[1]-32,checkpoint:[point[0]-13,point[1]-32],ground:false,onIndex:-1,vx:0,vy:0,portalCD:0,safe:120,hp:100});
+   s.world.roomId=room;
+   await page.evaluate(s=>sessionStorage.setItem('test-carnet-fixture',JSON.stringify(s)),s);
+   await page.addInitScript(()=>{const raw=sessionStorage.getItem('test-carnet-fixture');if(raw){sessionStorage.removeItem('test-carnet-fixture');localStorage.setItem('academy-game04',raw)}});
+   await page.reload();await expect(page.locator('#saveStatus')).toContainText('Sauvegardé');
+   const before=await read(page);await page.locator('#journal').click();return before;
+ };
+ const before=await at('G',[7588,875],['cleared:0','forest:room:G:visited']);
+ await expect(journal).toContainText('Forêt accomplie ✓');
+ await expect(journal).toContainText('◇ Écho des racines');await expect(journal).toContainText('◇ Balises des messagers');
+ await expect(journal).toContainText('◇ Reliques des branches — 0/3');
+ await page.locator('#journalClose').click();const after=await read(page);expect(after.money).toBe(before.money);expect(after.owned).toEqual(before.owned);expect(after.rewards).toEqual(before.rewards);
+ await at('G',[7588,875],['forest:room:G:visited','puzzle:forest:water','secret:forest','branch:0:1:relic']);
+ await expect(journal).toContainText('✓ Écho des racines');await expect(journal).toContainText('✓ Coffre des ailes');await expect(journal).toContainText('◇ Stèle des trois runes');await expect(journal).toContainText('◇ Reliques des branches — 1/3');
+ await page.locator('#questHint').click();await expect(page.locator('#questHintText')).toContainText('résonne de nouveau');await page.locator('#questHint').click();await expect(page.locator('#questHintText')).toContainText('sortie de secours');await page.locator('#journalClose').click();
+ await at('H',[6090,330],['forest:room:H:visited','forest:beacon:aube','forest:beacon:vent']);
+ await expect(journal).toContainText('◇ Balises des messagers — 2/3 allumées');await page.locator('#journalClose').click();
+ await at('H',[6090,330],['forest:room:H:visited','forest:beacon:aube','forest:beacon:vent','forest:beacon:ciel','puzzle:forest:beacons']);
+ await expect(journal).toContainText('✓ Balises des messagers — rallumées');
+ await page.locator('#questHint').click();await expect(page.locator('#questHintText')).toContainText('brillent de nouveau');await page.locator('#questHint').click();await expect(page.locator('#questHintText')).toContainText('retour reste libre');await page.locator('#journalClose').click();
+ await page.reload();await expect(page.locator('#saveStatus')).toContainText('Sauvegardé');await page.locator('#journal').click();await expect(journal).toContainText('✓ Balises des messagers — rallumées');expect(errors).toEqual([]);
+});

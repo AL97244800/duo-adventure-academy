@@ -1,0 +1,5 @@
+(function(){'use strict';
+const items=[['sword','🗡️ Épée de feu',5],['boots','👢 Bottes du vent',4],['dash','⚡ Cristal de foudre',6],['jump','🪽 Plume magique',5],['shield','🛡️ Bouclier',7],['magnet','🧲 Aimant',4],['lamp','🏮 Lanterne',5]];
+[15,12,18,20,25,10,15].forEach((v,i)=>items[i][2]=v);const minerals={forest:'Fer',desert:'Cuivre',ice:'Cristal de glace',jungle:'Jade',lava:'Obsidienne',cloud:'Argent céleste',dark:'Onyx'};const abilities=[['dive','Attaque plongeante',12],['magic','Orbe magique',18],['healspell','Soin magique',22]];const recipes=[['iron','Épée de fer','Fer',3,null,3],['frost','Lame du Titan','Cristal de glace',3,'ice',4],['vine','Marteau des lianes','Jade',3,'jungle',5],['shadow','Faux des ombres','Onyx',3,'shadow',6],['obsidian','Lame volcanique','Obsidienne',3,null,4],['copper','Sabre de cuivre','Cuivre',3,null,3],['sky','Lance céleste','Argent céleste',3,null,4]];const artifacts={ice:'Cœur du Titan',jungle:'Graine du Gardien',shadow:'Essence des ombres'};
+window.AcademyProgression={items,minerals,abilities,recipes,artifacts};
+})();

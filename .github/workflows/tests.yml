@@ -1,0 +1,36 @@
+name: Academy tests gratuits
+on:
+  push:
+    branches: [development, testing, main]
+    paths-ignore:
+      - 'docs/**'
+  pull_request:
+    branches: [testing, main]
+    paths-ignore:
+      - 'docs/**'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm test
+      - run: npm install --ignore-scripts --no-audit --no-fund
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:browser
+      - name: Préparer aperçu isolé
+        if: success()
+        run: |
+          node tools/build-preview.cjs preview --namespace "ci-${GITHUB_SHA:0:12}"
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: academy-preview
+          path: preview
+          retention-days: 7

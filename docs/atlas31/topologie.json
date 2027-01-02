@@ -1,0 +1,468 @@
+{
+  "status": "concept à valider — coordonnées de dessin, pas de physique",
+  "nodes": {
+    "A": {
+      "name": "Clairière des veilleurs",
+      "xy": [
+        1.25,
+        4.0
+      ],
+      "zone": "A"
+    },
+    "R": {
+      "name": "Ruines centrales",
+      "xy": [
+        3.55,
+        4.0
+      ],
+      "zone": "R"
+    },
+    "G": {
+      "name": "Grottes des racines",
+      "xy": [
+        3.05,
+        7.15
+      ],
+      "zone": "G"
+    },
+    "C0": {
+      "name": "Pied de la falaise",
+      "xy": [
+        5.25,
+        4.15
+      ],
+      "zone": "C"
+    },
+    "C1": {
+      "name": "Crête de la falaise",
+      "xy": [
+        6.28,
+        2.55
+      ],
+      "zone": "C"
+    },
+    "H": {
+      "name": "Canopée des anciens",
+      "xy": [
+        4.65,
+        1.05
+      ],
+      "zone": "H"
+    },
+    "S": {
+      "name": "Sanctuaire oublié",
+      "xy": [
+        8.15,
+        4.15
+      ],
+      "zone": "S"
+    },
+    "D0": {
+      "name": "Refuge des racines",
+      "xy": [
+        7.48,
+        7.05
+      ],
+      "zone": "D"
+    },
+    "D1": {
+      "name": "Arène du Gardien",
+      "xy": [
+        8.9,
+        7.05
+      ],
+      "zone": "D"
+    },
+    "E": {
+      "name": "Vers le désert",
+      "xy": [
+        10.35,
+        7.05
+      ],
+      "zone": "sortie"
+    }
+  },
+  "edges": [
+    {
+      "id": "a-r",
+      "a": "A",
+      "b": "R",
+      "gate": "base",
+      "type": "main",
+      "via": [
+        [
+          2.15,
+          3.8
+        ],
+        [
+          2.8,
+          4.0
+        ]
+      ],
+      "terrain": "sentier entre les ruines"
+    },
+    {
+      "id": "r-g",
+      "a": "R",
+      "b": "G",
+      "gate": "base",
+      "type": "secondary",
+      "via": [
+        [
+          3.75,
+          4.9
+        ],
+        [
+          3.6,
+          5.75
+        ],
+        [
+          3.05,
+          6.35
+        ]
+      ],
+      "terrain": "puits à corniches et racines, bidirectionnel"
+    },
+    {
+      "id": "g-a",
+      "a": "G",
+      "b": "A",
+      "gate": "base",
+      "type": "secondary",
+      "via": [
+        [
+          1.9,
+          7.05
+        ],
+        [
+          1.0,
+          6.45
+        ],
+        [
+          0.65,
+          5.2
+        ],
+        [
+          0.85,
+          4.45
+        ]
+      ],
+      "terrain": "terrier en pente, aucune chute à sens unique"
+    },
+    {
+      "id": "r-c0",
+      "a": "R",
+      "b": "C0",
+      "gate": "base",
+      "type": "main",
+      "via": [
+        [
+          4.2,
+          4.0
+        ],
+        [
+          4.65,
+          4.2
+        ]
+      ],
+      "terrain": "cour des archives"
+    },
+    {
+      "id": "c0-c1",
+      "a": "C0",
+      "b": "C1",
+      "gate": "plume",
+      "type": "main",
+      "via": [
+        [
+          5.6,
+          4.0
+        ],
+        [
+          5.77,
+          3.45
+        ],
+        [
+          6.06,
+          3.1
+        ]
+      ],
+      "terrain": "ravin et ascension de corniches"
+    },
+    {
+      "id": "c1-h",
+      "a": "C1",
+      "b": "H",
+      "gate": "plume",
+      "type": "secondary",
+      "via": [
+        [
+          5.95,
+          1.85
+        ],
+        [
+          5.35,
+          1.5
+        ],
+        [
+          5.05,
+          1.1
+        ]
+      ],
+      "terrain": "branches suspendues et deux atterrissages"
+    },
+    {
+      "id": "c1-s",
+      "a": "C1",
+      "b": "S",
+      "gate": "plume",
+      "type": "main",
+      "via": [
+        [
+          6.9,
+          2.8
+        ],
+        [
+          7.25,
+          3.4
+        ],
+        [
+          7.65,
+          3.9
+        ]
+      ],
+      "terrain": "sentier de crête et descente à paliers remontable"
+    },
+    {
+      "id": "h-s",
+      "a": "H",
+      "b": "S",
+      "gate": "plume",
+      "type": "secondary",
+      "via": [
+        [
+          4.85,
+          0.42
+        ],
+        [
+          6.8,
+          0.44
+        ],
+        [
+          8.65,
+          1.3
+        ],
+        [
+          8.65,
+          2.65
+        ],
+        [
+          8.3,
+          3.38
+        ]
+      ],
+      "terrain": "arche haute du grand arbre, balcon de sanctuaire"
+    },
+    {
+      "id": "g-s",
+      "a": "G",
+      "b": "S",
+      "gate": "plume",
+      "type": "secondary",
+      "via": [
+        [
+          4.35,
+          7.2
+        ],
+        [
+          5.0,
+          6.5
+        ],
+        [
+          5.85,
+          6.1
+        ],
+        [
+          6.6,
+          5.45
+        ],
+        [
+          7.2,
+          4.9
+        ]
+      ],
+      "terrain": "galerie des eaux, trois sauts décalés"
+    },
+    {
+      "id": "h-r",
+      "a": "H",
+      "b": "R",
+      "gate": "shortcutH",
+      "type": "shortcut",
+      "openAt": "H",
+      "via": [
+        [
+          4.1,
+          1.6
+        ],
+        [
+          3.25,
+          2.0
+        ],
+        [
+          3.2,
+          3.05
+        ]
+      ],
+      "terrain": "tronc creux, treuil à déverrouiller d’en haut"
+    },
+    {
+      "id": "s-d0",
+      "a": "S",
+      "b": "D0",
+      "gate": "key",
+      "type": "main",
+      "via": [
+        [
+          8.15,
+          4.85
+        ],
+        [
+          8.15,
+          5.4
+        ],
+        [
+          7.55,
+          5.95
+        ],
+        [
+          7.48,
+          6.55
+        ]
+      ],
+      "terrain": "ancienne entrée de crypte, seul portail rituel"
+    },
+    {
+      "id": "d0-g",
+      "a": "D0",
+      "b": "G",
+      "gate": "shortcutD",
+      "type": "shortcut",
+      "openAt": "D0",
+      "via": [
+        [
+          6.65,
+          7.75
+        ],
+        [
+          5.5,
+          7.85
+        ],
+        [
+          4.2,
+          7.65
+        ]
+      ],
+      "terrain": "galerie de service sous les galeries d’eau, treuil ouvert depuis refuge ; retour par G vers R"
+    },
+    {
+      "id": "d0-d1",
+      "a": "D0",
+      "b": "D1",
+      "gate": "base",
+      "type": "main",
+      "via": [
+        [
+          8.1,
+          7.13
+        ]
+      ],
+      "terrain": "vestibule et arène avec repli"
+    },
+    {
+      "id": "d1-e",
+      "a": "D1",
+      "b": "E",
+      "gate": "victory",
+      "type": "main",
+      "via": [
+        [
+          9.55,
+          7.05
+        ]
+      ],
+      "terrain": "sortie après victoire; retour forêt à concevoir en sécurité"
+    }
+  ],
+  "acquisitions": [
+    {
+      "id": "plume",
+      "at": "A",
+      "prereq": "entraînement présent être/avoir et 20 pièces historiques"
+    },
+    {
+      "id": "key",
+      "at": "S",
+      "prereq": "mécanisme historique du sanctuaire"
+    },
+    {
+      "id": "victory",
+      "at": "D1",
+      "prereq": "Gardien des racines, refuge avant arène"
+    }
+  ],
+  "future": [
+    {
+      "id": "plongeon",
+      "from": "G",
+      "to": [
+        2.5,
+        8.25
+      ],
+      "via": [
+        [
+          2.9,
+          7.75
+        ]
+      ],
+      "name": "Sol fissuré",
+      "status": "retour optionnel"
+    },
+    {
+      "id": "cristal",
+      "from": "C1",
+      "to": [
+        7.65,
+        2.15
+      ],
+      "via": [
+        [
+          6.9,
+          1.95
+        ]
+      ],
+      "name": "Rafale latérale",
+      "status": "retour optionnel depuis désert"
+    },
+    {
+      "id": "grimpe",
+      "from": "H",
+      "to": [
+        2.6,
+        0.15
+      ],
+      "via": [
+        [
+          3.7,
+          0.95
+        ],
+        [
+          3.15,
+          0.52
+        ]
+      ],
+      "name": "Écorce haute",
+      "status": "étude, pas de nouveau pouvoir obligatoire"
+    }
+  ]
+}
