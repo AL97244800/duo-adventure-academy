@@ -529,3 +529,7 @@ Indépendamment : [pont NAL de lecture](https://github.com/AL97244800/duo-advent
 
 
 D43 livraison initiale : [preuve, liens permanents et reste à réaliser](DIRECTIVE_43_CONTINUITE.md#livraison-initiale-du-1er-janvier-12h28). 24 URL exactes, récupération en lecture seule et laboratoire RAM isolé ; migration permanente et paramètres avancés non activés. 0 €.
+
+
+### 2 janvier 2027 — pilotes internes indépendants, sans publication
+Contrôles écrits et chronologie [267/267 +2/2 indépendants](D52_PREUVES_CONVERGENCE.md) ; contrat NAL [58/58+9/9](CONTRAT_PREUVES_NAL_D52.md) sans activation. Deuxième source A02 [259/259+1/1](CONTINUITE_AVENTURIER_A02.md), archives immuables et aucun merge. Les liens publics restent inchangés ; aucune généralisation Forge avant avis humain. 0 €.
