@@ -83,6 +83,9 @@ async function keyboardProof(browser,info){
   const p=await setup(browser,w,h,true),f=p.frame;await enterForge(f);await gridProof(f);await f.locator('#recevoir52Next').click();await f.locator('#recevoir52Ending-5').click();await f.locator('#recevoir52Next').click();await phase(f,'written');
   await p.page.setViewportSize({width:w,height:hh});await f.locator('#recevoir52Answer').focus();
   await expect(f.locator('#recevoir52View')).toHaveAttribute('data-short','true');
+  // Wait for the scheduled visual-viewport/layout RAF to commit; then require
+  // the actual form and cue to be on-screen together, not merely CSS flags.
+  await expect.poll(()=>f.locator('#recevoir52Answer').evaluate(el=>{const r=el.getBoundingClientRect(),v=el.closest('#recevoir52View').getBoundingClientRect(),q=el.closest('form').getBoundingClientRect();return r.top>=Math.max(0,v.top)-1&&q.bottom<=Math.min(v.bottom,innerHeight)+1&&el===document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)}),{timeout:5000}).toBe(true);
   await hit(f,'#recevoir52Answer');await hit(f,'#recevoir52Validate');
   const cue=await f.locator('#recevoir52View .recevoir52-card p').first().evaluate(e=>{const r=e.getBoundingClientRect(),scroll=e.closest('#recevoir52View').getBoundingClientRect();return {shown:r.top>=scroll.top-1&&r.bottom<=Math.min(scroll.bottom,innerHeight)+1,hit:document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)===e}});expect(cue.shown).toBe(true);expect(cue.hit).toBe(true);
   await p.page.screenshot({path:info.outputPath('clavier-'+w+'x'+hh+'.png')});await f.locator('#recevoir52Answer').fill('ils recevront');await f.locator('#recevoir52Validate').click();await phase(f,'result');await prove(p);await p.cx.close();
