@@ -10,3 +10,5 @@ Base D52 Aventurier `52cde3ea9ff3bda8519213d2b304c06fe840c3f8`. A02 exact public
 - Les autres 24 éditions restent en lecture seule dans le scanner public. Aucune modification du stable, A03, Forge, Laboratoire, données réelles ou publication. Seuls profils fictifs dans test Chromium. Continuité réelle physique iPhone/Safari, quotas/purge de navigateur, P0 Chrome matériel, sécurité de données scolaires réelles et validation/autorisation adulte restent des conditions avant activation. 0 €.
 
 CI et revue indépendante à consigner après résultat réel.
+
+La CI ciblée reconstruit le candidat D52, rejoue A02/A03 et exécute les régressions D51/D52 et le corpus Node ; aucune activation de fonctionnement public.
