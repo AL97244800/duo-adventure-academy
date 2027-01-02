@@ -1,0 +1,17 @@
+name: D52 contrat preuves NAL interne
+on:
+  push:
+    branches: [noki-d52-nal-contract]
+permissions:
+  contents: read
+jobs:
+  contract:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: git rev-parse HEAD && git hash-object modules/lumea/adaptive/evidence-contract52.js
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/evidence-contract52.test.cjs tests/adaptive-mastery.test.cjs tests/study-memory35.test.cjs tests/planning37.test.cjs tests/context-assessment42.test.cjs tests/jan15-independent.test.cjs tests/school-reward-policy.test.cjs tests/adaptive-skills.test.cjs
