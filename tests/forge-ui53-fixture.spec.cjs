@@ -46,11 +46,11 @@ for(const [width,height,id,count] of [[1365,632,ids.future,6],[390,844,ids.compo
  expect(await p.locator('#recevoir52RuleGrid button').count()).toBe(count);
  const data=await p.evaluate(id=>window.__f.cards.find(c=>c.id===id),id);
  const commits=await p.evaluate(()=>window.__f.persisted);expect(commits[0].ids.length).toBe(count);
- if(id===ids.compound){await expect(p.locator('.recevoir52-token.recevoir52-auxiliary')).toHaveText('ai');await expect(p.locator('.recevoir52-token.recevoir52-participle')).toHaveText('tenu')}
+ if(id===ids.compound){await expect(p.locator('.recevoir52-token.recevoir52-auxiliary')).toHaveText('ai');await expect(p.locator('.recevoir52-token.recevoir52-participle')).toHaveText('tenu');const joins=await p.locator('.recevoir52-token-run').first().evaluate(run=>{const [subject,aux]=run.children;const a=subject.getBoundingClientRect(),b=aux.getBoundingClientRect();return {gap:b.left-a.right,text:run.textContent,padding:[getComputedStyle(subject).paddingRight,getComputedStyle(aux).paddingLeft]}});expect(Math.abs(joins.gap)).toBeLessThan(1.1);expect(joins.text).toBe('j’ai');expect(joins.padding).toEqual(['0px','0px'])}
  if(count>1){await p.locator('#recevoir52Person-'+(count-1)).click();await expect(p.locator('#recevoir52Person-'+(count-1))).toHaveAttribute('aria-pressed','true');await p.locator('#recevoir52Person-0').click()}
  await p.screenshot({path:info.outputPath('1-rule.png')});
  const c=await walk(p,id);await expect(p.locator('#recevoir52Answer')).toHaveValue('');
- if(c.recognitionOnly)await expect(p.locator('.recevoir52-title')).not.toContainText('voir');
+ if(c.recognitionOnly)await expect(p.locator('.recevoir52-title')).not.toContainText('Forge · voir');
  if(width<1000){await p.setViewportSize({width,height:width>height?270:450});await expect.poll(async()=>{return p.locator('#recevoir52Validate').evaluate(e=>e.getBoundingClientRect().bottom<=innerHeight+1)},{timeout:2000}).toBe(true)}
  await hit(p,'#recevoir52Answer');await hit(p,'#recevoir52Validate');await p.screenshot({path:info.outputPath('2-written.png')});
  await p.locator('#recevoir52Answer').fill(c.answer);await p.locator('#recevoir52Validate').click();await phase(p,'result');

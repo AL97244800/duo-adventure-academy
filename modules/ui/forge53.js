@@ -126,7 +126,7 @@ function mount({panel,model,persist,canOpen,exit,observe,sessionKey=()=>null}){
  function briefLabel(s){return s.label||labels[safeKind(s.kind)]}
  function frame(stage,title,hideVerb=false){
   phase=stage;view.dataset.phase=stage;syncShort();view.replaceChildren();
-  const header=element('div','recevoir52-header'),heading=element('div','recevoir52-title','Forge · '+(!hideVerb&&group?.verb||'savoirs')),count=element('small','recevoir52-count',(group?.tense||'')+' · '+title);
+  const header=element('div','recevoir52-header'),heading=element('div','recevoir52-title',hideVerb?'Forge':'Forge · '+(group?.verb||'savoirs')),count=element('small','recevoir52-count',(group?.tense||'')+' · '+title);
   heading.append(count);
   if(session?.correctIds.size)heading.append(element('small','recevoir52-count',session.correctIds.size+' forme'+(session.correctIds.size===1?' retrouvée':'s retrouvées')+' après apprentissage'));
   header.append(heading,button('recevoir52Exit','Retour au jeu',()=>{dismiss();exit()},'recevoir52-secondary'));view.append(header);
