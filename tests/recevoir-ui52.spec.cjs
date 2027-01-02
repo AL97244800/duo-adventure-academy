@@ -1,4 +1,4 @@
-const {test,expect}=require('@playwright/test');const {renderHost,renderGame}=require('../tools/build-lab52-recevoir.cjs');
+const {test,expect}=require('@playwright/test');const {renderHost,renderGame}=require('../tools/build-lab52-exam-quality.cjs');
 const url='http://127.0.0.1:8080/forge52/',host=renderHost(),marker='requestAnimationFrame(frame);\nconst lab43Scenario=';
 const raw=renderGame();if(raw.split(marker).length!==2)throw Error('Ancre audit Forge absente');
 const game=raw.replace(marker,()=>`const realSaveForge=saveAcademy;window.__forgeTest={read:()=>JSON.parse(JSON.stringify({money:team.money,events:janEvents,history:schoolHistory,seen:janSeen,study:study35State,owned:[...accounts[0].owned],card:schoolCard?.id,program:janProgram})),fail:on=>{saveAcademy=on?()=>false:realSaveForge},reopen:id=>{const card=AcademySchool.cards.find(x=>x.id===id);if(!card||!schoolOpen||janExam)throw Error('Fixture interdite : '+JSON.stringify({schoolOpen,janExam:!!janExam}));activeSection=sections[0];schoolKind='verb';study35Mode='practice';janShowCard(card)}};`+marker);
