@@ -23,7 +23,7 @@
  const clock=(now,day)=>time(now)&&(day===undefined?date(localDay(now)):date(day));
  const eventRule=['personne','temps','accent','pronom','a-revoir'];
  const intervals=[1,3,7,14,14];
- function build(school){
+ function build(school,{recognitionExam=false}={}){
   if(!school||!Array.isArray(school.cards))throw Error('Corpus de mémorisation invalide');
   const byId=new Map(),data=[],verbs=new Set();
   for(const card of school.cards){if(!card?.verb)continue;const parts=typeof card.id==='string'?card.id.split('|'):[],[verb,tense,num]=parts;
@@ -82,14 +82,17 @@
     const list=byCard.get(e.cardId)||[];list.push(e);byCard.set(e.cardId,list);
    }return byCard;
   }
-  function evidence(list,old){
-   const acceptedDays=new Set(),setbackDays=new Set();let stage=-1,anchor=null,last=null,latestDay=null,autonomous=0,assisted=0,errors=0,ambiguous=0;
+  function evidence(list,old,recognitionTask=false){
+   const acceptedDays=new Set(),setbackDays=new Set();let stage=-1,anchor=null,last=null,latestDay=null,autonomous=0,assisted=0,errors=0,ambiguous=0,recognized=0,lastRecognitionDay=null;
    // Compter les résultats historiques, mais les événements injectés en retard
    // (horloge remontée) ne font pas avancer une chaîne de consolidation.
    for(const e of list){
     if(e.outcome==='assisted')assisted++;else if(e.outcome==='error')errors++;
     if(latestDay!==null&&e.day<latestDay){if(e.outcome==='autonomous')ambiguous++;continue}
     latestDay=e.day;
+    // Une identification du verbe à partir d'une forme fléchie reste une
+    // réponse correcte au contrôle, sans preuve de production ou d'espacement.
+    if(recognitionTask&&e.outcome==='autonomous'&&['exam','recall-exam'].includes(e.mode)){recognized++;lastRecognitionDay=e.day;continue}
     // Une restitution masquée correctement effectuée est accompagnée, mais
     // n'est pas une erreur ni une demande de correction explicite. Après un
     // délai réel (géré par recentExposure), un exercice autonome le même
@@ -109,12 +112,13 @@
    const historicalAutonomous=old?.independent===true;
    const historicalUnclassified=old?.ok===true&&!historicalAutonomous;
    const historicalTried=Number.isFinite(old?.tries)&&old.tries>0;
-   return {stage,anchor,last,autonomous,assisted,errors,ambiguous,autonomousDays:acceptedDays.size,historicalAutonomous,historicalUnclassified,historicalTried};
+   return {stage,anchor,last,autonomous,assisted,errors,ambiguous,autonomousDays:acceptedDays.size,historicalAutonomous,historicalUnclassified,historicalTried,recognized,lastRecognitionDay};
   }
   function rowFor(d,r,ev,scope,now,day){
    const observed=!!r,attempts=r?.memoryAttempts??0,memorized=r?.memoryCorrect??0;
    let status='unencountered';
    if(observed)status=attempts?'memorizing':'discovered';
+   if(ev.recognized>0&&status==='unencountered')status='discovered';
    if(ev.historicalTried||ev.historicalUnclassified)status='memorizing';
    if(ev.last?.outcome==='error')status='memorizing';
    else if(ev.last?.outcome==='assisted')status='assisted';
@@ -133,6 +137,7 @@
    }else if(observed&&(!ev.last||r.observedDay>=ev.last.day)&&(!attempts||r.observedAt>r.lastMemoryAt)){reviewDue=r.observedAt+SHORT;reviewKind='minutes'}
    else if(ev.last){reviewDay=add(ev.last.day,1);reviewKind='journée'}
    else if(ev.historicalAutonomous||ev.historicalUnclassified||ev.historicalTried){reviewDay=day;reviewKind='révision'}
+   else if(ev.lastRecognitionDay){reviewDay=add(ev.lastRecognitionDay,1);reviewKind='journée'}
    // Échéance scolaire : proposer un rappel ciblé au plus tard la veille,
    // sans accélérer artificiellement les seuils de consolidation.
    if(scope.deadline&&scope.deadline>day&&reviewDay&&reviewDay>=scope.deadline){reviewDay=add(scope.deadline,-1);accelerated=true}
@@ -140,7 +145,7 @@
    return {cardId:d.cardId,verb:d.verb,tense:d.tense,status,observed,memoryAttempts:attempts,memoryCorrect:memorized,
       autonomous:ev.autonomous,assisted:ev.assisted,errors:ev.errors,ambiguousAutonomous:ev.ambiguous,autonomousDays:ev.autonomousDays,
       historicalAutonomous:ev.historicalAutonomous,historicalUnclassified:ev.historicalUnclassified,
-      spacedReviews:Math.max(0,ev.stage),reviewDue,reviewDay,reviewKind,due,accelerated};
+      spacedReviews:Math.max(0,ev.stage),reviewDue,reviewDay,reviewKind,due,accelerated,...(recognitionExam?{recognitionExamCorrect:ev.recognized}:{})};
   }
   function summarize({state,events=[],history={},program,now,day}={}){
    const scope=programScope(program),result={valid:false,total:0,counts:blankCounts(),rows:[],dueCount:0};
@@ -150,7 +155,7 @@
     const old=object(history)&&Object.hasOwn(history,d.cardId)&&object(history[d.cardId])?history[d.cardId]:null;
     const r=cleanState.cards[d.cardId]; // Ne pas avancer via un état ensuite placé dans le futur par l'horloge.
     const current=r&&r.observedAt<=now&&r.observedDay<=day&&(r.lastMemoryAt===null||r.lastMemoryAt<=now&&r.lastMemoryDay<=day)?r:null;
-    const row=rowFor(d,current,evidence(eventIndex.get(d.cardId)||[],old),scope,now,day);
+    const row=rowFor(d,current,evidence(eventIndex.get(d.cardId)||[],old,recognitionExam&&d.tense==='infinitif présent'),scope,now,day);
     result.rows.push(row);result.total++;result.counts[row.status]++;if(row.due)result.dueCount++;
    }return result;
   }
