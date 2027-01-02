@@ -533,3 +533,7 @@ D43 livraison initiale : [preuve, liens permanents et reste à réaliser](DIRECT
 
 ### 2 janvier 2027 — pilotes internes indépendants, sans publication
 Contrôles écrits et chronologie [267/267 +2/2 indépendants](D52_PREUVES_CONVERGENCE.md) ; contrat NAL [58/58+9/9](CONTRAT_PREUVES_NAL_D52.md) sans activation. Deuxième source A02 [259/259+1/1](CONTINUITE_AVENTURIER_A02.md), archives immuables et aucun merge. Les liens publics restent inchangés ; aucune généralisation Forge avant avis humain. 0 €.
+
+
+### 2 janvier — nouvelle grille Forge du futur
+Suite au retour d’Anthony : [six cases interactives au centre, mot coloré, disparition des aides](FORGE_D52_GRILLE.md). 42/42 + 5/5 indépendants ; simulation clavier mobile Chromium/WebKit, 29/29 empreintes HTTP dont 28 anciennes pages intactes. Laboratoire uniquement. Autres temps : futurs segments grammaticalement vérifiés, pas de généralisation avant avis et rappel humain. 0 €.
