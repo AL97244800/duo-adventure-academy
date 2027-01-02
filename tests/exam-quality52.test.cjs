@@ -10,3 +10,18 @@ test('recognition exam correctness is not consolidation; historical raw observat
  // Existing historic yes/no flag remains visible; raw events stay unchanged.
  const historic=study.build(school,{recognitionExam:true}).summarize({...args,history:{[id]:{ok:true,independent:true}}}).rows[0];assert.equal(historic.historicalAutonomous,true);
 });
+
+test('D36 contextual cue sources cannot leak a subsequent written answer in any test of a present/infinitive family, both variants and modes',()=>{
+ const jan=require('../modules/lumea/adaptive/jan15.js'),transfer=require('../modules/lumea/adaptive/transfer-questions36.js'),bank=transfer.build(school,jan);
+ for(const verb of transfer.VERBS)for(const variant of ['a','b'])for(const mode of ['novel','repeat']){
+  const recognition=bank.questions.find(q=>q.verb===verb&&q.tense==='infinitif présent'&&q.variant===variant);
+  const scope=bank.questions.filter(q=>q.verb===verb&&q.tense==='indicatif présent');
+  const seen=mode==='repeat'?[recognition.variantId,...scope.map(q=>q.variantId)]:[bank.questions.find(q=>q.cardId===recognition.cardId&&q.variant!==variant).variantId];
+  const program={verbs:[verb],tenses:['indicatif présent','infinitif présent'],deadline:'2027-01-15',objective:'balanced'};
+  const plan=bank.plan({program,mode,seen});assert.equal(plan.questions[0].variantId,recognition.variantId);
+  const source=school.cards.find(c=>c.id===verb+'|indicatif présent|'+(variant==='a'?2:3));
+  assert.ok(recognition.cue.endsWith(source.a));assert.ok(!plan.questions.slice(1).some(q=>q.cardId===source.id));
+  const tokenize=s=>s.normalize('NFC').toLowerCase().match(/[\p{L}\p{M}]+/gu)||[];
+  const cue=tokenize(recognition.cue);for(const q of plan.questions.slice(1)){const answer=tokenize(bank.correction(q.variantId));assert.ok(!cue.some((_,i)=>answer.every((v,j)=>v===cue[i+j])),q.variantId)}
+ }
+});

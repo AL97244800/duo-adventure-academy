@@ -2246,7 +2246,9 @@ function examQuality52Plan(queue){
  // known display cue subsequently: choose an unused person, or omit one item.
  if(!examQuality52)return {queue,cues:{}};
  const recognition=queue.filter(examQuality52Recognition),rest=queue.filter(c=>!examQuality52Recognition(c)),cues={};
- for(const c of recognition){const candidates=[2,3,0,1,4,5].map(i=>examQuality52Cue(c.verb,i)).filter(Boolean);const cue=candidates.find(x=>!rest.some(r=>r.id===x.id))||candidates[0];if(!cue)throw Error('Indice de reconnaissance absent');cues[c.id]=cue;const i=rest.findIndex(r=>r.id===cue.id);if(i>=0)rest.splice(i,1)}
+ const tokens=text=>text.normalize('NFC').toLowerCase().match(/[\p{L}\p{M}]+/gu)||[];
+ const reveals=(cue,answer)=>{const a=tokens(cue.a),b=tokens(answer.a);return b.length>0&&a.some((_,i)=>b.every((v,j)=>v===a[i+j]))};
+ for(const c of recognition){const candidates=[2,3,0,1,4,5].map(i=>examQuality52Cue(c.verb,i)).filter(Boolean).map(cue=>({cue,conflicts:rest.filter(r=>reveals(cue,r))}));candidates.sort((a,b)=>a.conflicts.length-b.conflicts.length);const best=candidates[0];if(!best)throw Error('Indice de reconnaissance absent');cues[c.id]=best.cue;for(const item of best.conflicts){const i=rest.indexOf(item);if(i>=0)rest.splice(i,1)}}
  return {queue:[...recognition,...rest],cues};
 }
 function examQuality52Observe(cue,extra=[]){
@@ -3229,9 +3231,10 @@ function study35Activate(mode){
  if(mode==='exam'){
   janUpdatePlan();const panel=$('#study35Content'),args={...janProgramArgs(),history:schoolHistory,events:janEvents,seen:janSeen};
   study35Line(panel,'S’évaluer sans aide','h3');
-  const unseen=examQuality52Plan(jan15.exam(args)).queue.length,known=examQuality52Plan(jan15.recallExam({...args,day:janDay(),exclude:study35RecentIDs()})).queue.length,done=janExamDoneToday();
-  const white=study35Button('study35UnseenExam','Contrôle blanc · '+unseen+(examQuality52?' questions non rencontrées':' formes inédites dans cet atelier'),()=>startJanExam(false));white.disabled=done||!unseen;panel.append(white);
+  const rawUnseen=jan15.exam(args),rawKnown=jan15.recallExam({...args,day:janDay(),exclude:study35RecentIDs()}),unseen=examQuality52Plan(rawUnseen).queue.length,known=examQuality52Plan(rawKnown).queue.length,done=janExamDoneToday();
+  const white=study35Button('study35UnseenExam','Contrôle blanc · '+unseen+(examQuality52?' questions non rencontrées'+(unseen<24?' (format réduit)':''):' formes inédites dans cet atelier'),()=>startJanExam(false));white.disabled=done||!unseen;panel.append(white);
   study35Line(panel,examQuality52?'Questions non rencontrées dans cet atelier. L’identification de l’infinitif reste une reconnaissance, pas une production autonome.':'Les formes consultées ne sont pas déclarées inédites.');
+  if(examQuality52&&(rawUnseen.length>unseen||rawKnown.length>known))study35Line(panel,'Une forme donnée en indice ne sera pas testée dans le même contrôle. Elle reste au programme.');
   const recall=study35Button('study35RecallExam','Contrôle de restitution · '+known+' formes déjà étudiées ou rencontrées, sans aide',()=>startJanExam(true));recall.disabled=done||!known;panel.append(recall);
   study35Line(panel,done?'Une évaluation a déjà été commencée aujourd’hui.':known?'Les formes vues dans les cinq dernières minutes et celles corrigées avec une aide explicite aujourd’hui sont exclues du contrôle de restitution.':'Après avoir étudié une forme, laisse passer au moins cinq minutes avant un contrôle de restitution.');
   study35Line(panel,'Aucun contrôle ne donne de monnaie ni ne retire de pouvoir ; les corrections apparaissent à la fin.');

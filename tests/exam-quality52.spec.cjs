@@ -17,11 +17,11 @@ async function setup(browser,enabled,viewport={width:1365,height:632}){
 const read=f=>f.locator('#duo11').evaluate(()=>window.__examTest.read());
 const answer=(f,id)=>f.locator('#duo11').evaluate((_,id)=>window.__examTest.answer(id),id);
 const prove=async p=>{expect(p.errors).toEqual([]);expect(p.network.filter(x=>!x.endsWith('/favicon.ico'))).toEqual([]);expect(await p.page.evaluate(()=>localStorage.getItem('academy-game04'))).toBe('SENTINELLE EXAM FICTIVE');await p.cx.close()};
-async function setContextSingleton(f){
+async function setContextSingleton(f,includePresent=false){
  if(await f.locator('#workspace49Back').isVisible())await f.locator('#workspace49Back').click();await f.locator('[data-study35="program"]').click();
  for(const [id,value] of [['janProgramVerbs','recevoir'],['janProgramTenses','infinitif présent']]){
   const group=f.locator('#'+id);const fold=group.locator('xpath=..');if(await fold.getAttribute('open')===null)await fold.locator('summary').click();
-  for(const input of await group.locator('input').all()){const want=await input.getAttribute('value')===value;if(await input.isChecked()!==want)await input.setChecked(want)}
+  for(const input of await group.locator('input').all()){const inputValue=await input.getAttribute('value'),want=inputValue===value||includePresent&&id==='janProgramTenses'&&inputValue==='indicatif présent';if(await input.isChecked()!==want)await input.setChecked(want)}
  }
  await f.locator('#janProgramSave').click();await f.locator('[data-study35="exam"]').click();
 }
@@ -41,4 +41,17 @@ test('candidate recognition source failure blocks before display, no event or pr
 });
 test('context recognition only, source persisted before display and score separated',async({browser})=>{
  const p=await setup(browser,true,{width:390,height:844}),f=p.f;await setContextSingleton(f);const before=await read(f);await f.locator('#context42Start').click();await expect(f.locator('#context42Panel')).toContainText('il reçoit');await expect(f.locator('#context42Panel')).toContainText('Identification du verbe');let state=await read(f);expect(state.study.cards['recevoir|indicatif présent|2'].observedAt).toBeGreaterThan(0);expect(state.seen).toContain('recevoir|indicatif présent|2');await f.locator('#context42Answer').fill('recevoir');await f.locator('#context42Validate').click();await expect(f.locator('#context42Panel')).toContainText('1/1 identifications');state=await read(f);expect(state.events).toEqual(before.events);expect(state.money).toBe(before.money);expect(state.goal).toEqual(before.goal);await prove(p)
+});
+
+test('small programme with all six possible source forms uses honest reduced ordinary format',async({browser})=>{
+ const p=await setup(browser,true),f=p.f;await setContextSingleton(f,true);
+ await expect(f.locator('#study35UnseenExam')).toContainText('6 questions non rencontrées (format réduit)');await expect(f.locator('#study35Content')).toContainText('Elle reste au programme.');
+ await f.locator('#study35UnseenExam').click();const state=await read(f),ids=state.queue;expect(ids.length).toBe(6);expect(ids[0]).toBe('recevoir|infinitif présent|0');expect(ids).not.toContain(state.cues[ids[0]].id);
+ for(const id of ids){await f.locator('#schoolAnswer').fill(await answer(f,id));await f.locator('#schoolValidate').click()}
+ await expect(f.locator('#schoolQuestion')).toContainText('6/6 réponses justes');await prove(p)
+});
+test('contextual source reservation quota does not reveal the cue or mutate session',async({browser})=>{
+ const p=await setup(browser,true,{width:390,height:844}),f=p.f;await setContextSingleton(f);const before=await read(f);await f.locator('#duo11').evaluate(()=>window.__examTest.quota(true));await f.locator('#context42Start').click();
+ await expect(f.locator('#context42Panel')).toBeHidden();await expect(f.locator('#study35Content')).toContainText('Contrôle indisponible : sauvegarde impossible.');
+ const after=await read(f);expect(after.context).toEqual(before.context);expect(after.study).toEqual(before.study);expect(after.raw).toBe(before.raw);expect(after.events).toEqual(before.events);expect(after.seen).toEqual(before.seen);await prove(p)
 });
