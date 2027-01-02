@@ -1,0 +1,15 @@
+name: Audit indépendant contrat NAL D52
+on:
+  push:
+    branches: [noki-d52-nal-contract-audit]
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    permissions: { contents: read }
+    steps:
+      - uses: actions/checkout@v4
+      - run: git rev-parse HEAD && git hash-object modules/lumea/adaptive/evidence-contract52.js
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/nal-proof-contract-independent.test.cjs
