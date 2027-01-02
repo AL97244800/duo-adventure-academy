@@ -1,0 +1,36 @@
+name: D53 Forge intégration réelle et sécurité pédagogique
+on:
+  push:
+    branches: [noki-d53-integration]
+permissions:
+  contents: read
+jobs:
+  integration:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 16
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --ignore-scripts --no-audit --no-fund
+      - name: Build exact opaque Lab
+        run: |
+          git rev-parse HEAD
+          node tools/build-lab53-forge.cjs /tmp/noki-lab-forge53
+          sha256sum /tmp/noki-lab-forge53/*.html
+          git hash-object /tmp/noki-lab-forge53/index.html /tmp/noki-lab-forge53/jeu-test.html
+      - name: Guards from morning convergence
+        run: node --test tests/exam-quality52.test.cjs tests/jan15-clock-guard.test.cjs tests/forge-grammar53.test.cjs tests/conjugaison-reference-38.test.cjs
+      - run: npx playwright install --with-deps chromium webkit
+      - name: Integration D53
+        run: npx playwright test tests/forge53-integration.spec.cjs tests/forge-ui53-fixture.spec.cjs --workers=1 --output=test-results/forge53
+      - name: Régression D52 et sauvegardes
+        run: npx playwright test tests/exam-quality52.spec.cjs tests/jan15-clock-guard.spec.cjs tests/d52-lab-integration.spec.cjs tests/micro-ui52.spec.cjs tests/progress52.spec.cjs tests/micro-recognition52.spec.cjs --workers=1 --output=test-results/regressions
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: forge53-integration
+          path: |
+            /tmp/noki-lab-forge53
+            test-results

@@ -97,8 +97,12 @@
   const cleanEvent=e=>e&&typeof e==='object'&&byId.has(e.cardId)&&checkDate(e.day)&&OUTCOMES.includes(e.outcome)&&modes.includes(e.mode)&&[null,...RULES].includes(e.rule)&&((e.outcome==='error')===(e.rule!==null))&&!(e.mode==='memorize'&&e.outcome==='autonomous')&&!(['exam','recall-exam'].includes(e.mode)&&(e.outcome==='assisted'||(!permanent&&e.day!=='2027-01-14')));
   // Legacy or malformed appended events are ignored, never used to award proof.
   function clean(events){if(!Array.isArray(events))return [];return events.slice(-maxEvents).filter(cleanEvent).map(e=>({cardId:e.cardId,day:e.day,outcome:e.outcome,mode:e.mode,rule:e.rule}))}
+  // A local clock can move backwards. Never append a dated proof before a valid
+  // historical day (even after previously disordered events); keep old traces intact.
+  const earlierThanJournal=(list,day)=>list.some(e=>e.day>day);
+  function clockBlocked(events,day){return checkDate(day)&&earlierThanJournal(clean(events),day)}
   function record({events=[],cardId,day,ok,assisted,rule=null,mode='practice',program,seen=[],history={}}={}){
-   const list=clean(events),scope=resolveProgram(program),d=byId.get(cardId);if(!d||!scope||!inProgram(d,scope)||!checkDate(day)||typeof ok!=='boolean'||typeof assisted!=='boolean'||!modes.includes(mode)||mode==='exam'&&(assisted||(!permanent&&day!=='2027-01-14')||permanent&&list.some(e=>e.cardId===cardId))||mode==='recall-exam'&&(assisted||!seenIds(history,list,seen).has(cardId)||recallBlocked(cardId,day,list,history))||mode==='memorize'&&(!assisted||!seenIds(history,list,seen).has(cardId))||list.length>=maxEvents)return list;
+   const list=clean(events),scope=resolveProgram(program),d=byId.get(cardId);if(!d||!scope||!inProgram(d,scope)||!checkDate(day)||earlierThanJournal(list,day)||typeof ok!=='boolean'||typeof assisted!=='boolean'||!modes.includes(mode)||mode==='exam'&&(assisted||(!permanent&&day!=='2027-01-14')||permanent&&list.some(e=>e.cardId===cardId))||mode==='recall-exam'&&(assisted||!seenIds(history,list,seen).has(cardId)||recallBlocked(cardId,day,list,history))||mode==='memorize'&&(!assisted||!seenIds(history,list,seen).has(cardId))||list.length>=maxEvents)return list;
    // One explicitly evaluated event per answer. Assistance is supplied by the UI and never inferred from old traces.
    const outcome=ok?(assisted?'assisted':'autonomous'):'error';return [...list,{cardId,day,outcome,mode,rule:outcome==='error'?(RULES.includes(rule)?rule:'a-revoir'):null}];
   }
@@ -194,7 +198,7 @@
    const revisions=permanent?Array.from(counts,([id,q])=>{const d=byId.get(id);return {cardId:id,verb:d.verb,tense:d.tense,person:d.person,nextDay:q.nextDay,stage:q.stage,lastOutcome:q.lastOutcome};}).filter(r=>valid&&inProgram(byId.get(r.cardId),scope)&&r.nextDay).sort((a,b)=>a.nextDay.localeCompare(b.nextDay)):[];
    return {totals,byVerb:rows(verbBuckets,'verb'),byTense:rows(tenses,'tense'),byPerson:rows(persons,'person'),weaknesses,rules,remainingCapacity:maxEvents-list.length,...(permanent?{revisions}: {})};
   }
-  return Object.freeze({plan:programPlan,select,exam,record,classify,summarize,clean,...(academy?{recallExam}:{}),reservedIds:Object.freeze([...reserved]),cardCount:data.length,...(permanent?{catalog,defaultProgram,validateProgram,cleanProgram:validateProgram,programSize,cleanSeen,hasCard:id=>byId.has(id),verbs,tenses:TENSES,objectives,maxEvents}:{} )});
+  return Object.freeze({plan:programPlan,select,exam,record,clockBlocked,classify,summarize,clean,...(academy?{recallExam}:{}),reservedIds:Object.freeze([...reserved]),cardCount:data.length,...(permanent?{catalog,defaultProgram,validateProgram,cleanProgram:validateProgram,programSize,cleanSeen,hasCard:id=>byId.has(id),verbs,tenses:TENSES,objectives,maxEvents}:{} )});
  }
  const build=school=>buildCore(school,false),buildPermanent=school=>buildCore(school,true),buildAcademy=school=>buildCore(school,true,true);
  return Object.freeze({build,buildPermanent,buildAcademy,plan,VERBS,TENSES,MAX_EVENTS,PERMANENT_MAX_EVENTS});
