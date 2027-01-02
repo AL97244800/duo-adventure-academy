@@ -24,7 +24,35 @@ function mount({panel,model,persist,canOpen,exit}){
 #recevoir52View .recevoir52-block strong{font-size:clamp(24px,6vw,44px);line-height:1.08;letter-spacing:-.02em}
 #recevoir52View .recevoir52-block small{font-weight:800;font-size:12px}
 #recevoir52View .recevoir52-radical{background:#ffcf77;color:#342313}
-#recevoir52View .recevoir52-ending{background:#78dfce;color:#0b322c}
+#recevoir52View .recevoir52-ending,#recevoir52View .recevoir52-rule-cell{background:#78dfce;color:#0b322c}
+#recevoir52View .recevoir52-rule-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;min-width:0}
+#recevoir52View button.recevoir52-rule-cell{position:relative;display:grid;align-content:center;justify-items:center;min-height:82px;padding:7px 3px;border:3px solid transparent;border-radius:10px;font-weight:800;gap:3px}
+#recevoir52View .recevoir52-rule-pronoun{font-size:clamp(13px,3vw,16px);line-height:1.15;text-align:center;overflow-wrap:normal}
+#recevoir52View .recevoir52-rule-ending{font-size:clamp(24px,6vw,36px);line-height:1.05;font-weight:900;letter-spacing:-.02em}
+#recevoir52View button.recevoir52-rule-cell[aria-pressed="true"]{border-color:#163a3c;box-shadow:0 0 0 2px #ffefb4;transform:none}
+#recevoir52View button.recevoir52-rule-cell[aria-pressed="true"]::after{content:"✓";position:absolute;top:2px;right:4px;font-size:12px;font-weight:900;line-height:1}
+#recevoir52View .recevoir52-word-area{display:grid;justify-items:center;gap:4px;min-width:0}
+#recevoir52View .recevoir52-word{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;font-size:clamp(25px,6vw,42px);line-height:1.2;font-weight:850;min-width:0}
+#recevoir52View .recevoir52-word-subject{white-space:pre}
+#recevoir52View .recevoir52-word-letters{display:inline-flex;white-space:nowrap;align-items:stretch}
+#recevoir52View .recevoir52-word-letters>span{display:inline-block;padding:3px 4px;line-height:1.15}
+#recevoir52View .recevoir52-word-letters>.recevoir52-radical{border-radius:8px 0 0 8px;padding-right:0}
+#recevoir52View .recevoir52-word-letters>.recevoir52-ending{border-radius:0 8px 8px 0;padding-left:0}
+#recevoir52View .recevoir52-word-key{display:flex;justify-content:center;gap:8px;font-size:12px;font-weight:800}
+#recevoir52View .recevoir52-word-key span{display:inline-block;border-radius:4px;padding:2px 6px}
+#recevoir52View .recevoir52-key-radical{background:#ffcf77;color:#342313}
+#recevoir52View .recevoir52-key-ending{background:#78dfce;color:#0b322c}
+#recevoir52View .recevoir52-rule-caption{font-size:14px;color:#e9f2ed;text-align:center}
+@media(max-width:370px){#recevoir52View button.recevoir52-rule-cell{min-height:66px;padding:4px 2px}#recevoir52View .recevoir52-rule-grid{gap:5px}}
+@media(max-height:420px) and (orientation:landscape){
+ #recevoir52View .recevoir52-rule-grid{grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;grid-column:1/-1}
+ #recevoir52View button.recevoir52-rule-cell{min-height:53px;padding:3px 2px;gap:1px}
+ #recevoir52View .recevoir52-rule-ending{font-size:26px}
+ #recevoir52View .recevoir52-rule-pronoun{font-size:12px}
+ #recevoir52View .recevoir52-word-area,#recevoir52View .recevoir52-rule-caption{grid-column:1/-1}
+ #recevoir52View .recevoir52-word{font-size:30px}
+ #recevoir52View .recevoir52-word-key{font-size:11px}
+}
 #recevoir52View .recevoir52-empty{background:#284e58;color:#c5eee6;border:2px dashed #88c5bd}
 #recevoir52View .recevoir52-choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
 #recevoir52View button{min-height:44px;min-width:0;max-width:100%;margin:0;padding:7px 10px;font-size:15px;line-height:1.15;border-radius:9px;white-space:normal;overflow-wrap:anywhere;box-sizing:border-box}
@@ -69,14 +97,27 @@ function mount({panel,model,persist,canOpen,exit}){
  function primary(footer,label,fn,id='recevoir52Next'){const b=button(id,label,fn);footer.prepend(b);return b}
  function parts(radical,ending,empty=false){const box=element('div','recevoir52-forge');const part=(kind,label,value)=>{const el=element('div','recevoir52-block recevoir52-'+kind);el.append(element('strong',null,value),element('small',null,label));return el};box.append(part('radical','Radical',radical),part(empty?'empty':'ending','Terminaison',empty?'?':ending));return box;}
  function failure(){const {card,footer}=frame('blocked','Pause');const title=h(card,'Atelier suspendu');card.append(element('p',null,'La consultation n’a pas pu être enregistrée. Aucun modèle n’est affiché et rien n’est crédité.'));primary(footer,'Retour au jeu',()=>{dismiss();exit()});focus(title)}
- function lesson(){
+ // Display layer deliberately takes ordered grammatical cards rather than
+ // hard-coding the six terminations. Further tenses require verified explicit
+ // segments (radical/termination, or auxiliary/participle) and a separate review.
+ function word(data){const area=element('div','recevoir52-word-area'),full=element('div','recevoir52-word');full.id='recevoir52Word';full.setAttribute('aria-label',data.answer);const letters=element('span','recevoir52-word-letters');
+  const radical=element('span','recevoir52-radical'),ending=element('span','recevoir52-ending');radical.append(element('strong',null,data.radical));ending.append(element('strong',null,data.ending));letters.append(radical,ending);full.append(element('span','recevoir52-word-subject',data.pronoun+' '),letters);
+  const key=element('div','recevoir52-word-key');key.append(element('span','recevoir52-key-radical','Radical'),element('span','recevoir52-key-ending','Terminaison'));area.append(full,key);return area;
+ }
+ function ruleGrid(){
+  const grid=element('div','recevoir52-rule-grid');grid.id='recevoir52RuleGrid';grid.setAttribute('role','group');grid.setAttribute('aria-label','Les six terminaisons du futur simple');
+  const displayPronoun=c=>c.pronoun==='il'?'il / elle / on':c.pronoun==='ils'?'ils / elles':c.pronoun;
+  for(let i=0;i<model.cards.length;i++){
+   const c=model.cards[i],pronoun=displayPronoun(c),b=button('recevoir52Person-'+i,'',()=>{if(!valid()||phase!=='lesson')return;session.index=i;lesson(true)},'recevoir52-rule-cell');
+   b.append(element('span','recevoir52-rule-pronoun',pronoun),element('strong','recevoir52-rule-ending','-'+c.ending));b.setAttribute('aria-pressed',String(i===session.index));b.setAttribute('aria-label',pronoun+' : -'+c.ending);b.setAttribute('aria-controls','recevoir52Word');grid.append(b);
+  }return grid;
+ }
+ function lesson(keepPersonFocus=false){
   if(!valid())return;current=model.cards[session.index];variant=0;attempt=0;const data=model.lesson(current.id);if(!data||!mark({...data,exposedCardIds:[...data.exposedCardIds,...model.cards.map(c=>c.id)]})){failure();return}
-  const {card,footer}=frame('lesson','1 · Découvrir');const title=h(card,'Fabrique le futur');
-  card.append(element('div','recevoir52-person',data.pronoun),parts(data.radical,data.ending),element('p',null,'Pour « '+data.pronoun+' », la terminaison est -'+data.ending+'. Garde recevr- sans cédille.'),element('p',null,data.example));
-  // The contrast is explicitly taught, only on the worked lesson screen.
-  if(data.contrast&&current.pronoun==='je'){card.append(element('p','recevoir52-note','Nous recevrons → je recevrai : même radical recevr-, mais -ons devient -ai.'))}
-  card.append(element('p','recevoir52-note','Terminaisons du futur : -ai · -as · -a · -ons · -ez · -ont.'));
-  primary(footer,'À moi de forger',forge);choosePerson(footer);if(session.resuming){footer.append(element('small','recevoir52-note','Sujet repris depuis le modèle ; bilan de séance conservé.'));session.resuming=false;}focus(title);
+  const {card,footer}=frame('lesson','1 · Découvrir');const title=h(card,'Les terminaisons du futur');
+  card.append(ruleGrid(),word(data),element('p','recevoir52-rule-caption','Même radical recevr- (sans cédille). Change la terminaison selon le sujet.'));
+  primary(footer,'À moi de forger',forge);if(session.resuming){footer.append(element('small','recevoir52-note','Sujet repris ; bilan de séance conservé.'));session.resuming=false;}
+  if(keepPersonFocus){view.querySelector('#recevoir52Person-'+session.index).focus({preventScroll:true});view.scrollTop=0;}else focus(title);
  }
  function choosePerson(footer){
   const details=element('details'),summary=element('summary',null,'Choisir une autre personne');details.append(summary);
@@ -86,19 +127,19 @@ function mount({panel,model,persist,canOpen,exit}){
  }
  function forge(){
   if(!valid())return;const data=model.activity(current.id,'recognize',{variant});if(!data){failure();return}const contrastId=model.cards.find(c=>c.pronoun==='nous')?.id;const teaching={...data,exposedCardIds:[...data.exposedCardIds,...model.cards.map(c=>c.id),...(contrastId?[contrastId]:[])]};if(!mark(teaching)){failure();return}
-  const {card,footer}=frame('forge','2 · Forger');const title=h(card,'Choisis la terminaison');card.append(element('div','recevoir52-person',current.pronoun),parts('recevr','',true));if(current.pronoun==='je')card.append(element('p',null,'Départ : nous recevrons. Transforme pour je : garde recevr-, change la terminaison.'));
+  const {card,footer}=frame('forge','2 · Forger');const title=h(card,'Choisis la terminaison');card.append(element('div','recevoir52-person',current.pronoun),parts(model.lesson(current.id).radical,'',true));
   const options=element('div','recevoir52-choices');const endings=[...new Set(model.cards.map(c=>c.ending))];for(let i=0;i<endings.length;i++){const end=endings[i];options.append(button('recevoir52Ending-'+i,'-'+end,()=>{if(!valid()||phase!=='forge')return;if(end===current.ending)joined();else alternative(false)},'recevoir52-choice'))}card.append(options);focus(title);
  }
  function joined(){
   if(!valid())return;const data=model.lesson(current.id);if(!mark(data)){failure();return}
   const {card,footer}=frame('joined','3 · Réussir');const title=h(card,'Le futur est forgé !');
-  card.append(element('div','recevoir52-person',data.pronoun),parts(data.radical,data.ending),element('p','recevoir52-status',data.answer));
+  card.append(word(data));
   primary(footer,'Écrire sans modèle',written);focus(title);
  }
  function alternative(fromWriting){
   if(!valid())return;const data=model.alternative(current.id);if(!mark(data)){failure();return}
   const {card,footer}=frame('alternative','Aide · autrement');const title=h(card,'Une autre façon de comprendre');
-  card.append(element('div','recevoir52-person',data.pronoun),parts(data.radical,data.ending),element('p',null,data.rule),element('p','recevoir52-note','Le modèle disparaîtra avant ta prochaine réponse.'));
+  card.append(word(data),element('p',null,'Lis « '+data.pronoun+' », puis colle -'+data.ending+' au radical. Sans espace.'),element('p','recevoir52-note','Le modèle disparaîtra avant ta prochaine réponse.'));
   primary(footer,fromWriting?'Réessayer dans une nouvelle phrase':'Écrire sans modèle',()=>{variant++;written()});focus(title);
  }
  function written(){

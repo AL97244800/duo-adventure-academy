@@ -1,0 +1,44 @@
+name: D52 Forge grille visuelle et masquage
+on:
+  push:
+    branches: [noki-d52-forge-grid]
+permissions:
+  contents: read
+jobs:
+  reference:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 14
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --ignore-scripts --no-audit --no-fund
+      - name: Build exact opaque Lab
+        run: |
+          git rev-parse HEAD
+          node tools/build-lab52-recevoir.cjs /tmp/noki-lab-recevoir52
+          sha256sum /tmp/noki-lab-recevoir52/*.html
+          git hash-object /tmp/noki-lab-recevoir52/index.html /tmp/noki-lab-recevoir52/jeu-test.html
+      - run: node --test tests/recevoir-futur52.test.cjs tests/microcycle52.test.cjs tests/micro-content52.test.cjs tests/progress52.test.cjs tests/conjugaison-reference-38.test.cjs
+      - run: npx playwright install --with-deps chromium webkit
+      - name: Adult Lab actual targeted
+        env:
+          FORGE52_BASELINE_SOURCE: /tmp/forge-grid-before.js
+        run: |
+          git show acdbae6cfa66440066ec7987d0477d7e142dac60:modules/ui/recevoir52.js > /tmp/forge-grid-before.js
+          files=$(find tests -maxdepth 1 -name '*.spec.cjs' | grep -Ei 'recevoir.*52' | sort)
+          printf '%s\n' "$files"
+          test -n "$files"
+          npx playwright test $files --workers=1 --output=test-results/recevoir52
+      - name: D52 actual focused regression
+        run: npx playwright test tests/d52-lab-integration.spec.cjs tests/micro-ui52.spec.cjs tests/progress52.spec.cjs tests/micro-recognition52.spec.cjs --workers=1 --output=test-results/regression
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: forge52-grille-comparative
+          path: |
+            /tmp/noki-lab-recevoir52
+            test-results
